@@ -34,6 +34,8 @@ const players = new Map()
 
 /** @type {AudioContext | null} */
 let audioCtx = null
+let muted = false
+let currentSelection = ['chip-011', 'chip-014', 'chip-025', 'chip-003', 'chip-004']
 
 function urlForChip(chipId) {
   const file = AUDIO_FILES[chipId]
@@ -66,6 +68,7 @@ export function unlockChipAudio() {
 }
 
 export function startChipAudio(chipId) {
+  if (muted) return
   unlockChipAudio()
   const audio = getOrCreatePlayer(chipId)
   if (!audio) return
@@ -87,10 +90,12 @@ export function stopChipAudio(chipId) {
 
 /** Keep looping audio in sync with chips currently seated on the board. */
 export function syncChipAudio(activeChipIds) {
+  currentSelection = [...activeChipIds]
   const active = new Set(activeChipIds)
   for (const id of players.keys()) {
     if (!active.has(id)) stopChipAudio(id)
   }
+  if (muted) return
   for (const id of active) startChipAudio(id)
 }
 
@@ -100,4 +105,25 @@ export function stopAllChipAudio() {
 
 export function hasChipAudio(chipId) {
   return Boolean(AUDIO_FILES[chipId])
+}
+
+export function setChipAudioMuted(nextMuted) {
+  muted = Boolean(nextMuted)
+  for (const audio of players.values()) audio.muted = muted
+  if (muted) stopAllChipAudio()
+  else syncChipAudio(currentSelection)
+}
+
+export function toggleChipAudioMuted() {
+  const next = !muted
+  setChipAudioMuted(next)
+  return next
+}
+
+export function isChipAudioMuted() {
+  return muted
+}
+
+export function getChipAudioSelection() {
+  return [...currentSelection]
 }

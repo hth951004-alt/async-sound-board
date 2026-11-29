@@ -43,9 +43,9 @@ export const SLOT_COUNT = ROW_COUNT
 
 const VIEW_PRESETS = {
   board: {
-    // slightly smaller in frame, gentle side angle
-    position: [0.95, 0.88, 2.85],
-    target: [0, 0.28, 0],
+    // keep a larger hero presence without clipping the tray in the camera frustum
+    position: [0.8, 0.76, 2.34],
+    target: [0, 0.3, 0],
   },
   side: {
     position: [2.4, 0.75, 0.2],
@@ -77,7 +77,7 @@ const CHIP_BURY = [0, -0.02, -0.025]
 const WHALE_Y_LIFT = 0.014
 /** Soil chips (16–18) sit slightly higher in the groove. */
 const SOIL_Y_LIFT = 0.014
-const CHIP_SCALE = 0.24
+const CHIP_SCALE = 0.288
 const CHIP_Z_SQUASH = 0.72
 /** How far above the seat the chip travels on insert / eject. */
 const INSERT_DROP = 0.42
@@ -494,10 +494,10 @@ function CameraRig({ view }) {
       dampingFactor={0.18}
       rotateSpeed={1.65}
       zoomSpeed={1.15}
-      minDistance={1.35}
-      maxDistance={4.8}
-      minPolarAngle={0.15}
-      maxPolarAngle={Math.PI * 0.48}
+      minDistance={1.45}
+      maxDistance={5.4}
+      minPolarAngle={0.12}
+      maxPolarAngle={Math.PI * 0.49}
       target={VIEW_PRESETS.board.target}
     />
   )
@@ -533,7 +533,7 @@ export default function BoardModel({
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ fov: 28, near: 0.1, far: 40, position: VIEW_PRESETS.board.position }}
+        camera={{ fov: 35, near: 0.1, far: 60, position: VIEW_PRESETS.board.position }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => {
           gl.outputColorSpace = SRGBColorSpace

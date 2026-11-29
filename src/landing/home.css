@@ -1,0 +1,247 @@
+.home-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
+  cursor: default;
+}
+
+.home-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center center;
+  overflow: visible;
+  font-family: 'Instrument Sans', 'Manrope', 'Pretendard', sans-serif;
+  color: #111;
+  z-index: 1;
+  background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
+}
+
+/* Dot grid — 77×101 spacing, 5px dots, #e6e6e6 (Figma 1855:3) */
+.home-dot-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(circle, #e6e6e6 2.5px, transparent 2.6px);
+  background-size: 77px 101px;
+  background-position: 36px 34.5px;
+}
+
+.home-axis {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(180, 180, 180, 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.home-axis--h {
+  width: 2008px;
+  height: 1px;
+  transform: translate(-50%, -50%);
+}
+
+.home-axis--v {
+  width: 1px;
+  height: 2008px;
+  transform: translate(-50%, -50%);
+}
+
+.home-tri,
+.home-circle,
+.home-grad,
+.home-blob {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  will-change: left, top;
+}
+
+.home-tri-inner {
+  position: absolute;
+  top: 0;
+  bottom: 25%;
+  left: 6.7%;
+  right: 6.7%;
+}
+
+.home-tri-inner img,
+.home-asset-glow img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  max-width: none;
+}
+
+/* Figma glow overflow — layout box stays, asset expands via inset */
+.home-asset-glow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.home-circle > img,
+.home-blob > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  max-width: none;
+}
+
+.home-grad--sand {
+  background: linear-gradient(180deg, #d8c9c1 0%, #e5b38f 53.846%, #835b5b 100%);
+}
+
+.home-grad--pink {
+  background: linear-gradient(180deg, #ff79c5 0%, #ed84ff 100%);
+}
+
+.home-grad--glow {
+  box-shadow: 0 0 23.8px 0 rgba(255, 255, 255, 0.25);
+}
+
+.home-pixel {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  image-rendering: pixelated;
+  will-change: left, top;
+}
+
+.home-wordmark {
+  position: absolute;
+  left: calc(50% - 0.23px);
+  top: calc(50% - 26.39px);
+  width: 459.548px;
+  height: 108.93px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 50;
+}
+
+.home-wordmark-inner {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.home-wordmark-logo {
+  position: absolute;
+  left: 1.34px;
+  top: 14.85px;
+  width: 456.834px;
+  height: 106.628px;
+  display: block;
+  max-width: none;
+}
+
+/* Top nav pills — Figma 1855:381 */
+.home-nav-pills {
+  position: absolute;
+  left: 50%;
+  top: 37px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  z-index: 100;
+  font-family: 'Instrument Sans', 'Manrope', 'Pretendard', sans-serif;
+}
+
+.home-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  padding: 4px 21px 3px 20px;
+  border-radius: 50px;
+  background: #fff;
+  color: #111;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
+  text-decoration: none;
+  text-transform: capitalize;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.home-pill--brand {
+  width: 84px;
+  padding: 0;
+  background: #fff;
+}
+
+.home-pill--about {
+  width: 96px;
+  padding-left: 20px;
+  padding-right: 21px;
+}
+
+.home-pill--experience {
+  width: 128px;
+  padding-left: 20px;
+  padding-right: 21px;
+}
+
+.home-pill--shop {
+  width: 84px;
+  padding-left: 20px;
+  padding-right: 21px;
+}
+
+.home-pill--brand img {
+  width: 55.717px;
+  height: 13.207px;
+  display: block;
+  filter: invert(1);
+}
+
+.home-pill--active {
+  background: #000;
+  color: #fff;
+}
+
+.home-pill--brand.home-pill--active img {
+  filter: none;
+}
+
+.home-sound-on {
+  position: absolute;
+  left: 50%;
+  top: 1004px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 35px;
+  padding: 4px 21px 3px 20px;
+  border-radius: 50px;
+  background: #fff;
+  color: #000;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
+  text-decoration: none;
+  text-transform: capitalize;
+  white-space: nowrap;
+  box-sizing: border-box;
+  border: 0;
+  cursor: pointer;
+  z-index: 100;
+}
+
+.home-stage img {
+  display: block;
+  max-width: none;
+}

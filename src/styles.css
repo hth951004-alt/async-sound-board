@@ -1,30 +1,5 @@
-/* Figma 1437:231 — Frame 86: 1131 × 736
-   Left 454 | Right 677
-   Chip cards 177 × 177, col gap 13, row gap 10
-   Left pad 41, right pad 46, first row y=89, title y=36.5
-*/
-
 :root {
   color-scheme: light;
-  /* NOTE: do not put hotspot coords in a CSS var — browsers drop custom cursors via var(). */
-  --page: #efefef;
-  --panel: #fff;
-  --frame-w: 1131;
-  --frame-h: 736;
-  --left-w: 3;
-  --right-w: 7;
-  --chip: 177;
-  --chip-gap-x: 13;
-  --chip-gap-y: 10;
-  --pad-l: 41;
-  --pad-r: 46;
-  --title-y: 36.5;
-  --grid-y: 89;
-  --title-size: 10.608;
-  --tool: 55;
-  --tool-right: 29;
-  --tool-top: 31;
-  --tool-gap: 16;
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   font-synthesis: none;
   text-rendering: geometricPrecision;
@@ -42,10 +17,10 @@ body,
   width: 100%;
   height: 100%;
   margin: 0;
-  overflow: hidden;
-  background: var(--page);
+}
+
+body {
   color: #111;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 15,15 1,15' fill='%23000'/%3E%3C/svg%3E") 8 1, auto;
 }
 
 img {
@@ -55,249 +30,336 @@ img {
   -webkit-user-drag: none;
 }
 
-button {
+button,
+a {
   font: inherit;
 }
 
-.page {
-  width: 100%;
-  height: 100%;
-  background: var(--page);
-}
-
-.canvas {
-  display: grid;
-  /* chips | board = 3 : 7 */
-  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  background: var(--page);
-}
-
-.chips-panel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  /* title → first card row: 89 − 36.5 − 14.85 ≈ 37.65 */
-  gap: calc(37.65 / 1131 * 100vw);
-  min-width: 0;
-  min-height: 0;
-  padding-top: calc(36.5 / 736 * 100vh);
-  /* no right padding — scrollbar sits on the chips | board boundary */
-  padding-right: 0;
-  padding-bottom: calc(24 / 736 * 100vh);
-  padding-left: calc(41 / 454 * 100%);
-  overflow: hidden;
-}
-
-.section-title {
-  margin: 0;
-  font-size: calc(10.608 / 1131 * 100vw);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1.4;
-  color: #111;
-  white-space: nowrap;
-}
-
-.section-title--chips {
-  padding-right: calc(46 / 454 * 100%);
-}
-
-.chip-grid {
-  /* Figma: 177×177 cards, col gap 13, row gap 10 */
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  column-gap: calc(13 / 1131 * 100vw);
-  row-gap: calc(10 / 1131 * 100vw);
-  align-content: start;
-  justify-items: stretch;
-  width: 100%;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  /* card inset; scrollbar renders at the panel’s right edge (board boundary) */
-  padding-right: calc(46 / 454 * 100%);
-  padding-bottom: 1rem;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(0 0 0 / 28%) transparent;
-}
-
-.chip-grid::-webkit-scrollbar {
-  width: 6px;
-}
-
-.chip-grid::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.chip-grid::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgb(0 0 0 / 28%);
-}
-
-.chip-card {
-  /* padding-bottom square: aspect-ratio + overflow:hidden collapses grid rows */
+.experience-page {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  height: 0;
-  padding-bottom: 100%;
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 8px;
-  background: #fff;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 15,15 1,15' fill='%23000'/%3E%3C/svg%3E") 8 1, auto;
-  touch-action: manipulation;
+  height: 100%;
+  min-height: 100%;
   overflow: hidden;
+  background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
 }
 
-.chip-card img {
+.experience-bg {
   position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  margin: auto;
-  object-fit: contain;
-  object-position: center;
+  inset: 0;
+  background-image: radial-gradient(circle at center, rgb(230 230 230 / 0.9) 0 1.6px, transparent 1.7px);
+  background-size: 77px 101px;
+  opacity: 0.9;
   pointer-events: none;
 }
 
-/* 1·2번 칸: SVG 여백이 커서, 3번과 비슷하게 보이도록 이미지만 확대 */
-.chip-grid > .chip-card:nth-child(1) img,
-.chip-grid > .chip-card:nth-child(2) img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: scale(1.12);
-  transform-origin: center center;
+.experience-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1.3fr) 260px;
+  gap: 24px;
+  align-items: start;
+  min-height: 0;
+  padding: 92px 22px 0;
 }
 
-.chip-card.is-used {
-  opacity: 0.28;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 15,15 1,15' fill='%23000'/%3E%3C/svg%3E") 8 1, auto;
+.experience-copy {
+  padding-top: 72px;
 }
 
+.experience-copy-title {
+  margin: 0 0 36px;
+  font-family: "Google Sans Flex", "Pretendard", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
 
-.main-panel {
+.experience-copy-text {
+  width: 248px;
+  margin: 0 0 18px;
+  color: #767676;
+  font-family: "Google Sans Flex", "Pretendard", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.98px;
+  line-height: 1.28;
+}
+
+.experience-board {
   position: relative;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
-  background: var(--panel);
-}
-
-.section-title--board {
-  position: absolute;
-  top: calc(36.5 / 736 * 100vh);
-  left: calc(42 / 677 * 100%);
-  z-index: 2;
-  margin: 0;
-  pointer-events: auto;
-}
-
-.board-home-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.board-home-link:hover {
-  text-decoration: underline;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
 }
 
 .board-stage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  /* Full-bleed 3D view — no white mat clipping zoomed board */
-  padding: 0;
+  position: relative;
+  width: min(148%, 1540px);
+  height: min(68vh, 760px);
+  margin: 28px auto 0;
+  overflow: visible;
 }
 
 .board-3d {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
+  inset: -24% -20% -8%;
+  width: auto;
+  height: auto;
   pointer-events: auto;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 15,15 1,15' fill='%23000'/%3E%3C/svg%3E") 8 1, auto;
-  overflow: hidden;
-}
-
-.board-3d:active {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 15,15 1,15' fill='%23000'/%3E%3C/svg%3E") 8 1, auto;
+  overflow: visible;
 }
 
 .board-3d canvas {
   width: 100% !important;
   height: 100% !important;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 15,15 1,15' fill='%23000'/%3E%3C/svg%3E") 8 1, auto;
-  /* very slight soft-focus / blurry glow */
-  filter: blur(0.65px) contrast(1.03);
+  filter: blur(0.4px) contrast(1.02);
 }
 
-.board-stage.is-dropping .board-3d {
-  outline: 1px dashed rgb(0 0 0 / 18%);
-  outline-offset: -8px;
-}
-
-.drop-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 1.2rem;
-  z-index: 3;
-  margin: 0;
-  padding: 0.45rem 0.75rem;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 88%);
-  color: #333;
-  font-size: 0.72rem;
-  letter-spacing: 0.01em;
-  transform: translateX(-50%);
+.experience-info {
+  min-height: 420px;
+  padding-top: 76px;
+  padding-left: 0;
+  transform: translateX(-28px);
+  opacity: 0;
   pointer-events: none;
-  white-space: nowrap;
+  transition: opacity 160ms ease;
 }
 
-.drop-hint--idle {
-  background: rgb(255 255 255 / 72%);
-  color: #666;
+.experience-info.is-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-@media (max-width: 900px) {
-  .canvas {
+.experience-chip-title {
+  margin: 0 0 18px;
+  font-family: "Google Sans Flex", "Pretendard", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -1.4px;
+  line-height: 1.4;
+}
+
+.experience-chip-body {
+  width: 292px;
+  margin: 0 0 12px;
+  font-family: "Google Sans Flex", "Pretendard", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -1.12px;
+  line-height: 1.28;
+}
+
+.experience-chip-body--ko {
+  font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+}
+
+.experience-chip-meta {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 32px 0 28px;
+  font-family: "Google Sans Flex", "Pretendard", sans-serif;
+}
+
+.experience-chip-meta div {
+  min-width: 0;
+}
+
+.experience-chip-meta dt {
+  margin: 0 0 6px;
+  color: #767676;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.9px;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.experience-chip-meta dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.9px;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.experience-chip-meta span {
+  color: #8d8d8d;
+  font-size: 15px;
+  line-height: 1;
+  transform: translateY(-6px);
+}
+
+.experience-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  width: min(100%, 320px);
+  margin-top: 10px;
+}
+
+.experience-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid #202020;
+  font-family: "Google Sans Flex", "Pretendard", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.experience-button--solid {
+  background: #202020;
+  color: #fff;
+}
+
+.experience-button--ghost {
+  background: #fff;
+  color: #0d0d0d;
+}
+
+.chip-rail {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  overflow: hidden;
+  padding: 0 0 4px;
+  margin-top: 0;
+  transform: translateY(-52px);
+}
+
+.chip-rail-track {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  width: max-content;
+  animation: chip-rail-scroll 90s linear infinite;
+}
+
+.chip-rail.is-paused .chip-rail-track {
+  animation-play-state: paused;
+}
+
+@keyframes chip-rail-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.chip-tile {
+  flex: 0 0 auto;
+  width: 120px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  opacity: 1;
+  cursor: pointer;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+.chip-rail:has(.chip-tile.is-active) .chip-tile:not(.is-active) {
+  opacity: 0.3;
+}
+
+.chip-tile:hover,
+.chip-tile:focus-visible,
+.chip-tile.is-active {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.chip-tile-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 152px;
+}
+
+.chip-tile-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+@media (max-width: 1200px) {
+  .experience-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(45vh, 1fr) minmax(50vh, 1.15fr);
-    overflow: auto;
+    gap: 24px;
+    padding-top: 130px;
   }
 
-  .chips-panel {
-    padding-top: 1.25rem;
-    padding-left: 1.25rem;
-    padding-right: 0;
-    gap: 1rem;
+  .experience-copy,
+  .experience-info {
+    max-width: 680px;
   }
 
-  .section-title--chips {
-    padding-right: 1.25rem;
-  }
-
-  .chip-grid {
-    column-gap: 13px;
-    row-gap: 10px;
-    padding-right: 1.25rem;
-  }
-
-  .section-title {
-    font-size: 0.66rem;
+  .experience-copy-text {
+    width: auto;
+    max-width: 420px;
   }
 
   .board-stage {
-    padding-right: 0;
+    width: min(100%, 980px);
+  }
+}
+
+@media (max-width: 720px) {
+  .experience-layout {
+    padding: 96px 20px 0;
+  }
+
+  .experience-copy-title {
+    margin-bottom: 20px;
+  }
+
+  .experience-chip-body,
+  .experience-copy-text {
+    font-size: 15px;
+  }
+
+  .experience-chip-meta {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+
+  .chip-rail {
+    padding-bottom: 24px;
+  }
+
+  .chip-rail-track {
+    gap: 18px;
+  }
+
+  .chip-tile {
+    width: 104px;
+  }
+
+  .chip-tile-art {
+    height: 130px;
   }
 }
