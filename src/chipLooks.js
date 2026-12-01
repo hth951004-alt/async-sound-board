@@ -120,16 +120,7 @@ export function modelFileForChip(chipId) {
 
 export function chipModelUrl(chipId) {
   const file = modelFileForChip(chipId)
-  let ver = 'v=1'
-  if (file.includes('whale-glass')) ver = 'v=glass1'
-  else if (file.includes('bamboo')) ver = 'v=bamboo1'
-  else if (file.includes('wave')) ver = 'v=wave1'
-  else if (file.includes('leaf')) ver = 'v=leaf1'
-  else if (file.includes('soil')) ver = 'v=soil1'
-  else if (file.includes('grass')) ver = 'v=grass1'
-  else if (file.includes('shard')) ver = 'v=shard1'
-  else if (file.includes('snow')) ver = 'v=snow1'
-  return `${import.meta.env.BASE_URL}${file}?${ver}`
+  return `${import.meta.env.BASE_URL}${file}?v=opt1`
 }
 
 /** Looks that need planar front UVs (gradient / photo / stripe maps). */

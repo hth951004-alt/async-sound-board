@@ -25,6 +25,10 @@
   pointer-events: none;
 }
 
+.cursor-trail-dot--stamp {
+  z-index: 1;
+}
+
 .cursor-trail-dot--main {
   background: #111;
   z-index: 10;

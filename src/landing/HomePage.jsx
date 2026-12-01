@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { TransitionLink } from '../loading/PageTransition.jsx'
 import { useEffect, useRef, useState } from 'react'
 import {
   getChipAudioSelection,
@@ -410,15 +410,15 @@ export default function HomePage() {
         </div>
 
         <nav className="home-nav-pills" aria-label="Primary">
-          <Link className="home-pill home-pill--brand home-pill--active" to="/" aria-label="ASYNC">
+          <TransitionLink className="home-pill home-pill--brand home-pill--active" to="/" aria-label="ASYNC">
             <img src={asset('nav-async.svg')} alt="" draggable={false} />
-          </Link>
+          </TransitionLink>
           <a className="home-pill home-pill--about" href="#about">
             about
           </a>
-          <Link className="home-pill home-pill--experience" to="/board">
+          <TransitionLink className="home-pill home-pill--experience" to="/board">
             Experience
-          </Link>
+          </TransitionLink>
           <a className="home-pill home-pill--shop" href="#shop">
             shop
           </a>

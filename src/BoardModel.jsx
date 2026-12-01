@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, OrbitControls, useGLTF } from '@react-three/drei'
 import {
@@ -16,6 +16,14 @@ import {
 } from 'three'
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import {
+  CHIP_X_GAP,
+  CHIP_X_RANGE,
+  ROW_COUNT,
+  SLOT_COUNT,
+  pickChipX,
+  rowSeat,
+} from './boardLayout.js'
+import {
   SILVER_BASE_RATIO,
   chipModelUrl,
   createSilverBaseMaterial,
@@ -24,22 +32,21 @@ import {
   needsPlanarUVs,
 } from './chipLooks.js'
 
-const TRAY_URL = `${import.meta.env.BASE_URL}wavy-tray.glb?v=pp1`
-const CHIP_STONE_URL = `${import.meta.env.BASE_URL}chip-example.glb?v=1`
-const CHIP_WHALE_URL = `${import.meta.env.BASE_URL}chip-whale.glb?v=1`
-const CHIP_WHALE_GLASS_URL = `${import.meta.env.BASE_URL}chip-whale-glass.glb?v=glass1`
-const CHIP_BAMBOO_URL = `${import.meta.env.BASE_URL}chip-bamboo.glb?v=bamboo1`
-const CHIP_WAVE_URL = `${import.meta.env.BASE_URL}chip-wave.glb?v=wave1`
-const CHIP_LEAF_URL = `${import.meta.env.BASE_URL}chip-leaf.glb?v=leaf1`
-const CHIP_SOIL_URL = `${import.meta.env.BASE_URL}chip-soil.glb?v=soil1`
-const CHIP_GRASS_URL = `${import.meta.env.BASE_URL}chip-grass.glb?v=grass1`
-const CHIP_SHARD_URL = `${import.meta.env.BASE_URL}chip-shard.glb?v=shard1`
-const CHIP_SNOW_URL = `${import.meta.env.BASE_URL}chip-snow.glb?v=snow1`
+export { CHIP_X_GAP, CHIP_X_RANGE, ROW_COUNT, SLOT_COUNT, pickChipX, rowSeat }
 
-/** Number of horizontal grooves (rows). Multiple chips can share one row. */
-export const ROW_COUNT = 6
-/** @deprecated use ROW_COUNT — kept so older imports keep working */
-export const SLOT_COUNT = ROW_COUNT
+const TRAY_URL = `${import.meta.env.BASE_URL}wavy-tray.glb?v=opt1`
+
+/** Preload only the tray + chips currently needed (not the full ~600MB catalog). */
+export function preloadBoardAssets(chipIds = []) {
+  useGLTF.preload(TRAY_URL)
+  const seen = new Set()
+  for (const id of chipIds) {
+    const url = chipModelUrl(id)
+    if (seen.has(url)) continue
+    seen.add(url)
+    useGLTF.preload(url)
+  }
+}
 
 const VIEW_PRESETS = {
   board: {
@@ -57,21 +64,6 @@ const VIEW_PRESETS = {
   },
 }
 
-/**
- * Groove seats (y, z). X is chosen per chip so several can sit on one row.
- * Order: bottom partition → top (row 0 = lowest).
- */
-const ROW_SEATS = [
-  [0.08, 0.43], // 1 맨 아래
-  [0.15, 0.32], // 2
-  [0.265, 0.19], // 3
-  [0.35, 0.08], // 4
-  [0.43, -0.05], // 5
-  [0.515, -0.12], // 6 맨 위 — 살짝 앞(+Z)
-]
-
-/** 1·3·5층만 미세하게 앞(+Z)으로. */
-const ODD_ROW_FORWARD = 0.018
 const CHIP_BURY = [0, -0.02, -0.025]
 /** Whale chips (1–3) sit slightly higher in the groove. */
 const WHALE_Y_LIFT = 0.014
@@ -83,10 +75,6 @@ const CHIP_Z_SQUASH = 0.72
 const INSERT_DROP = 0.42
 const INSERT_DURATION = 0.55
 const EJECT_DURATION = 0.42
-/** Board half-width usable for chip centers (tray ~±0.54). */
-export const CHIP_X_RANGE = 0.36
-/** Minimum center-to-center gap on the same row. */
-export const CHIP_X_GAP = 0.2
 
 function easeOutBack(t) {
   const c1 = 1.70158
@@ -96,41 +84,6 @@ function easeOutBack(t) {
 
 function easeInCubic(t) {
   return t * t * t
-}
-
-export function rowSeat(index) {
-  const i = Math.max(0, Math.min(ROW_COUNT - 1, index))
-  const [y, z] = ROW_SEATS[i]
-  // 1·3·5층 (0-based even indices from bottom)
-  const forward = i % 2 === 0 ? ODD_ROW_FORWARD : 0
-  return [y, z + forward]
-}
-
-/** Pick an X on `row` that stays clear of existing placements when possible. */
-export function pickChipX(row, placements = []) {
-  const taken = placements
-    .filter((item) => item.slot === row)
-    .map((item) => item.x ?? 0)
-
-  for (let attempt = 0; attempt < 16; attempt += 1) {
-    const x = (Math.random() * 2 - 1) * CHIP_X_RANGE
-    if (taken.every((other) => Math.abs(other - x) >= CHIP_X_GAP)) return x
-  }
-
-  // Fallback: farthest gap from existing centers
-  if (taken.length === 0) return (Math.random() * 2 - 1) * CHIP_X_RANGE
-  const sorted = [...taken].sort((a, b) => a - b)
-  let bestX = 0
-  let bestSpan = -1
-  const edges = [-CHIP_X_RANGE, ...sorted, CHIP_X_RANGE]
-  for (let i = 0; i < edges.length - 1; i += 1) {
-    const span = edges[i + 1] - edges[i]
-    if (span > bestSpan) {
-      bestSpan = span
-      bestX = (edges[i] + edges[i + 1]) / 2
-    }
-  }
-  return bestX
 }
 
 function createMatteTranslucentPP() {
@@ -338,8 +291,9 @@ export function buildChipRoot(scene, lookId, cacheKey, opts = {}) {
   return group
 }
 
-function TrayModel({ children }) {
+function TrayModel({ children, onReady }) {
   const { scene } = useGLTF(TRAY_URL)
+  const readyRef = useRef(false)
 
   const prepared = useMemo(() => {
     const cloned = cloneSkinned(scene)
@@ -357,6 +311,13 @@ function TrayModel({ children }) {
     cloned.position.y -= 0.02
     return cloned
   }, [scene])
+
+  useEffect(() => {
+    if (readyRef.current) return undefined
+    readyRef.current = true
+    const id = window.requestAnimationFrame(() => onReady?.())
+    return () => window.cancelAnimationFrame(id)
+  }, [onReady, prepared])
 
   // Chips as siblings in the same normalized group as the tray mesh
   return (
@@ -519,14 +480,15 @@ export default function BoardModel({
   placements = [],
   onRequestRemove,
   onExited,
+  onReady,
 }) {
   return (
     <div className="board-3d">
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ fov: 35, near: 0.1, far: 60, position: VIEW_PRESETS.board.position }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.outputColorSpace = SRGBColorSpace
           gl.toneMapping = ACESFilmicToneMapping
@@ -541,14 +503,14 @@ export default function BoardModel({
           position={[0.55, 3.4, 3.5]}
           intensity={1.85}
           color="#fff8f0"
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={[1024, 1024]}
           shadow-bias={-0.0002}
         />
         <directionalLight position={[-2.6, 1.4, 1.0]} intensity={0.32} color="#ffffff" />
         <directionalLight position={[2.0, 0.6, -1.8]} intensity={0.22} color="#cfc3b4" />
         <Suspense fallback={null}>
           <Environment preset="studio" environmentIntensity={0.28} />
-          <TrayModel>
+          <TrayModel onReady={onReady}>
             <PlacedChips
               placements={placements}
               onRequestRemove={onRequestRemove}
@@ -560,15 +522,3 @@ export default function BoardModel({
     </div>
   )
 }
-
-useGLTF.preload(TRAY_URL)
-useGLTF.preload(CHIP_STONE_URL)
-useGLTF.preload(CHIP_WHALE_URL)
-useGLTF.preload(CHIP_WHALE_GLASS_URL)
-useGLTF.preload(CHIP_BAMBOO_URL)
-useGLTF.preload(CHIP_WAVE_URL)
-useGLTF.preload(CHIP_LEAF_URL)
-useGLTF.preload(CHIP_SOIL_URL)
-useGLTF.preload(CHIP_GRASS_URL)
-useGLTF.preload(CHIP_SHARD_URL)
-useGLTF.preload(CHIP_SNOW_URL)

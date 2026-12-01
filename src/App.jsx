@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import BoardModel, { ROW_COUNT, pickChipX } from './BoardModel.jsx'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { ROW_COUNT, pickChipX } from './boardLayout.js'
+import { TransitionLink, usePageTransition } from './loading/PageTransition.jsx'
 import {
   startChipAudio,
   stopChipAudio,
@@ -9,13 +9,17 @@ import {
 } from './chipAudio.js'
 import './landing/home.css'
 
+const BoardModel = lazy(() => import('./BoardModel.jsx'))
+
 const FRAME_W = 1920
 const FRAME_H = 1080
 const NAV_ASYNC = `${import.meta.env.BASE_URL}landing/slide44/nav-async.svg`
 const PLACEMENTS_STORAGE_KEY = 'async-board-placements'
 
+// URL-only imports keep the JS chunk light; browser fetches SVGs as needed.
 const chipModules = import.meta.glob('../image/chip-reed-*.svg', {
   eager: true,
+  query: '?url',
   import: 'default',
 })
 
@@ -320,11 +324,18 @@ const CHIP_CATALOG = [
   },
 ]
 
+function chipArtUrl(number) {
+  const match = Object.entries(chipModules).find(([key]) =>
+    key.includes(`chip-reed-${number}.svg`),
+  )
+  return match?.[1] ?? ''
+}
+
 const FEATURED_CHIPS = CHIP_CATALOG.map((chip) => {
   const number = chip.id.match(/(\d+)$/)?.[1]
   return {
     ...chip,
-    src: chipModules[`../image/chip-reed-${number}.svg`],
+    src: chipArtUrl(number),
   }
 })
 
@@ -350,6 +361,7 @@ function loadSavedPlacements() {
 }
 
 export default function App() {
+  const { markPageReady } = usePageTransition()
   const [placements, setPlacements] = useState(loadSavedPlacements)
   const [selectedChipId, setSelectedChipId] = useState(null)
   const [navScale, setNavScale] = useState(1)
@@ -360,6 +372,20 @@ export default function App() {
   )
   const selectedChip = FEATURED_CHIPS.find((chip) => chip.id === selectedChipId) ?? null
   const railChips = useMemo(() => [...FEATURED_CHIPS, ...FEATURED_CHIPS], [])
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      const { preloadBoardAssets } = await import('./BoardModel.jsx')
+      if (cancelled) return
+      preloadBoardAssets(placements.map((item) => item.chipId))
+    })()
+    return () => {
+      cancelled = true
+    }
+    // Initial seated chips only — avoid re-preloading the whole catalog on every change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const update = () => {
@@ -443,15 +469,15 @@ export default function App() {
           transformOrigin: 'top center',
         }}
       >
-        <Link className="home-pill home-pill--brand" to="/" aria-label="ASYNC">
+        <TransitionLink className="home-pill home-pill--brand" to="/" aria-label="ASYNC">
           <img src={NAV_ASYNC} alt="" draggable={false} />
-        </Link>
+        </TransitionLink>
         <a className="home-pill home-pill--about" href="#about">
           about
         </a>
-        <Link className="home-pill home-pill--experience home-pill--active" to="/board">
+        <TransitionLink className="home-pill home-pill--experience home-pill--active" to="/board">
           Experience
-        </Link>
+        </TransitionLink>
         <a className="home-pill home-pill--shop" href="#shop">
           shop
         </a>
@@ -482,12 +508,15 @@ export default function App() {
 
         <section className="experience-board" aria-label="Board">
           <div className="board-stage">
-            <BoardModel
-              view="board"
-              placements={placements}
-              onRequestRemove={requestRemove}
-              onExited={finishRemove}
-            />
+            <Suspense fallback={null}>
+              <BoardModel
+                view="board"
+                placements={placements}
+                onRequestRemove={requestRemove}
+                onExited={finishRemove}
+                onReady={markPageReady}
+              />
+            </Suspense>
           </div>
         </section>
 
