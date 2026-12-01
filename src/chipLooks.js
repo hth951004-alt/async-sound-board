@@ -120,7 +120,7 @@ export function modelFileForChip(chipId) {
 
 export function chipModelUrl(chipId) {
   const file = modelFileForChip(chipId)
-  return `${import.meta.env.BASE_URL}${file}?v=opt1`
+  return `${import.meta.env.BASE_URL}${file}?v=opt2`
 }
 
 /** Looks that need planar front UVs (gradient / photo / stripe maps). */
