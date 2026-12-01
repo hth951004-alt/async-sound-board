@@ -1,0 +1,31 @@
+.has-cursor-trail,
+.has-cursor-trail * {
+  cursor: none !important;
+}
+
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cursor-trail-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  transform: translate3d(-100px, -100px, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.cursor-trail-dot--main {
+  background: #111;
+  z-index: 10;
+}
