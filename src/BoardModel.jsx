@@ -34,7 +34,7 @@ import {
 
 export { CHIP_X_GAP, CHIP_X_RANGE, ROW_COUNT, SLOT_COUNT, pickChipX, rowSeat }
 
-const TRAY_URL = `${import.meta.env.BASE_URL}wavy-tray.glb?v=opt2`
+const TRAY_URL = `${import.meta.env.BASE_URL}wavy-tray.glb?v=orig1`
 
 /** Preload only the tray + chips currently needed (not the full ~600MB catalog). */
 export function preloadBoardAssets(chipIds = []) {
