@@ -1,0 +1,117 @@
+.site-nav {
+  position: absolute;
+  left: 50%;
+  top: 37px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  z-index: 100;
+  font-family: 'Google Sans Flex', 'Instrument Sans', 'Pretendard', sans-serif;
+}
+
+/* Fitted pages (product / board): position + scale set inline to match home stage. */
+.site-nav--fit {
+  position: fixed;
+  z-index: 200;
+}
+
+.site-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  padding: 4px 21px 3px 20px;
+  border-radius: 50px;
+  border: 0.5px solid #000;
+  background: #fafafa;
+  color: #111;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
+  text-decoration: none;
+  text-transform: capitalize;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.site-pill--brand {
+  width: 93px;
+  padding: 0;
+  border: 0.5px solid #000;
+  background: #fafafa;
+}
+
+.site-pill--brand img {
+  width: 55.717px;
+  height: 13.207px;
+  display: block;
+  filter: invert(1);
+}
+
+.site-pill--about {
+  width: 96px;
+}
+
+.site-pill--product {
+  width: 111px;
+}
+
+.site-pill--experience {
+  width: 128px;
+}
+
+.site-pill--shop {
+  width: 84px;
+}
+
+.site-pill.is-active {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+.site-pill--brand.is-active {
+  background: #000;
+}
+
+.site-pill--brand.is-active img {
+  filter: none;
+}
+
+/* Shared Sound On — home stage absolute; fitted pages get position via inline style */
+.site-sound-on {
+  position: absolute;
+  left: 50%;
+  top: 1004px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 35px;
+  padding: 4px 21px 3px 20px;
+  border-radius: 50px;
+  background: #fff;
+  color: #000;
+  font-family: 'Google Sans Flex', 'Instrument Sans', 'Pretendard', sans-serif;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
+  text-decoration: none;
+  text-transform: capitalize;
+  white-space: nowrap;
+  box-sizing: border-box;
+  border: 0;
+  cursor: pointer;
+  z-index: 100;
+}
+
+.site-sound-on--fit {
+  /* position/transform set inline to match home stage placement */
+  left: auto;
+  top: auto;
+}

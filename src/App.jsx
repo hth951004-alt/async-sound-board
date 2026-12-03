@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { ROW_COUNT, pickChipX } from './boardLayout.js'
-import { TransitionLink, usePageTransition } from './loading/PageTransition.jsx'
+import SiteNav from './SiteNav.jsx'
+import { usePageTransition } from './loading/PageTransition.jsx'
 import {
   startChipAudio,
   stopChipAudio,
@@ -8,12 +9,10 @@ import {
   unlockChipAudio,
 } from './chipAudio.js'
 import './landing/home.css'
+import './site-nav.css'
 
 const BoardModel = lazy(() => import('./BoardModel.jsx'))
 
-const FRAME_W = 1920
-const FRAME_H = 1080
-const NAV_ASYNC = `${import.meta.env.BASE_URL}landing/slide44/nav-async.svg`
 const PLACEMENTS_STORAGE_KEY = 'async-board-placements'
 
 // URL-only imports keep the JS chunk light; browser fetches SVGs as needed.
@@ -364,7 +363,6 @@ export default function App() {
   const { markPageReady } = usePageTransition()
   const [placements, setPlacements] = useState(loadSavedPlacements)
   const [selectedChipId, setSelectedChipId] = useState(null)
-  const [navScale, setNavScale] = useState(1)
 
   const usedIds = useMemo(
     () => new Set(placements.map((item) => item.chipId)),
@@ -385,15 +383,6 @@ export default function App() {
     }
     // Initial seated chips only — avoid re-preloading the whole catalog on every change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    const update = () => {
-      setNavScale(Math.min(window.innerWidth / FRAME_W, window.innerHeight / FRAME_H))
-    }
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
   }, [])
 
   // Play while seated; stop as soon as eject starts.
@@ -461,27 +450,7 @@ export default function App() {
     <main className="experience-page">
       <div className="experience-bg" aria-hidden />
 
-      <nav
-        className="home-nav-pills"
-        aria-label="Primary"
-        style={{
-          transform: `translateX(-50%) scale(${navScale})`,
-          transformOrigin: 'top center',
-        }}
-      >
-        <TransitionLink className="home-pill home-pill--brand" to="/" aria-label="ASYNC">
-          <img src={NAV_ASYNC} alt="" draggable={false} />
-        </TransitionLink>
-        <a className="home-pill home-pill--about" href="#about">
-          about
-        </a>
-        <TransitionLink className="home-pill home-pill--experience home-pill--active" to="/board">
-          Experience
-        </TransitionLink>
-        <a className="home-pill home-pill--shop" href="#shop">
-          shop
-        </a>
-      </nav>
+      <SiteNav active="experience" />
 
       <section className="experience-layout">
         <aside className="experience-copy">

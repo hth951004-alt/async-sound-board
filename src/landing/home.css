@@ -7,6 +7,58 @@
   cursor: default;
 }
 
+.home-theme-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 520ms ease;
+}
+
+.home-theme-bg--whale,
+.home-theme-bg--wave {
+  /* Zoom past bottom-right watermark, keep frame left-aligned */
+  object-position: left center;
+  transform: scale(1.28);
+  transform-origin: left center;
+}
+
+.home-theme-bg--leaf,
+.home-theme-bg--stone {
+  /* Crop side letterboxing / black bars */
+  object-position: center center;
+  transform: scale(1.38);
+  transform-origin: center center;
+}
+
+.home-viewport.is-whale .home-theme-bg--whale,
+.home-viewport.is-leaf .home-theme-bg--leaf,
+.home-viewport.is-stone .home-theme-bg--stone,
+.home-viewport.is-wave .home-theme-bg--wave {
+  opacity: 1;
+}
+
+.home-theme-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.66);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 520ms ease;
+}
+
+.home-viewport.is-whale .home-theme-dim,
+.home-viewport.is-leaf .home-theme-dim,
+.home-viewport.is-stone .home-theme-dim,
+.home-viewport.is-wave .home-theme-dim {
+  opacity: 1;
+}
+
 .home-stage {
   position: absolute;
   left: 50%;
@@ -17,6 +69,36 @@
   color: #111;
   z-index: 1;
   background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
+  transition: background-color 520ms ease;
+}
+
+.home-viewport.is-whale .home-stage,
+.home-viewport.is-leaf .home-stage,
+.home-viewport.is-stone .home-stage,
+.home-viewport.is-wave .home-stage {
+  background: transparent;
+}
+
+.home-viewport.is-whale .home-dot-grid,
+.home-viewport.is-whale .home-axis,
+.home-viewport.is-leaf .home-dot-grid,
+.home-viewport.is-leaf .home-axis,
+.home-viewport.is-stone .home-dot-grid,
+.home-viewport.is-stone .home-axis,
+.home-viewport.is-wave .home-dot-grid,
+.home-viewport.is-wave .home-axis {
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.home-dot-grid,
+.home-axis {
+  transition: opacity 420ms ease;
+}
+
+.home-shape--theme-trigger {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* Dot grid — 77×101 spacing, 5px dots, #e6e6e6 (Figma 1855:3) */
@@ -58,7 +140,10 @@
   position: absolute;
   z-index: 3;
   pointer-events: none;
-  will-change: left, top;
+  opacity: 0;
+  transform: scale(1.75);
+  transform-origin: center center;
+  will-change: left, top, transform, opacity;
 }
 
 .home-tri-inner {
@@ -94,16 +179,51 @@
   max-width: none;
 }
 
+.home-grad {
+  border-radius: 50%;
+}
+
+.home-grad--square {
+  border-radius: 0;
+}
+
 .home-grad--sand {
   background: linear-gradient(180deg, #d8c9c1 0%, #e5b38f 53.846%, #835b5b 100%);
+}
+
+.home-grad--ember {
+  background: linear-gradient(180deg, #f2e4e0 0%, #de5105 100%);
 }
 
 .home-grad--pink {
   background: linear-gradient(180deg, #ff79c5 0%, #ed84ff 100%);
 }
 
+.home-grad--magenta {
+  background:
+    linear-gradient(180deg, #ff0f83 0%, #ffdcef 100%),
+    linear-gradient(180deg, #ff79c5 0%, #ed84ff 100%);
+}
+
+.home-grad--leaf {
+  background: linear-gradient(180deg, #c6ffd0 0%, #00ae00 100%);
+}
+
+.home-grad--lime {
+  background:
+    linear-gradient(180deg, #e6ff99 0%, #ffffff 100%),
+    linear-gradient(180deg, #41f89a 0%, #ffdcef 100%);
+}
+
 .home-grad--glow {
   box-shadow: 0 0 23.8px 0 rgba(255, 255, 255, 0.25);
+}
+
+.home-viewport.is-whale .home-shape--pink,
+.home-viewport.is-leaf .home-shape--green,
+.home-viewport.is-stone .home-shape--brown,
+.home-viewport.is-wave .home-shape--blue {
+  filter: saturate(1.08) brightness(1.12);
 }
 
 .home-pixel {
@@ -111,7 +231,21 @@
   z-index: 4;
   pointer-events: none;
   image-rendering: pixelated;
-  will-change: left, top;
+  opacity: 0;
+  transform: scale(1.35);
+  transform-origin: center center;
+  will-change: left, top, transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tri,
+  .home-circle,
+  .home-grad,
+  .home-blob,
+  .home-pixel {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .home-wordmark {
@@ -123,11 +257,13 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 50;
+  overflow: visible;
 }
 
 .home-wordmark-inner {
   position: absolute;
   inset: 0;
+  overflow: visible;
   will-change: transform;
 }
 
@@ -139,6 +275,7 @@
   height: 106.628px;
   display: block;
   max-width: none;
+  overflow: visible;
 }
 
 /* Top nav pills — Figma 1855:381 */
@@ -212,33 +349,6 @@
 
 .home-pill--brand.home-pill--active img {
   filter: none;
-}
-
-.home-sound-on {
-  position: absolute;
-  left: 50%;
-  top: 1004px;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 128px;
-  height: 35px;
-  padding: 4px 21px 3px 20px;
-  border-radius: 50px;
-  background: #fff;
-  color: #000;
-  font-weight: 500;
-  font-size: 20px;
-  line-height: 1.4;
-  letter-spacing: -0.6px;
-  text-decoration: none;
-  text-transform: capitalize;
-  white-space: nowrap;
-  box-sizing: border-box;
-  border: 0;
-  cursor: pointer;
-  z-index: 100;
 }
 
 .home-stage img {

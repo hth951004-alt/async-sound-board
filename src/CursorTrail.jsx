@@ -1,10 +1,38 @@
 import { useEffect, useRef } from 'react'
 import './cursor-trail.css'
 
-const TRAIL_COLORS = ['#f6a8c8', '#f4e48a', '#b7e7c2', '#a7d7f0']
-const STEP = 14
-const LIFE_MS = 480
-const POOL = 48
+const TRAIL_COLORS = [
+  // pastel
+  '#f6a8c8',
+  '#f4e48a',
+  '#b7e7c2',
+  '#a7d7f0',
+  '#e8d5f5',
+  '#ffe0c2',
+  // vivid
+  '#ff4f9a',
+  '#ffd400',
+  '#2ef0a0',
+  '#3bb7ff',
+  '#ff6b35',
+  '#7c5cff',
+]
+const SHAPES = ['triangle', 'circle', 'square']
+const STEP_MIN = 14
+const STEP_MAX = 42
+/** Stay fully opaque, then disappear — no soft fade. */
+const LIFE_MS = 720
+const POOL = 56
+const SIZE_MIN = 3
+const SIZE_MAX = 7
+
+function randSize() {
+  return SIZE_MIN + Math.random() * (SIZE_MAX - SIZE_MIN)
+}
+
+function randStep() {
+  return STEP_MIN + Math.random() * (STEP_MAX - STEP_MIN)
+}
 
 export default function CursorTrail() {
   const rootRef = useRef(null)
@@ -12,7 +40,7 @@ export default function CursorTrail() {
   const stampsRef = useRef([])
   const mouseRef = useRef({ x: -100, y: -100, visible: false })
   const lastStampRef = useRef({ x: -100, y: -100 })
-  const colorIndexRef = useRef(0)
+  const nextStepRef = useRef(randStep())
   const stampCursorRef = useRef(0)
   const activeRef = useRef([])
 
@@ -28,17 +56,28 @@ export default function CursorTrail() {
       if (!el) return
       stampCursorRef.current = (stampCursorRef.current + 1) % POOL
 
-      const color = TRAIL_COLORS[colorIndexRef.current % TRAIL_COLORS.length]
-      colorIndexRef.current += 1
+      const color = TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)]
+      const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)]
+      const size = randSize()
+      const half = size / 2
 
+      el.classList.remove('is-triangle', 'is-circle', 'is-square')
+      el.classList.add(`is-${shape}`)
       el.style.background = color
-      el.style.transform = `translate3d(${x - 8}px, ${y}px, 0)`
+      el.style.width = `${size}px`
+      el.style.height = `${size}px`
       el.style.opacity = '1'
       el.style.transition = 'none'
+      el.style.transform = `translate3d(${x - half}px, ${y - half}px, 0) scale(0.7)`
+      requestAnimationFrame(() => {
+        el.style.transition = 'transform 140ms ease-out'
+        el.style.transform = `translate3d(${x - half}px, ${y - half}px, 0) scale(1)`
+      })
 
       activeRef.current.push({ el, born: performance.now() })
       lastStampRef.current.x = x
       lastStampRef.current.y = y
+      nextStepRef.current = randStep()
     }
 
     const onMove = (e) => {
@@ -49,19 +88,23 @@ export default function CursorTrail() {
       mouseRef.current.visible = true
 
       const last = lastStampRef.current
-      const dist = Math.hypot(x - last.x, y - last.y)
-      if (dist >= STEP || last.x < 0) {
-        // Walk along the segment so fast moves still leave evenly spaced stamps.
-        if (last.x >= 0 && dist > STEP) {
-          const steps = Math.floor(dist / STEP)
-          const dx = (x - last.x) / dist
-          const dy = (y - last.y) / dist
-          for (let i = 1; i <= steps; i += 1) {
-            dropStamp(last.x + dx * STEP * i, last.y + dy * STEP * i)
-          }
-        } else {
-          dropStamp(x, y)
-        }
+      if (last.x < 0) {
+        lastStampRef.current.x = x
+        lastStampRef.current.y = y
+        nextStepRef.current = randStep()
+        return
+      }
+
+      let dist = Math.hypot(x - last.x, y - last.y)
+      if (dist < nextStepRef.current) return
+
+      const dx = (x - last.x) / dist
+      const dy = (y - last.y) / dist
+      // Walk the path with a fresh irregular gap after each footprint.
+      while (dist >= nextStepRef.current) {
+        const step = nextStepRef.current
+        dropStamp(last.x + dx * step, last.y + dy * step)
+        dist = Math.hypot(x - lastStampRef.current.x, y - lastStampRef.current.y)
       }
     }
 
@@ -88,10 +131,11 @@ export default function CursorTrail() {
         const age = now - stamp.born
         if (age >= LIFE_MS) {
           stamp.el.style.opacity = '0'
+          stamp.el.style.transition = 'none'
           continue
         }
-        const t = age / LIFE_MS
-        stamp.el.style.opacity = String(1 - t)
+        // Stay fully opaque until removal.
+        stamp.el.style.opacity = '1'
         next.push(stamp)
       }
       activeRef.current = next

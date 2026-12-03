@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react'
+import { TransitionLink } from './loading/PageTransition.jsx'
+import SoundOnButton from './SoundOnButton.jsx'
+import './site-nav.css'
+
+const NAV_ASYNC = `${import.meta.env.BASE_URL}product/nav-async.svg`
+
+/** Same 16:9 frame the home stage uses — source of truth for nav size + position. */
+const FRAME_W = 1920
+const FRAME_H = 1080
+/** `.site-nav { top }` inside the unscaled 1920×1080 home stage */
+const NAV_TOP_IN_FRAME = 37
+/** Former `.home-sound-on { top }` inside the home stage */
+const SOUND_TOP_IN_FRAME = 1004
+
+function viewportNavScale() {
+  return Math.min(window.innerWidth / FRAME_W, window.innerHeight / FRAME_H)
+}
+
+/** Screen Y matching home: stage centered, layer at `frameTop` from stage top. */
+function viewportFrameTop(scale, frameTop) {
+  return window.innerHeight / 2 - (FRAME_H / 2 - frameTop) * scale
+}
+
+/**
+ * ASYNC | about | product | Experience | shop
+ * @param {{ active?: string, style?: object, className?: string, fit?: boolean }} props
+ * `fit` (default true) matches home’s on-screen size + position.
+ * Pass `fit={false}` only when rendered inside the scaled home-stage.
+ * Sound On is shown on every page except Experience (`active === 'experience'`).
+ */
+export default function SiteNav({ active = 'home', style, className = '', fit = true }) {
+  const [layout, setLayout] = useState({ scale: 1, top: NAV_TOP_IN_FRAME, soundTop: SOUND_TOP_IN_FRAME })
+
+  useEffect(() => {
+    if (!fit) return undefined
+    const update = () => {
+      const scale = viewportNavScale()
+      setLayout({
+        scale,
+        top: viewportFrameTop(scale, NAV_TOP_IN_FRAME),
+        soundTop: viewportFrameTop(scale, SOUND_TOP_IN_FRAME),
+      })
+    }
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [fit])
+
+  const fittedStyle = fit
+    ? {
+        position: 'fixed',
+        // 50vw (not 50%) so scrollable pages match home’s viewport center
+        top: layout.top,
+        left: '50vw',
+        transform: `translateX(-50%) scale(${layout.scale})`,
+        transformOrigin: 'top center',
+        zIndex: 200,
+        ...style,
+      }
+    : style
+
+  const soundStyle = fit
+    ? {
+        position: 'fixed',
+        top: layout.soundTop,
+        left: '50vw',
+        transform: `translateX(-50%) scale(${layout.scale})`,
+        transformOrigin: 'top center',
+        zIndex: 200,
+      }
+    : undefined
+
+  const showSound = active !== 'experience'
+
+  return (
+    <>
+      <nav
+        className={`site-nav${fit ? ' site-nav--fit' : ''} ${className}`.trim()}
+        aria-label="Primary"
+        style={fittedStyle}
+      >
+        <TransitionLink
+          className={`site-pill site-pill--brand${active === 'home' ? ' is-active' : ''}`}
+          to="/"
+          aria-label="ASYNC"
+        >
+          <img src={NAV_ASYNC} alt="" draggable={false} />
+        </TransitionLink>
+        <a className={`site-pill site-pill--about${active === 'about' ? ' is-active' : ''}`} href="#about">
+          about
+        </a>
+        <TransitionLink
+          className={`site-pill site-pill--product${active === 'product' ? ' is-active' : ''}`}
+          to="/product"
+        >
+          product
+        </TransitionLink>
+        <TransitionLink
+          className={`site-pill site-pill--experience${active === 'experience' ? ' is-active' : ''}`}
+          to="/board"
+        >
+          Experience
+        </TransitionLink>
+        <TransitionLink
+          className={`site-pill site-pill--shop${active === 'shop' ? ' is-active' : ''}`}
+          to="/shop"
+        >
+          shop
+        </TransitionLink>
+      </nav>
+      {showSound ? <SoundOnButton fit={fit} style={soundStyle} /> : null}
+    </>
+  )
+}

@@ -1,10 +1,8 @@
-import { TransitionLink } from '../loading/PageTransition.jsx'
 import { useEffect, useRef, useState } from 'react'
+import SiteNav from '../SiteNav.jsx'
 import {
   getChipAudioSelection,
-  isChipAudioMuted,
   syncChipAudio,
-  toggleChipAudioMuted,
 } from '../chipAudio.js'
 import './home.css'
 
@@ -27,6 +25,12 @@ const MAGNET_R = 300
 const MAGNET_FORCE = 18
 const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
+/** First-load depth intro: near (large) → settle, with fade-in */
+const INTRO_MS = 1280
+const INTRO_STAGGER_SHAPE = 38
+const INTRO_STAGGER_PIXEL = 18
+const INTRO_SCALE_SHAPE = 0.82
+const INTRO_SCALE_PIXEL = 0.4
 
 function asset(name) {
   return `${A}/${name}`
@@ -37,39 +41,71 @@ function asset(name) {
  * Almost every cluster shape is painted AFTER the ASYNC wordmark → above letters.
  * `inset` = glow overflow matching Figma.
  */
+/**
+ * Organic shapes — Figma 2104:636 groups:
+ * 390 stone/brown, 392 whale/pink, 391 leaf/green, 389 wave/blue.
+ * Theme comps (2059:7805/7808/7811/7812) show only that group's keepers.
+ */
 const SHAPES = [
-  { kind: 'circle', src: 'ellipse3.svg', size: 104.259, x: 994, y: 555, front: true, inset: '-22.83%' },
-  { kind: 'img', src: 'union1.svg', w: 79.478, h: 99.465, x: 971, y: 415, front: true },
-  { kind: 'img', src: 'union2.svg', w: 91.004, h: 155.999, x: 679, y: 542, front: true, inset: '-17.8% -30.51%' },
-  { kind: 'tri', src: 'polygon1.svg', size: 70.924, x: 1153.48, y: 539.15, front: true, inset: '-33.56% -26.86% -8.56% -26.86%' },
-  { kind: 'grad', variant: 'sand', size: 44.682, x: 1244.91, y: 593.1, front: true },
-  { kind: 'grad', variant: 'pink', size: 34.753, x: 1267.61, y: 520.04, front: true },
-  { kind: 'tri', src: 'polygon3.svg', w: 79, h: 77, x: 807, y: 388, front: true, inset: '-30.91% -23.43% -5.91% -23.43%' },
-  { kind: 'tri', src: 'polygon9.svg', size: 21.986, x: 1086.81, y: 400.84, front: true, inset: '-108.25% -101.55% -83.25% -101.55%' },
-  { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.64, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%' },
-  { kind: 'tri', src: 'polygon6.svg', size: 46.101, x: 1201, y: 515.74, front: true, inset: '-51.63% -44.93% -26.63% -44.93%' },
-  { kind: 'tri', src: 'polygon2.svg', size: 149.65, x: 1093.19, y: 618.58, front: true, inset: '-15.9% -9.21% 9.1% -9.21%' },
-  { kind: 'circle', src: 'ellipse5.svg', size: 98.239, x: 918, y: 243, front: true, inset: '-14.91%' },
-  { kind: 'circle', src: 'ellipse4.svg', size: 51.775, x: 971.91, y: 828.52, front: true, inset: '-45.97%' },
-  { kind: 'circle', src: 'ellipse7.png', size: 35.462, x: 661.97, y: 687.38, front: true, inset: '-67.11%' },
-  { kind: 'circle', src: 'ellipse9.png', size: 20.568, x: 887.51, y: 651.21, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 1197.45, y: 312.19, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 1178.3, y: 291.62, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse14.svg', size: 20.568, x: 1247.1, y: 671.77, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse15.png', size: 20.568, x: 1082, y: 666, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 908.08, y: 301.55, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse17.svg', size: 20.568, x: 761.27, y: 292.33, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 718.71, y: 353.32, front: true, inset: '-115.71%' },
-  { kind: 'grad', variant: 'pink', size: 20.568, x: 1037.87, y: 373.89, glow: true, front: true },
-  { kind: 'img', src: 'union3.svg', w: 194, h: 145.083, x: 1091, y: 340.92, front: true },
-  { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 619, y: 430, front: true },
-  { kind: 'img', src: 'union5.svg', w: 199.918, h: 157.999, x: 771.61, y: 698, front: true, inset: '-19.79% -15.64%' },
-  { kind: 'circle', src: 'ellipse8.svg', size: 20.568, x: 780.42, y: 446.94, front: true, inset: '-115.71%' },
-  { kind: 'circle', src: 'ellipse18.svg', size: 20.568, x: 1038, y: 776, front: true, inset: '-115.71%' },
-  { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1063, y: 282.93, front: true },
-  { kind: 'img', src: 'union7.svg', w: 153.342, h: 86.759, x: 1015, y: 756, front: true, inset: '-27.43% -15.52%' },
-  { kind: 'img', src: 'union8.svg', w: 95.001, h: 147.773, x: 937, y: 618, front: true },
+  // —— Group 390 stone / brown ——
+  { kind: 'grad', variant: 'sand', size: 44.682, x: 1244.79, y: 637.78, front: true, square: true, glow: true, brown: true },
+  { kind: 'grad', variant: 'ember', size: 44.682, x: 729.23, y: 723.91, front: true, square: true, glow: true, brown: true },
+  { kind: 'circle', src: 'ellipse18.svg', size: 20.568, x: 1037.88, y: 776, front: true, inset: '-115.71%', brown: true },
+  { kind: 'tri', src: 'polygon1.svg', size: 70.924, x: 1153.35, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
+  { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 618.75, y: 430, front: true, brown: true },
+  // Shared with pink group in Figma — keep on whale + stone
+  { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.52, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', pink: true, brown: true },
+  { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1153.23, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
+  // Red sun — stone keeper (visible in stone hover comps)
+  { kind: 'circle', src: 'ellipse5.svg', size: 114.897, x: 940.23, y: 220.34, front: true, inset: '-14.91%', brown: true },
+  { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1062.88, y: 282.93, front: true, brown: true, stoneTrigger: true },
+
+  // —— Group 392 whale / pink ——
+  { kind: 'circle', src: 'ellipse7.png', size: 35.462, x: 661.6, y: 687.38, front: true, inset: '-67.11%', pink: true },
+  { kind: 'circle', src: 'ellipse15.png', size: 20.568, x: 1081.63, y: 666, front: true, inset: '-115.71%', pink: true },
+  { kind: 'grad', variant: 'pink', size: 20.568, x: 1037.5, y: 373.89, glow: true, front: true, pink: true },
+  { kind: 'img', src: 'union3.svg', w: 194, h: 145.083, x: 1090.63, y: 340.92, front: true, pink: true },
+  { kind: 'circle', src: 'ellipse8.svg', size: 20.568, x: 780.04, y: 446.95, front: true, inset: '-115.71%', pink: true },
+  { kind: 'img', src: 'union7.svg', w: 153.342, h: 86.759, x: 1014.63, y: 756, front: true, inset: '-27.43% -15.52%', pink: true, whaleTrigger: true },
+  { kind: 'grad', variant: 'pink', size: 34.753, x: 1267.23, y: 520.04, front: true, square: true, pink: true },
+  { kind: 'grad', variant: 'magenta', size: 54.502, x: 690.49, y: 352.53, front: true, square: true, pink: true },
+
+  // —— Group 391 leaf / green ——
+  { kind: 'img', src: 'union1.svg', w: 79.478, h: 99.465, x: 971.13, y: 415, front: true, green: true, leafTrigger: true },
+  { kind: 'img', src: 'union2.svg', w: 91.004, h: 155.999, x: 679.12, y: 542, front: true, inset: '-17.8% -30.51%', green: true },
+  { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 1197.57, y: 312.19, front: true, inset: '-115.71%', green: true },
+  { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 908.2, y: 301.55, front: true, inset: '-115.71%', green: true },
+  { kind: 'img', src: 'union5.svg', w: 199.918, h: 157.999, x: 771.74, y: 698, front: true, inset: '-19.79% -15.64%', green: true },
+  { kind: 'grad', variant: 'leaf', size: 24.27, x: 821.71, y: 679.67, front: true, square: true, glow: true, green: true },
+  { kind: 'circle', src: 'ellipse9-green.png', size: 43.295, x: 1202.52, y: 768.23, front: true, inset: '-54.97%', green: true },
+  { kind: 'grad', variant: 'lime', size: 34.43, x: 1208.68, y: 579.61, front: true, square: true, glow: true, green: true },
+  { kind: 'circle', src: 'ellipse9.png', size: 20.568, x: 887.51, y: 651.21, front: true, inset: '-115.71%', green: true },
+
+  // —— Group 389 wave / blue ——
+  // Bite blob (exact PNG) — Figma Subtract 2104:1815 beside red Ellipse 5
+  { kind: 'img', src: 'wave-blob.png', w: 77, h: 42.577, x: 793.13, y: 285, front: true, blue: true, waveTrigger: true },
+  { kind: 'circle', src: 'ellipse3.svg', size: 104.259, x: 994.13, y: 555, front: true, inset: '-22.83%', blue: true },
+  { kind: 'tri', src: 'polygon3.svg', w: 79, h: 77, x: 807.13, y: 388, front: true, inset: '-30.91% -23.43% -5.91% -23.43%', blue: true },
+  { kind: 'tri', src: 'polygon9.svg', size: 21.986, x: 1082.32, y: 413.46, front: true, inset: '-108.25% -101.55% -83.25% -101.55%', blue: true },
+  { kind: 'tri', src: 'polygon2.svg', size: 149.65, x: 1093.32, y: 618.58, front: true, inset: '-15.9% -9.21% 9.1% -9.21%', blue: true },
+  { kind: 'circle', src: 'ellipse4.svg', size: 51.775, x: 972.04, y: 828.52, front: true, inset: '-45.97%', blue: true },
+  { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 1178.43, y: 291.62, front: true, inset: '-115.71%', blue: true },
+  { kind: 'circle', src: 'ellipse17.svg', size: 20.568, x: 793.13, y: 596.84, front: true, inset: '-115.71%', blue: true },
+  { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 718.84, y: 353.32, front: true, inset: '-115.71%', blue: true },
+  { kind: 'img', src: 'union8.svg', w: 67.396, h: 104.836, x: 964.73, y: 618, front: true, inset: '-29.82% -46.39%', blue: true },
+  { kind: 'circle', src: 'ellipse17.svg', size: 12, x: 775.13, y: 328, front: true, inset: '-115.71%', blue: true },
 ]
+
+const WHALE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.whaleTrigger)
+const LEAF_TRIGGER_INDEX = SHAPES.findIndex((s) => s.leafTrigger)
+const STONE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.stoneTrigger)
+const WAVE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.waveTrigger)
+const THEME_HOVER_R = 108
+const THEME_FADE_SPEED = 4.2
+const WHALE_VIDEO = `${import.meta.env.BASE_URL}landing/whale-bg.mp4`
+const LEAF_VIDEO = `${import.meta.env.BASE_URL}landing/leaf-bg.mp4`
+const STONE_VIDEO = `${import.meta.env.BASE_URL}landing/stone-bg.mp4`
+const WAVE_VIDEO = `${import.meta.env.BASE_URL}landing/wave-bg.mp4`
 
 /** Colored 22px squares — Figma 1855:336…380 */
 const PIXELS = [
@@ -137,6 +173,18 @@ function shapeSize(s) {
 function FieldShape({ shape, elRef }) {
   const { w, h } = shapeSize(shape)
   const zIndex = shape.front ? Z_FRONT : Z_BEHIND
+  const tone = [
+    shape.pink ? 'home-shape--pink' : '',
+    shape.green ? 'home-shape--green' : '',
+    shape.brown ? 'home-shape--brown' : '',
+    shape.blue ? 'home-shape--blue' : '',
+    shape.whaleTrigger || shape.leafTrigger || shape.stoneTrigger || shape.waveTrigger
+      ? 'home-shape--theme-trigger'
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const toneCls = tone ? ` ${tone}` : ''
   if (shape.kind === 'img' || shape.kind === 'tri' || shape.kind === 'circle') {
     const cls =
       shape.kind === 'tri' ? 'home-tri' : shape.kind === 'circle' ? 'home-circle' : 'home-blob'
@@ -144,7 +192,7 @@ function FieldShape({ shape, elRef }) {
     return (
       <div
         ref={elRef}
-        className={cls}
+        className={`${cls}${toneCls}`}
         style={{ left: shape.x, top: shape.y, width: w, height: h, zIndex }}
       >
         {shape.kind === 'tri' ? (
@@ -164,7 +212,7 @@ function FieldShape({ shape, elRef }) {
   return (
     <div
       ref={elRef}
-      className={`home-grad home-grad--${shape.variant}${shape.glow ? ' home-grad--glow' : ''}`}
+      className={`home-grad home-grad--${shape.variant}${shape.square ? ' home-grad--square' : ''}${shape.glow ? ' home-grad--glow' : ''}${toneCls}`}
       style={{ left: shape.x, top: shape.y, width: w, height: h, zIndex }}
     />
   )
@@ -172,9 +220,18 @@ function FieldShape({ shape, elRef }) {
 
 export default function HomePage() {
   const [scale, setScale] = useState(1)
-  const [muted, setMuted] = useState(() => isChipAudioMuted())
+  const [themeMode, setThemeMode] = useState(null) // 'whale' | 'leaf' | 'stone' | 'wave' | null
   const scaleRef = useRef(1)
   const stageRef = useRef(null)
+  const whaleVideoRef = useRef(null)
+  const leafVideoRef = useRef(null)
+  const stoneVideoRef = useRef(null)
+  const waveVideoRef = useRef(null)
+  const themeActiveRef = useRef(null)
+  const whaleFadeRef = useRef(0)
+  const leafFadeRef = useRef(0)
+  const stoneFadeRef = useRef(0)
+  const waveFadeRef = useRef(0)
   const logoLetterRefs = useRef([])
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
@@ -185,7 +242,23 @@ export default function HomePage() {
 
   useEffect(() => {
     syncChipAudio(getChipAudioSelection())
-  }, [muted])
+  }, [])
+
+  useEffect(() => {
+    const run = (video, on) => {
+      if (!video) return
+      if (on) {
+        const play = video.play()
+        if (play && typeof play.catch === 'function') play.catch(() => {})
+      } else {
+        video.pause()
+      }
+    }
+    run(whaleVideoRef.current, themeMode === 'whale')
+    run(leafVideoRef.current, themeMode === 'leaf')
+    run(stoneVideoRef.current, themeMode === 'stone')
+    run(waveVideoRef.current, themeMode === 'wave')
+  }, [themeMode])
 
   useEffect(() => {
     const update = () => {
@@ -229,6 +302,18 @@ export default function HomePage() {
   useEffect(() => {
     let raf = 0
     let last = performance.now()
+    const introStart = performance.now()
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const easeOutCubic = (t) => 1 - (1 - t) ** 3
+
+    const introProgress = (now, delayMs) => {
+      if (reduceMotion) return 1
+      const t = (now - introStart - delayMs) / INTRO_MS
+      if (t <= 0) return 0
+      if (t >= 1) return 1
+      return easeOutCubic(t)
+    }
 
     const drift = (i, now, ampBase, speed = 1) => {
       const seed = i * 2.183
@@ -264,6 +349,46 @@ export default function HomePage() {
       last = now
       const mouse = mouseRef.current
       const ease = 1 - Math.exp(-MAGNET_SMOOTH * dt)
+
+      // Proximity hover on theme triggers (pink fan / green leaf / brown stone / blue wave).
+      const nearTrigger = (index) => {
+        if (!mouse.active || index < 0) return false
+        const trigger = SHAPES[index]
+        const { w, h } = shapeSize(trigger)
+        const mag = shapeMagRef.current[index]
+        const d = drift(index, now, DRIFT_PX)
+        const cx = trigger.x + w / 2 + d.x + mag.x
+        const cy = trigger.y + h / 2 + d.y + mag.y
+        return Math.hypot(mouse.x - cx, mouse.y - cy) < THEME_HOVER_R
+      }
+      let wantTheme = null
+      if (nearTrigger(WHALE_TRIGGER_INDEX)) wantTheme = 'whale'
+      else if (nearTrigger(LEAF_TRIGGER_INDEX)) wantTheme = 'leaf'
+      else if (nearTrigger(STONE_TRIGGER_INDEX)) wantTheme = 'stone'
+      else if (nearTrigger(WAVE_TRIGGER_INDEX)) wantTheme = 'wave'
+      if (wantTheme !== themeActiveRef.current) {
+        themeActiveRef.current = wantTheme
+        setThemeMode(wantTheme)
+      }
+      const fadeEase = 1 - Math.exp(-THEME_FADE_SPEED * dt)
+      const whaleTarget = wantTheme === 'whale' ? 1 : 0
+      const leafTarget = wantTheme === 'leaf' ? 1 : 0
+      const stoneTarget = wantTheme === 'stone' ? 1 : 0
+      const waveTarget = wantTheme === 'wave' ? 1 : 0
+      whaleFadeRef.current += (whaleTarget - whaleFadeRef.current) * fadeEase
+      leafFadeRef.current += (leafTarget - leafFadeRef.current) * fadeEase
+      stoneFadeRef.current += (stoneTarget - stoneFadeRef.current) * fadeEase
+      waveFadeRef.current += (waveTarget - waveFadeRef.current) * fadeEase
+      if (Math.abs(whaleFadeRef.current - whaleTarget) < 0.001) whaleFadeRef.current = whaleTarget
+      if (Math.abs(leafFadeRef.current - leafTarget) < 0.001) leafFadeRef.current = leafTarget
+      if (Math.abs(stoneFadeRef.current - stoneTarget) < 0.001) stoneFadeRef.current = stoneTarget
+      if (Math.abs(waveFadeRef.current - waveTarget) < 0.001) waveFadeRef.current = waveTarget
+      const whaleFade = whaleFadeRef.current
+      const leafFade = leafFadeRef.current
+      const stoneFade = stoneFadeRef.current
+      const waveFade = waveFadeRef.current
+      const themeFade = Math.max(whaleFade, leafFade, stoneFade, waveFade)
+
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
         if (!letter) continue
@@ -285,7 +410,11 @@ export default function HomePage() {
         const mag = logoMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        letter.setAttribute('transform', `translate(${mag.x} ${mag.y})`)
+        // Keep magnetic motion inside a soft pad so letters don't feel clipped.
+        const pad = 14
+        const bx = Math.max(-pad, Math.min(pad, mag.x))
+        const by = Math.max(-pad, Math.min(pad, mag.y))
+        letter.setAttribute('transform', `translate(${bx} ${by})`)
       }
 
       for (let i = 0; i < SHAPES.length; i++) {
@@ -298,7 +427,8 @@ export default function HomePage() {
         const cy = s.y + h / 2 + d.y
         let mx = 0
         let my = 0
-        if (mouse.active) {
+        // Keep theme triggers still under the cursor so hover doesn't flick.
+        if (mouse.active && !s.whaleTrigger && !s.leafTrigger && !s.stoneTrigger && !s.waveTrigger) {
           const push = pushAway(cx, cy, mouse.x, mouse.y, MAGNET_R, MAGNET_FORCE)
           mx = push.x
           my = push.y
@@ -306,8 +436,19 @@ export default function HomePage() {
         const mag = shapeMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
+        // Stagger by seed so shapes arrive front→back in soft waves.
+        const delay = ((i * 17) % SHAPES.length) * INTRO_STAGGER_SHAPE
+        const intro = introProgress(now, delay)
+        const scale = 1 + (1 - intro) * INTRO_SCALE_SHAPE
+        let keep = 1
+        if (whaleFade > 0.001) keep = Math.min(keep, s.pink ? 1 : 1 - whaleFade)
+        if (leafFade > 0.001) keep = Math.min(keep, s.green ? 1 : 1 - leafFade)
+        if (stoneFade > 0.001) keep = Math.min(keep, s.brown ? 1 : 1 - stoneFade)
+        if (waveFade > 0.001) keep = Math.min(keep, s.blue ? 1 : 1 - waveFade)
         el.style.left = `${s.x + d.x + mag.x}px`
         el.style.top = `${s.y + d.y + mag.y}px`
+        el.style.opacity = String(intro * keep)
+        el.style.transform = `scale(${scale})`
       }
 
       for (let i = 0; i < PIXELS.length; i++) {
@@ -328,9 +469,21 @@ export default function HomePage() {
         const mag = pixelMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
+        const delay = 180 + ((i * 13) % PIXELS.length) * INTRO_STAGGER_PIXEL
+        const intro = introProgress(now, delay)
+        const scale = 1 + (1 - intro) * INTRO_SCALE_PIXEL
+        // Pixel squares always hide in theme modes.
+        const keep = 1 - themeFade
         el.style.left = `${px.x + d.x + mag.x}px`
         el.style.top = `${px.y + d.y + mag.y}px`
+        el.style.opacity = String(intro * keep)
+        el.style.transform = `scale(${scale})`
         el.style.visibility = 'visible'
+      }
+
+      for (const letter of logoLetterRefs.current) {
+        if (!letter) continue
+        letter.style.opacity = String(1 - themeFade)
       }
 
       raf = requestAnimationFrame(loop)
@@ -341,7 +494,50 @@ export default function HomePage() {
   }, [])
 
   return (
-    <div className="home-viewport">
+    <div
+      className={`home-viewport${themeMode === 'whale' ? ' is-whale' : ''}${themeMode === 'leaf' ? ' is-leaf' : ''}${themeMode === 'stone' ? ' is-stone' : ''}${themeMode === 'wave' ? ' is-wave' : ''}`}
+    >
+      <video
+        ref={whaleVideoRef}
+        className="home-theme-bg home-theme-bg--whale"
+        src={WHALE_VIDEO}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+      />
+      <video
+        ref={leafVideoRef}
+        className="home-theme-bg home-theme-bg--leaf"
+        src={LEAF_VIDEO}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+      />
+      <video
+        ref={stoneVideoRef}
+        className="home-theme-bg home-theme-bg--stone"
+        src={STONE_VIDEO}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+      />
+      <video
+        ref={waveVideoRef}
+        className="home-theme-bg home-theme-bg--wave"
+        src={WAVE_VIDEO}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+      />
+      <div className="home-theme-dim" aria-hidden />
       <div
         ref={stageRef}
         className="home-stage"
@@ -390,6 +586,7 @@ export default function HomePage() {
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-label="ASYNC"
+            overflow="visible"
           >
             <g ref={(el) => (logoLetterRefs.current[0] = el)}>
               <path d="M93.5537 106.014H81.9326L70.376 76.6694H70.2637L65.7598 64.5864L65.6182 64.5873L46.7773 16.7456L46.7041 16.6L46.5596 16.7456L27.6211 64.934L27.5293 64.935L23.04 76.6694H23.0088L11.4766 106.014H0L41.8379 2.00043H51.7158L93.5537 106.014Z" fill="#282828" />
@@ -409,30 +606,7 @@ export default function HomePage() {
           </svg>
         </div>
 
-        <nav className="home-nav-pills" aria-label="Primary">
-          <TransitionLink className="home-pill home-pill--brand home-pill--active" to="/" aria-label="ASYNC">
-            <img src={asset('nav-async.svg')} alt="" draggable={false} />
-          </TransitionLink>
-          <a className="home-pill home-pill--about" href="#about">
-            about
-          </a>
-          <TransitionLink className="home-pill home-pill--experience" to="/board">
-            Experience
-          </TransitionLink>
-          <a className="home-pill home-pill--shop" href="#shop">
-            shop
-          </a>
-        </nav>
-
-        <button
-          type="button"
-          className="home-sound-on"
-          onClick={() => {
-            setMuted(toggleChipAudioMuted())
-          }}
-        >
-          {muted ? 'sound off' : 'sound on'}
-        </button>
+        <SiteNav active="home" fit={false} />
       </div>
     </div>
   )

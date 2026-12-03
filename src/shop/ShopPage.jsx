@@ -1,0 +1,261 @@
+import { useState } from 'react'
+import SiteNav from '../SiteNav.jsx'
+import './shop.css'
+
+const A = `${import.meta.env.BASE_URL}shop`
+
+function asset(name) {
+  return `${A}/${name}`
+}
+
+const CATEGORIES = [
+  { id: 'all', label: 'all' },
+  { id: 'life', label: 'Life' },
+  { id: 'water', label: 'water' },
+  { id: 'forest', label: 'Forest' },
+  { id: 'earth', label: 'Earth' },
+]
+
+/**
+ * Rows from Figma 2110:166 / 2059:8016.
+ * Hover shape color+form are shared across the 3 chips in each row.
+ */
+const ROWS = [
+  {
+    id: 'birds',
+    category: 'life',
+    shape: 'circle',
+    color: 'pink',
+    items: [
+      { id: 'birds-001', name: 'Birds 001', image: 'chip-birds-001.png', w: 206, h: 202 },
+      { id: 'birds-002', name: 'Birds 002', image: 'chip-birds-002.png', w: 206, h: 203 },
+      { id: 'birds-003', name: 'Birds 003', image: 'chip-birds-003.png', w: 216, h: 202 },
+    ],
+  },
+  {
+    id: 'soil',
+    category: 'earth',
+    shape: 'triangle',
+    color: 'amber',
+    shapeSrc: 'shape-soil.svg',
+    items: [
+      { id: 'soil-001', name: 'Soil 001', image: 'chip-soil-001.png', w: 215, h: 143 },
+      { id: 'soil-002', name: 'Soil 002', image: 'chip-soil-002.png', w: 219, h: 145 },
+      { id: 'soil-003', name: 'Soil 003', image: 'chip-soil-003.png', w: 222, h: 141 },
+    ],
+  },
+  {
+    id: 'bamboo',
+    category: 'forest',
+    shape: 'square',
+    color: 'green',
+    items: [
+      { id: 'bamboo-001', name: 'Bamboo 001', image: 'chip-bamboo-001.png', w: 134, h: 259 },
+      { id: 'bamboo-002', name: 'Bamboo 002', image: 'chip-bamboo-002.png', w: 130, h: 262 },
+      { id: 'bamboo-003', name: 'Bamboo 003', image: 'chip-bamboo-003.png', w: 139, h: 265 },
+    ],
+  },
+  {
+    id: 'water',
+    category: 'water',
+    shape: 'circle',
+    color: 'blue',
+    items: [
+      { id: 'water-001', name: 'Water drop 001', image: 'chip-water-001.png', w: 138, h: 236 },
+      { id: 'water-002', name: 'Water drop 002', image: 'chip-water-002.png', w: 132, h: 244 },
+      { id: 'water-003', name: 'Water drop 003', image: 'chip-water-003.png', w: 146, h: 234 },
+    ],
+  },
+  {
+    id: 'leaf',
+    category: 'forest',
+    shape: 'triangle',
+    color: 'green',
+    shapeSrc: 'shape-leaf.svg',
+    items: [
+      { id: 'leaf-001', name: 'Leaf 001', image: 'chip-leaf-001.png', w: 151, h: 215 },
+      { id: 'leaf-002', name: 'Leaf 002', image: 'chip-leaf-002.png', w: 152, h: 217 },
+      { id: 'leaf-003', name: 'Leaf 003', image: 'chip-leaf-003.png', w: 155, h: 219 },
+    ],
+  },
+  {
+    id: 'stone',
+    category: 'earth',
+    shape: 'square',
+    color: 'amber',
+    items: [
+      { id: 'stone-001', name: 'Stone 001', image: 'chip-stone-001.png', w: 158, h: 222 },
+      { id: 'stone-002', name: 'Stone 002', image: 'chip-stone-002.png', w: 159, h: 220 },
+      { id: 'stone-003', name: 'Stone 003', image: 'chip-stone-003.png', w: 160, h: 217 },
+    ],
+  },
+  {
+    id: 'whale',
+    category: 'life',
+    shape: 'circle',
+    color: 'pink',
+    items: [
+      { id: 'whale-001', name: 'Whale 001', image: 'chip-whale-001.png', w: 245, h: 228 },
+      { id: 'whale-002', name: 'Whale 002', image: 'chip-whale-002.png', w: 243, h: 228 },
+      { id: 'whale-003', name: 'Whale 003', image: 'chip-whale-003.png', w: 239, h: 203 },
+    ],
+  },
+  {
+    id: 'reed',
+    category: 'forest',
+    shape: 'square',
+    color: 'green',
+    items: [
+      { id: 'reed-001', name: 'Reed field 001', image: 'chip-reed-001.png', w: 208, h: 211 },
+      { id: 'reed-002', name: 'Reed field 002', image: 'chip-reed-002.png', w: 215, h: 222 },
+      { id: 'reed-003', name: 'Reed field 003', image: 'chip-reed-003.png', w: 220, h: 219 },
+    ],
+  },
+]
+
+function HoverShape({ row, name }) {
+  if (row.shapeSrc) {
+    return (
+      <div className={`shop-hover shop-hover--${row.shape} shop-hover--${row.color}`}>
+        <img className="shop-hover-asset" src={asset(row.shapeSrc)} alt="" draggable={false} />
+        <div className="shop-hover-copy">
+          <p className="shop-hover-name">{name}</p>
+          <p className="shop-hover-detail">view detail</p>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className={`shop-hover shop-hover--${row.shape} shop-hover--${row.color}`}>
+      <div className="shop-hover-copy">
+        <p className="shop-hover-name">{name}</p>
+        <p className="shop-hover-detail">view detail</p>
+      </div>
+    </div>
+  )
+}
+
+function ChipCell({ row, item }) {
+  const [hovered, setHovered] = useState(false)
+  return (
+    <button
+      type="button"
+      className={`shop-cell${hovered ? ' is-hovered' : ''}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      aria-label={`${item.name}, view detail`}
+    >
+      <div className={`shop-chip${hovered ? ' is-hidden' : ''}`}>
+        {/* Figma 2110:166 image fills already include object + label chip */}
+        <img
+          className="shop-chip-object"
+          src={asset(item.image)}
+          alt={item.name}
+          width={item.w}
+          height={item.h}
+          style={{ width: `calc(${item.w} * var(--shop-u))`, height: `calc(${item.h} * var(--shop-u))` }}
+          draggable={false}
+        />
+      </div>
+      <div className={`shop-hover-wrap${hovered ? ' is-visible' : ''}`} aria-hidden={!hovered}>
+        <HoverShape row={row} name={item.name} />
+      </div>
+    </button>
+  )
+}
+
+export default function ShopPage() {
+  const [category, setCategory] = useState('all')
+  const rows = ROWS.filter((row) => category === 'all' || row.category === category)
+
+  return (
+    <div className="shop-page">
+      <SiteNav active="shop" />
+
+      <div className="shop-dotgrid" aria-hidden />
+
+      <div className="shop-stage">
+        <aside className="shop-filters" aria-label="Categories">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={`shop-filter${category === cat.id ? ' is-active' : ''}`}
+              onClick={() => setCategory(cat.id)}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </aside>
+
+        <main className="shop-main">
+          {rows.map((row) => (
+            <section key={row.id} className="shop-row" aria-label={row.id}>
+              {row.items.map((item) => (
+                <ChipCell key={item.id} row={row} item={item} />
+              ))}
+            </section>
+          ))}
+        </main>
+      </div>
+
+      <footer className="shop-footer">
+        <div className="shop-footer-inner">
+          <div className="shop-footer-top">
+            <p>
+              Sound Object Project
+              {'\n'}
+              MODULAR SOUND SYSTEM
+            </p>
+            <p>
+              Based in Seoul, KR
+              {'\n\n'}
+              Email
+              {'\n'}
+              hello@async.studio
+              {'\n'}
+              Insta
+              {'\n'}
+              @async.sound
+            </p>
+            <div className="shop-footer-about">
+              <div className="shop-footer-accents" aria-hidden>
+                <span className="shop-footer-accent shop-footer-accent--square" />
+                <span className="shop-footer-accent shop-footer-accent--circle" />
+              </div>
+              <div className="shop-footer-copy">
+                <p>
+                  ASYNC is a modular sound object project that explores the relationship between
+                  nature, sound, and interaction. Natural sounds are translated into forms, colors,
+                  and textures, allowing each sound chip to carry its own rhythm and character.
+                </p>
+                <p>
+                  Through selecting and combining different sounds, ASYNC creates new soundscapes
+                  and expands the way sound can be experienced.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="shop-footer-bottom">
+            <p className="shop-footer-touch">
+              Get in Touch
+              <img
+                className="shop-footer-touch-mark"
+                src={asset('footer-triangle.svg')}
+                alt=""
+                draggable={false}
+              />
+            </p>
+            <div className="shop-footer-year">
+              <span className="shop-footer-accent shop-footer-accent--lime" aria-hidden />
+              <p>©26</p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}

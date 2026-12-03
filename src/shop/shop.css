@@ -1,0 +1,445 @@
+/* Shop — Figma 2110:166 (1920×4035), SiteNav kept outside the frame */
+
+.shop-page {
+  --shop-max: 1920px;
+  --shop-u: calc(min(100vw, 1920px) / 1920);
+  --shop-bg: #fafafa;
+  --shop-ink: #111;
+  --shop-muted: #b0b0b0;
+  --shop-pink: #ff5898;
+  --shop-blue: #3da3f6;
+  --shop-green: #36bc2d;
+  --shop-amber: #f3a91e;
+  /* Shared top for sticky menu + chip grid (nudged up from Figma 280) */
+  --shop-content-top: calc(200 * var(--shop-u));
+  position: relative;
+  min-height: 100vh;
+  background: var(--shop-bg);
+  color: var(--shop-ink);
+  font-family: 'Google Sans Flex', 'Pretendard', sans-serif;
+  /* clip keeps sticky filters working (hidden would create a scrollport) */
+  overflow-x: clip;
+}
+
+.shop-dotgrid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  /* Figma Group 289: 5px dots on 77px grid, origin ~34×31 */
+  background-image: radial-gradient(#d8d8d8 1.6px, transparent 1.7px);
+  background-size: calc(77 * var(--shop-u)) calc(77 * var(--shop-u));
+  background-position: calc(34 * var(--shop-u)) calc(31 * var(--shop-u));
+  opacity: 0.85;
+}
+
+.shop-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: calc(624 * var(--shop-u)) minmax(0, 1fr);
+  align-items: start;
+  width: min(100%, var(--shop-max));
+  margin: 0 auto;
+  min-height: calc(3259 * var(--shop-u));
+  /* Shared top edge for category menu + chip grid */
+  padding-top: var(--shop-content-top);
+  box-sizing: border-box;
+}
+
+/*
+ * Sticky from scroll start: top === initial content top, so the menu is
+ * already at its stick point and pins immediately (does not travel up first).
+ */
+.shop-filters {
+  position: sticky;
+  top: var(--shop-content-top);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: calc(34 * var(--shop-u));
+  width: max-content;
+  margin: 0;
+  padding: 0 0 0 calc(44 * var(--shop-u));
+  justify-self: start;
+  align-self: start;
+}
+
+.shop-filter {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: calc(24 * var(--shop-u));
+  line-height: 1.4;
+  letter-spacing: -0.07em;
+  color: var(--shop-muted);
+  text-align: left;
+  cursor: pointer;
+  text-transform: none;
+}
+
+.shop-filter.is-active {
+  color: var(--shop-ink);
+}
+
+/* Product grid — Figma columns centered ~764 / 1205 / 1646 */
+.shop-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(100 * var(--shop-u));
+  /* left offset from stage grid col; top shared via stage padding-top */
+  padding: 0 calc(134 * var(--shop-u)) calc(80 * var(--shop-u)) 0;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.shop-row {
+  display: grid;
+  grid-template-columns: repeat(3, calc(280 * var(--shop-u)));
+  width: calc(1162 * var(--shop-u));
+  justify-content: space-between;
+  align-items: end;
+  justify-items: center;
+  min-height: calc(260 * var(--shop-u));
+}
+
+.shop-cell {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: calc(240 * var(--shop-u));
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.shop-chip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.shop-chip.is-hidden {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+.shop-chip-object {
+  display: block;
+  /* Native Figma node sizes (2110:166 image fills), scaled via inline --shop-u */
+  object-fit: contain;
+}
+
+.shop-hover-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+  transition: opacity 200ms ease, transform 220ms ease;
+}
+
+.shop-hover-wrap.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.shop-hover {
+  position: relative;
+  width: min(88%, calc(300 * var(--shop-u)));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.25));
+}
+
+.shop-hover--circle {
+  border-radius: 50%;
+}
+
+.shop-hover--square {
+  border-radius: 0;
+}
+
+.shop-hover--triangle {
+  width: min(96%, calc(350 * var(--shop-u)));
+  aspect-ratio: 350 / 304;
+  background: transparent;
+}
+
+.shop-hover--pink {
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 88, 152, 1) 0%,
+    rgba(255, 129, 178, 1) 25%,
+    rgba(255, 171, 203, 1) 50%,
+    rgba(255, 213, 229, 1) 75%,
+    rgba(255, 255, 255, 1) 100%
+  );
+}
+
+.shop-hover--blue {
+  background: radial-gradient(
+    circle at center,
+    rgba(61, 163, 246, 1) 0%,
+    rgba(110, 186, 248, 1) 25%,
+    rgba(158, 209, 251, 1) 50%,
+    rgba(207, 232, 253, 1) 75%,
+    rgba(255, 255, 255, 1) 100%
+  );
+}
+
+.shop-hover--green {
+  background: radial-gradient(
+    circle at center,
+    rgba(54, 188, 45, 1) 0%,
+    rgba(79, 196, 71, 1) 12.5%,
+    rgba(105, 205, 97, 1) 25%,
+    rgba(155, 221, 150, 1) 50%,
+    rgba(205, 238, 202, 1) 75%,
+    rgba(255, 255, 255, 1) 100%
+  );
+}
+
+.shop-hover--amber {
+  background: radial-gradient(
+    circle at center,
+    rgba(243, 169, 30, 1) 0%,
+    rgba(245, 180, 58, 1) 12.5%,
+    rgba(246, 191, 86, 1) 25%,
+    rgba(249, 212, 143, 1) 50%,
+    rgba(252, 234, 199, 1) 75%,
+    rgba(255, 255, 255, 1) 100%
+  );
+}
+
+.shop-hover--triangle.shop-hover--amber,
+.shop-hover--triangle.shop-hover--green {
+  background: transparent;
+}
+
+.shop-hover-asset {
+  position: absolute;
+  inset: -12% -10%;
+  width: 120%;
+  height: 120%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.shop-hover-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: #fff;
+  text-transform: capitalize;
+  max-width: 80%;
+}
+
+/* Triangle optical center sits lower than geometric center */
+.shop-hover--triangle .shop-hover-copy {
+  transform: translateY(14px);
+}
+
+.shop-hover-name {
+  margin: 0;
+  font-size: clamp(14px, 1.2vw, 20px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.07em;
+  text-align: center;
+}
+
+.shop-hover-detail {
+  margin: 0;
+  font-size: clamp(13px, 1.1vw, 17px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.07em;
+  opacity: 0.7;
+}
+
+/* Footer — Figma Frame 299 (2110:1387), light paper */
+.shop-footer {
+  position: relative;
+  z-index: 1;
+  clear: both;
+  background: var(--shop-bg);
+  color: var(--shop-ink);
+  padding: calc(68 * var(--shop-u)) calc(44 * var(--shop-u)) calc(48 * var(--shop-u));
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.shop-footer-inner {
+  width: min(100%, var(--shop-max));
+  margin: 0 auto;
+  display: grid;
+  gap: calc(280 * var(--shop-u));
+}
+
+.shop-footer-top {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.7fr;
+  gap: 24px calc(36 * var(--shop-u));
+  align-items: start;
+}
+
+.shop-footer-top p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  white-space: pre-line;
+}
+
+.shop-footer-about {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 18px;
+  align-items: start;
+}
+
+.shop-footer-accents {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.shop-footer-accent {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.shop-footer-accent--circle {
+  border-radius: 50%;
+  background: #ed3d86;
+}
+
+.shop-footer-accent--square {
+  background: #3da3f6;
+}
+
+.shop-footer-accent--lime {
+  background: #bfff00;
+}
+
+.shop-footer-copy {
+  display: grid;
+  gap: 12px;
+}
+
+.shop-footer-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.shop-footer-touch {
+  position: relative;
+  margin: 0;
+  font-size: clamp(42px, calc(161 * var(--shop-u)), 161px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.shop-footer-touch-mark {
+  position: absolute;
+  top: 8%;
+  right: -2%;
+  width: calc(22 * var(--shop-u));
+  height: auto;
+  pointer-events: none;
+  /* Figma flips Rectangle 3683 so the tip points down */
+  transform: scaleY(-1);
+}
+
+.shop-footer-year {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0;
+}
+
+.shop-footer-year p {
+  margin: 0;
+  font-size: clamp(42px, calc(161 * var(--shop-u)), 161px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.shop-footer-year .shop-footer-accent {
+  margin-bottom: calc(28 * var(--shop-u));
+}
+
+@media (max-width: 980px) {
+  .shop-stage {
+    display: block;
+    padding-top: 0;
+  }
+
+  .shop-filters {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding: 110px 24px 0;
+  }
+
+  .shop-main {
+    padding: 48px 24px 64px;
+    gap: 64px;
+  }
+
+  .shop-row {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    min-height: 0;
+  }
+
+  .shop-cell {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .shop-footer-top {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-footer-inner {
+    gap: 64px;
+  }
+
+  .shop-footer-touch-mark {
+    width: 18px;
+  }
+}

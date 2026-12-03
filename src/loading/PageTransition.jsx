@@ -7,10 +7,10 @@ const PageTransitionContext = createContext({
   markPageReady: () => {},
 })
 
-const MIN_MS = 280
-const FADE_MS = 180
+const MIN_MS = 1800
+const FADE_MS = 280
 const BOARD_MAX_MS = 8000
-const HOME_HOLD_MS = 320
+const HOME_HOLD_MS = 1800
 
 export function usePageTransition() {
   return useContext(PageTransitionContext)
