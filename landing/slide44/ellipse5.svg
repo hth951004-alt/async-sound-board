@@ -14,9 +14,9 @@
 <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_4" result="shape"/>
 </filter>
-<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(74.5846 74.5846) rotate(90) scale(89.2096)">
-<stop stop-color="#FF8812"/>
-<stop offset="1" stop-color="#FF0000"/>
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(74.5846 74.5846) rotate(90) scale(67.2116)">
+<stop stop-color="#FFB412"/>
+<stop offset="1" stop-color="#FF4400"/>
 </radialGradient>
 </defs>
 </svg>
