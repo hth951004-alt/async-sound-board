@@ -6,6 +6,7 @@ import {
   syncChipAudio,
   unlockChipAudio,
 } from './chipAudio.js'
+import { unlockThemeVideos } from './themeVideos.js'
 
 /**
  * Shared “sound on / sound off” control.
@@ -26,8 +27,9 @@ export default function SoundOnButton({ fit = true, style }) {
       aria-pressed={!muted}
       aria-label={muted ? 'Sound off' : 'Sound on'}
       onClick={() => {
-        // Gesture first so unlock/resume is allowed by the browser.
+        // Gesture first so unlock/resume is allowed by the browser (Safari theme videos too).
         unlockChipAudio()
+        unlockThemeVideos()
         const nextMuted = !isChipAudioMuted()
         setChipAudioMuted(nextMuted)
         setMuted(nextMuted)

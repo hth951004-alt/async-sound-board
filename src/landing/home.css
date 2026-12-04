@@ -15,10 +15,10 @@
   object-fit: cover;
   z-index: 0;
   opacity: 0;
-  /* Keep decoder warm: fully invisible opacity:0 can freeze frames on Pages/Safari */
+  /* Safari: visibility+opacity — opacity-only can freeze muted mp4 decode */
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 520ms ease;
+  transition: opacity 520ms ease, visibility 0s linear 520ms;
 }
 
 .home-theme-bg--whale,
@@ -43,6 +43,7 @@
 .home-viewport.is-wave .home-theme-bg--wave {
   opacity: 1;
   visibility: visible;
+  transition: opacity 520ms ease, visibility 0s linear 0s;
 }
 
 .home-theme-dim {

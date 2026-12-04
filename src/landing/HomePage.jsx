@@ -1,10 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import {
   getChipAudioSelection,
   isChipAudioMuted,
   syncChipAudio,
 } from '../chipAudio.js'
+import {
+  attachThemeVideoSrc,
+  pauseThemeVideo,
+  playThemeVideo,
+  registerThemeVideo,
+  unlockThemeVideos,
+} from '../themeVideos.js'
 import './home.css'
 
 const A = `${import.meta.env.BASE_URL}landing/slide44`
@@ -247,70 +254,52 @@ export default function HomePage() {
     if (!isChipAudioMuted()) syncChipAudio(getChipAudioSelection())
   }, [])
 
-  useEffect(() => {
-    // Pages/Safari: React `muted` may not set the HTML attribute; force property + attr.
-    const all = [whaleVideoRef.current, leafVideoRef.current, stoneVideoRef.current, waveVideoRef.current]
-    for (const video of all) {
+  // Safari: set muted/playsinline BEFORE assigning src (src not in JSX).
+  useLayoutEffect(() => {
+    const pairs = [
+      [whaleVideoRef.current, WHALE_VIDEO],
+      [leafVideoRef.current, LEAF_VIDEO],
+      [stoneVideoRef.current, STONE_VIDEO],
+      [waveVideoRef.current, WAVE_VIDEO],
+    ]
+    const unregs = []
+    for (const [video, src] of pairs) {
       if (!video) continue
-      video.muted = true
-      video.defaultMuted = true
-      video.setAttribute('muted', '')
-      video.setAttribute('playsinline', '')
-      video.setAttribute('webkit-playsinline', '')
+      attachThemeVideoSrc(video, src)
+      unregs.push(registerThemeVideo(video))
     }
+    return () => {
+      for (const off of unregs) off()
+    }
+  }, [])
 
-    const run = (video, on) => {
-      if (!video) return
-      if (on) {
-        video.muted = true
-        // Nudge decode after opacity:0 suspension on some browsers (incl. Pages).
-        const kick = () => {
-          try {
-            if (video.readyState >= 2 && video.currentTime < 0.05) {
-              video.currentTime = 0.001
-            }
-          } catch {
-            /* ignore seek errors before metadata */
-          }
-          const play = video.play()
-          if (play?.catch) {
-            play.catch(() => {
-              // Retry once after canplay (slow gh-pages first paint).
-              const retry = () => {
-                video.muted = true
-                video.play()?.catch?.(() => {})
-                video.removeEventListener('canplay', retry)
-              }
-              video.addEventListener('canplay', retry)
-              try {
-                video.load()
-              } catch {
-                /* ignore */
-              }
-            })
-          }
-        }
-        if (video.readyState >= 2) kick()
-        else {
-          const onReady = () => {
-            kick()
-            video.removeEventListener('loadeddata', onReady)
-          }
-          video.addEventListener('loadeddata', onReady)
-          try {
-            video.load()
-          } catch {
-            /* ignore */
-          }
-        }
-      } else {
-        video.pause()
-      }
+  // First click / tap unlocks muted theme playback on Safari (hover alone is not a gesture).
+  useEffect(() => {
+    const unlock = () => {
+      unlockThemeVideos()
     }
-    run(whaleVideoRef.current, themeMode === 'whale')
-    run(leafVideoRef.current, themeMode === 'leaf')
-    run(stoneVideoRef.current, themeMode === 'stone')
-    run(waveVideoRef.current, themeMode === 'wave')
+    window.addEventListener('pointerdown', unlock, { once: true, capture: true })
+    window.addEventListener('touchstart', unlock, { once: true, capture: true })
+    window.addEventListener('keydown', unlock, { once: true, capture: true })
+    return () => {
+      window.removeEventListener('pointerdown', unlock, { capture: true })
+      window.removeEventListener('touchstart', unlock, { capture: true })
+      window.removeEventListener('keydown', unlock, { capture: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    const pairs = [
+      [whaleVideoRef.current, themeMode === 'whale'],
+      [leafVideoRef.current, themeMode === 'leaf'],
+      [stoneVideoRef.current, themeMode === 'stone'],
+      [waveVideoRef.current, themeMode === 'wave'],
+    ]
+    for (const [video, on] of pairs) {
+      if (!video) continue
+      if (on) playThemeVideo(video)
+      else pauseThemeVideo(video)
+    }
   }, [themeMode])
 
   useEffect(() => {
@@ -550,56 +539,37 @@ export default function HomePage() {
     <div
       className={`home-viewport${themeMode === 'whale' ? ' is-whale' : ''}${themeMode === 'leaf' ? ' is-leaf' : ''}${themeMode === 'stone' ? ' is-stone' : ''}${themeMode === 'wave' ? ' is-wave' : ''}`}
     >
+      {/* src assigned after muted/playsInline attrs — Safari order matters */}
       <video
         ref={whaleVideoRef}
         className="home-theme-bg home-theme-bg--whale"
-        src={WHALE_VIDEO}
         muted
-        defaultMuted
-        autoPlay={false}
-        loop
         playsInline
         preload="auto"
-        crossOrigin="anonymous"
         aria-hidden
       />
       <video
         ref={leafVideoRef}
         className="home-theme-bg home-theme-bg--leaf"
-        src={LEAF_VIDEO}
         muted
-        defaultMuted
-        autoPlay={false}
-        loop
         playsInline
         preload="auto"
-        crossOrigin="anonymous"
         aria-hidden
       />
       <video
         ref={stoneVideoRef}
         className="home-theme-bg home-theme-bg--stone"
-        src={STONE_VIDEO}
         muted
-        defaultMuted
-        autoPlay={false}
-        loop
         playsInline
         preload="auto"
-        crossOrigin="anonymous"
         aria-hidden
       />
       <video
         ref={waveVideoRef}
         className="home-theme-bg home-theme-bg--wave"
-        src={WAVE_VIDEO}
         muted
-        defaultMuted
-        autoPlay={false}
-        loop
         playsInline
         preload="auto"
-        crossOrigin="anonymous"
         aria-hidden
       />
       <div className="home-theme-dim" aria-hidden />
