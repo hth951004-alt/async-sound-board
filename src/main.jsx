@@ -7,12 +7,13 @@ import { PageTransitionProvider } from './loading/PageTransition.jsx'
 import ProductPage from './product/ProductPage.jsx'
 import ShopPage from './shop/ShopPage.jsx'
 import './styles.css'
+/* Load last so footprint trail `cursor: none` wins over page `cursor: pointer` rules */
+import './cursor-trail.css'
 
 const App = lazy(() => import('./App.jsx'))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <CursorTrail />
     <HashRouter>
       <PageTransitionProvider>
         <Routes>
@@ -31,5 +32,7 @@ createRoot(document.getElementById('root')).render(
         </Routes>
       </PageTransitionProvider>
     </HashRouter>
+    {/* Site-wide footprint trail — after routes so it paints above page UI */}
+    <CursorTrail />
   </StrictMode>,
 )

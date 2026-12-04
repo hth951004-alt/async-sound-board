@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import {
   getChipAudioSelection,
+  isChipAudioMuted,
   syncChipAudio,
 } from '../chipAudio.js'
 import './home.css'
@@ -241,7 +242,8 @@ export default function HomePage() {
   const pixelMagRef = useRef(PIXELS.map(() => ({ x: 0, y: 0 })))
 
   useEffect(() => {
-    syncChipAudio(getChipAudioSelection())
+    // Respect global mute — Sound Off must keep home silent on remount.
+    if (!isChipAudioMuted()) syncChipAudio(getChipAudioSelection())
   }, [])
 
   useEffect(() => {

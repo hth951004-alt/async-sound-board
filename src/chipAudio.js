@@ -52,8 +52,54 @@ function getOrCreatePlayer(chipId) {
   audio.loop = true
   audio.preload = 'auto'
   audio.volume = 1
+  audio.muted = muted
   players.set(chipId, audio)
   return audio
+}
+
+/** Pause + rewind every tracked chip player. */
+export function stopAllChipAudio() {
+  for (const id of players.keys()) stopChipAudio(id)
+}
+
+/**
+ * Hard stop for anything audible on the page: chip players, AudioContext,
+ * and any other &lt;audio&gt;/&lt;video&gt; that isn't a decorative muted theme loop.
+ */
+function silenceDomMedia() {
+  if (typeof document === 'undefined') return
+  for (const el of document.querySelectorAll('audio, video')) {
+    try {
+      el.muted = true
+      // Theme background videos stay muted+looping visually; pause others.
+      if (el.tagName === 'AUDIO' || !el.classList.contains('home-theme-bg')) {
+        el.pause()
+        if (el.tagName === 'AUDIO') {
+          try {
+            el.currentTime = 0
+          } catch {
+            /* ignore */
+          }
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+function suspendAudioContext() {
+  if (!audioCtx) return
+  if (audioCtx.state === 'running') {
+    audioCtx.suspend().catch(() => {})
+  }
+}
+
+function resumeAudioContext() {
+  if (!audioCtx) return
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {})
+  }
 }
 
 /** Must run inside a user-gesture handler (click). */
@@ -61,7 +107,7 @@ export function unlockChipAudio() {
   const AC = window.AudioContext || window.webkitAudioContext
   if (AC) {
     if (!audioCtx) audioCtx = new AC()
-    if (audioCtx.state === 'suspended') {
+    if (!muted && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {})
     }
   }
@@ -72,6 +118,7 @@ export function startChipAudio(chipId) {
   unlockChipAudio()
   const audio = getOrCreatePlayer(chipId)
   if (!audio) return
+  audio.muted = false
   if (!audio.paused && !audio.ended) return
   const play = audio.play()
   if (play?.catch) play.catch(() => {})
@@ -95,12 +142,11 @@ export function syncChipAudio(activeChipIds) {
   for (const id of players.keys()) {
     if (!active.has(id)) stopChipAudio(id)
   }
-  if (muted) return
+  if (muted) {
+    stopAllChipAudio()
+    return
+  }
   for (const id of active) startChipAudio(id)
-}
-
-export function stopAllChipAudio() {
-  for (const id of players.keys()) stopChipAudio(id)
 }
 
 export function hasChipAudio(chipId) {
@@ -109,15 +155,24 @@ export function hasChipAudio(chipId) {
 
 export function setChipAudioMuted(nextMuted) {
   muted = Boolean(nextMuted)
-  for (const audio of players.values()) audio.muted = muted
-  if (muted) stopAllChipAudio()
-  else syncChipAudio(currentSelection)
+  for (const audio of players.values()) {
+    audio.muted = muted
+  }
+  if (muted) {
+    stopAllChipAudio()
+    silenceDomMedia()
+    suspendAudioContext()
+  } else {
+    resumeAudioContext()
+    // Theme videos stay muted; only chip players should speak.
+    for (const audio of players.values()) audio.muted = false
+    syncChipAudio(currentSelection)
+  }
+  return muted
 }
 
 export function toggleChipAudioMuted() {
-  const next = !muted
-  setChipAudioMuted(next)
-  return next
+  return setChipAudioMuted(!muted)
 }
 
 export function isChipAudioMuted() {

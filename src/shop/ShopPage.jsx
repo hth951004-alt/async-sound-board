@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import './shop.css'
+/* CursorTrail mounts once in main.jsx — Shop must not add a second trail. */
 
 const A = `${import.meta.env.BASE_URL}shop`
 
@@ -136,18 +137,11 @@ function HoverShape({ row, name }) {
 }
 
 function ChipCell({ row, item }) {
-  const [hovered, setHovered] = useState(false)
+  /* CSS :hover/:focus-within drives chip↔shape swap — avoids React re-renders
+     on every mouse move that can make the site-wide CursorTrail feel different. */
   return (
-    <button
-      type="button"
-      className={`shop-cell${hovered ? ' is-hovered' : ''}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      aria-label={`${item.name}, view detail`}
-    >
-      <div className={`shop-chip${hovered ? ' is-hidden' : ''}`}>
+    <button type="button" className="shop-cell" aria-label={`${item.name}, view detail`}>
+      <div className="shop-chip">
         {/* Figma 2110:166 image fills already include object + label chip */}
         <img
           className="shop-chip-object"
@@ -159,7 +153,7 @@ function ChipCell({ row, item }) {
           draggable={false}
         />
       </div>
-      <div className={`shop-hover-wrap${hovered ? ' is-visible' : ''}`} aria-hidden={!hovered}>
+      <div className="shop-hover-wrap" aria-hidden>
         <HoverShape row={row} name={item.name} />
       </div>
     </button>

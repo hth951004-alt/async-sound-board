@@ -17,9 +17,12 @@ const TRAIL_COLORS = [
   '#ff6b35',
   '#7c5cff',
 ]
-const SHAPES = ['triangle', 'circle', 'square']
+/* Tip is the only triangle — stamps stay circle/square so the tip never doubles. */
+const SHAPES = ['circle', 'square']
 const STEP_MIN = 14
 const STEP_MAX = 42
+/** Keep footprints behind the tip so they never stack under it. */
+const TIP_GAP = 18
 /** Stay fully opaque, then disappear — no soft fade. */
 const LIFE_MS = 720
 const POOL = 56
@@ -101,7 +104,8 @@ export default function CursorTrail() {
       const dx = (x - last.x) / dist
       const dy = (y - last.y) / dist
       // Walk the path with a fresh irregular gap after each footprint.
-      while (dist >= nextStepRef.current) {
+      // Stop TIP_GAP short of the cursor so stamps never sit under the tip.
+      while (dist >= nextStepRef.current + TIP_GAP) {
         const step = nextStepRef.current
         dropStamp(last.x + dx * step, last.y + dy * step)
         dist = Math.hypot(x - lastStampRef.current.x, y - lastStampRef.current.y)
@@ -112,7 +116,8 @@ export default function CursorTrail() {
       mouseRef.current.visible = false
     }
 
-    window.addEventListener('pointermove', onMove, { passive: true })
+    // Capture so page handlers (Shop chips, magnets, etc.) can't change trail cadence.
+    window.addEventListener('pointermove', onMove, { passive: true, capture: true })
     window.addEventListener('pointerleave', onLeave)
     window.addEventListener('blur', onLeave)
 
@@ -122,7 +127,7 @@ export default function CursorTrail() {
       const main = mainRef.current
       if (main) {
         main.style.opacity = mouse.visible ? '1' : '0'
-        main.style.transform = `translate3d(${mouse.x - 8}px, ${mouse.y}px, 0)`
+        main.style.transform = `translate3d(${mouse.x - 7}px, ${mouse.y}px, 0)`
       }
 
       const now = performance.now()
@@ -148,7 +153,7 @@ export default function CursorTrail() {
     return () => {
       cancelAnimationFrame(raf)
       document.documentElement.classList.remove('has-cursor-trail')
-      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointermove', onMove, { capture: true })
       window.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('blur', onLeave)
     }
@@ -165,7 +170,11 @@ export default function CursorTrail() {
           className="cursor-trail-dot cursor-trail-dot--stamp"
         />
       ))}
-      <span ref={mainRef} className="cursor-trail-dot cursor-trail-dot--main" />
+      <span ref={mainRef} className="cursor-trail-dot cursor-trail-dot--main">
+        <svg viewBox="0 0 14 16" aria-hidden>
+          <polygon points="7,0 14,16 0,16" fill="currentColor" />
+        </svg>
+      </span>
     </div>
   )
 }

@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import {
+  getChipAudioSelection,
   isChipAudioMuted,
-  toggleChipAudioMuted,
+  setChipAudioMuted,
+  syncChipAudio,
   unlockChipAudio,
 } from './chipAudio.js'
 
 /**
- * Shared “sound on / sound off” control — wires chipAudio mute.
+ * Shared “sound on / sound off” control.
+ * Sound Off stops every chip loop + suspends AudioContext.
+ * Sound On unlocks audio (user gesture) and restores the active chip mix.
+ *
  * @param {{ fit?: boolean, style?: object }} props
  * `fit` matches SiteNav: false = absolute inside home stage; true = fixed via `style`.
  */
@@ -21,8 +26,15 @@ export default function SoundOnButton({ fit = true, style }) {
       aria-pressed={!muted}
       aria-label={muted ? 'Sound off' : 'Sound on'}
       onClick={() => {
+        // Gesture first so unlock/resume is allowed by the browser.
         unlockChipAudio()
-        setMuted(toggleChipAudioMuted())
+        const nextMuted = !isChipAudioMuted()
+        setChipAudioMuted(nextMuted)
+        setMuted(nextMuted)
+        if (!nextMuted) {
+          unlockChipAudio()
+          syncChipAudio(getChipAudioSelection())
+        }
       }}
     >
       {muted ? 'sound off' : 'sound on'}
