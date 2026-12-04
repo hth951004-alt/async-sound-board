@@ -187,8 +187,12 @@
   border-radius: 0;
 }
 
+/* Figma 2104:636 Rectangle 332 — stored flipped; dark end reads on top */
 .home-grad--sand {
-  background: linear-gradient(180deg, #d8c9c1 0%, #e5b38f 53.846%, #835b5b 100%);
+  background: linear-gradient(180deg, #7c3c19 0%, #e5b38f 46.154%, #d8c9c1 100%);
+  box-shadow:
+    0 0 23.8px 0 rgba(255, 255, 255, 0.25),
+    0 0 31.263px 0 rgba(255, 255, 255, 0.25);
 }
 
 .home-grad--ember {

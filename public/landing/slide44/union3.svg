@@ -1,31 +1,37 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="194" height="145.083" viewBox="0 0 194 145.083" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Union" filter="url(#filter0_iii_0_58)">
-<path d="M103.858 0C121.784 5.02571 138.474 14.0455 152.797 26.4482C167.12 38.8509 178.743 54.3468 186.877 71.8867L177.475 76.7119C177.587 76.9258 177.699 77.1398 177.811 77.3545C188.404 97.815 194 121.223 194 145.078H164.067C164.067 145.08 164.067 145.081 164.067 145.083H63.7861L0 63.082C7.28882 56.7151 15.3515 51.5039 23.9336 47.5654L17.0166 35.5879C34.143 22.3276 54.0583 14.7022 74.6357 13.5254C83.1498 13.0385 91.6453 13.6633 99.9668 15.3594L103.858 0Z" fill="url(#paint0_linear_0_58)"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="256.527" height="207.61" viewBox="0 0 256.527 207.61" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Union" filter="url(#filter0_diii_0_39)">
+<path d="M135.122 31.2633C153.047 36.2891 169.737 45.3089 184.06 57.7116C198.383 70.1142 210.006 85.6102 218.14 103.15L208.738 107.975C208.85 108.189 208.963 108.403 209.074 108.618C219.667 129.078 225.263 152.486 225.263 176.341H195.331C195.331 176.343 195.331 176.345 195.331 176.346H95.0495L31.2633 94.3454C38.5522 87.9785 46.6148 82.7673 55.1969 78.8288L48.2799 66.8512C65.4063 53.5909 85.3216 45.9655 105.899 44.7887C114.413 44.3018 122.909 44.9266 131.23 46.6227L135.122 31.2633Z" fill="url(#paint0_linear_0_39)"/>
 </g>
 <defs>
-<filter id="filter0_iii_0_58" x="0" y="-67.7156" width="194" height="224.837" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_diii_0_39" x="0" y="-36.4522" width="256.527" height="244.062" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="15.6317"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_39"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_39" result="shape"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="-67.7156"/>
 <feGaussianBlur stdDeviation="37.6198"/>
 <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.917647 0 0 0 0 0.917647 0 0 0 1 0"/>
-<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_58"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_39"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="-26.3338"/>
 <feGaussianBlur stdDeviation="22.5719"/>
 <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.807843 0 0 0 0 1 0 0 0 1 0"/>
-<feBlend mode="normal" in2="effect1_innerShadow_0_58" result="effect2_innerShadow_0_58"/>
+<feBlend mode="normal" in2="effect2_innerShadow_0_39" result="effect3_innerShadow_0_39"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="12.0383"/>
 <feGaussianBlur stdDeviation="15.0479"/>
 <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
 <feColorMatrix type="matrix" values="0 0 0 0 0.807843 0 0 0 0 0.890196 0 0 0 0 1 0 0 0 1 0"/>
-<feBlend mode="normal" in2="effect2_innerShadow_0_58" result="effect3_innerShadow_0_58"/>
+<feBlend mode="normal" in2="effect3_innerShadow_0_39" result="effect4_innerShadow_0_39"/>
 </filter>
-<linearGradient id="paint0_linear_0_58" x1="97" y1="0" x2="97" y2="145.083" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint0_linear_0_39" x1="128.263" y1="31.2633" x2="128.263" y2="176.346" gradientUnits="userSpaceOnUse">
 <stop stop-color="#FF0F83"/>
 <stop offset="1" stop-color="#FFDCEF"/>
 </linearGradient>

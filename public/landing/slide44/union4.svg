@@ -1,14 +1,24 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="159.036" height="75.9727" viewBox="0 0 159.036 75.9727" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="Union">
-<use xlink:href="#stroke0_0_10" fill="#111111"/>
-<use xlink:href="#stroke0_0_10" fill="url(#paint0_linear_0_10)"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="193.308" height="110.245" viewBox="0 0 193.308 110.245" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Union" filter="url(#filter0_d_0_4)">
+<use xlink:href="#stroke0_0_4" fill="#111111"/>
+<use xlink:href="#stroke0_0_4" fill="url(#paint0_linear_0_4)"/>
 </g>
 <defs>
-<linearGradient id="paint0_linear_0_10" x1="79.5181" y1="2.97798e-10" x2="79.5181" y2="75.9727" gradientUnits="userSpaceOnUse">
+<filter id="filter0_d_0_4" x="0" y="-2.97799e-10" width="193.308" height="110.245" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="8.568"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_4" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_4" x1="96.6541" y1="17.136" x2="96.6541" y2="93.1087" gradientUnits="userSpaceOnUse">
 <stop stop-color="#D8C9C1"/>
 <stop offset="0.538462" stop-color="#E5B38F"/>
-<stop offset="1" stop-color="#835B5B"/>
+<stop offset="1" stop-color="#7C3C19"/>
 </linearGradient>
-<path id="stroke0_0_10" d="M66.9434 2.978e-10C84.0248 -8.6587e-05 98.6528 18.8817 109.03 37.8184C112.741 34.0064 117.064 31.4024 124.181 31.4023C141.502 31.4023 159.023 75.9388 159.036 75.9727H0C0.0493627 75.8767 14.3261 48.138 16.7139 44.6592C18.1254 42.5988 32.682 0.000467162 66.9434 2.978e-10Z"/>
+<path id="stroke0_0_4" d="M84.0794 17.136C101.161 17.1359 115.789 36.0177 126.166 54.9544C129.877 51.1424 134.2 48.5384 141.317 48.5383C158.638 48.5383 176.159 93.0748 176.172 93.1087H17.136C17.1854 93.0127 31.4621 65.274 33.8499 61.7952C35.2614 59.7348 49.818 17.1365 84.0794 17.136Z"/>
 </defs>
 </svg>

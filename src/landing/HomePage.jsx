@@ -43,36 +43,36 @@ function asset(name) {
  * `inset` = glow overflow matching Figma.
  */
 /**
- * Organic shapes — Figma 2104:636 groups:
- * 390 stone/brown, 392 whale/pink, 391 leaf/green, 389 wave/blue.
- * Theme comps (2059:7805/7808/7811/7812) show only that group's keepers.
+ * Organic shapes — Figma 2104:636 (Slide 16:9 - 448)
+ * Groups: 390 stone/brown, 392 whale/pink, 391 leaf/green, blue wave keepers.
+ * Positions from Figma metadata; assets re-exported from that frame.
  */
 const SHAPES = [
-  // —— Group 390 stone / brown ——
-  { kind: 'grad', variant: 'sand', size: 44.682, x: 1244.79, y: 637.78, front: true, square: true, glow: true, brown: true },
-  { kind: 'grad', variant: 'ember', size: 44.682, x: 729.23, y: 723.91, front: true, square: true, glow: true, brown: true },
-  { kind: 'circle', src: 'ellipse18.svg', size: 20.568, x: 1037.88, y: 776, front: true, inset: '-115.71%', brown: true },
-  { kind: 'tri', src: 'polygon1.svg', size: 70.924, x: 1153.35, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
-  { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 618.75, y: 430, front: true, brown: true },
+  // —— Group 390 / 393 stone / brown ——
+  // Rectangle 332 — flipped in Figma (dark end up); place at pre-flip top
+  { kind: 'grad', variant: 'sand', size: 44.682, x: 1245.04, y: 632, front: true, square: true, brown: true },
+  { kind: 'grad', variant: 'ember', size: 44.682, x: 728.98, y: 723.91, front: true, square: true, glow: true, brown: true },
+  { kind: 'circle', src: 'ellipse18.svg', size: 20.568, x: 1037.63, y: 776, front: true, inset: '-115.71%', brown: true },
+  { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 618.5, y: 430, front: true, brown: true },
   // Shared with pink group in Figma — keep on whale + stone
-  { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.52, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', pink: true, brown: true },
-  { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1153.23, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
-  // Red sun — stone keeper (visible in stone hover comps)
-  { kind: 'circle', src: 'ellipse5.svg', size: 114.897, x: 940.23, y: 220.34, front: true, inset: '-14.91%', brown: true },
-  { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1062.88, y: 282.93, front: true, brown: true, stoneTrigger: true },
+  { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.77, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', pink: true, brown: true },
+  // One orange→red triangle only (was stacked with polygon1 + multi-fill SVG)
+  { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1152.98, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
+  { kind: 'circle', src: 'ellipse5.svg', size: 114.897, x: 939.98, y: 220.34, front: true, inset: '-14.91%', brown: true },
+  { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1062.63, y: 282.93, front: true, brown: true, stoneTrigger: true },
 
   // —— Group 392 whale / pink ——
-  { kind: 'circle', src: 'ellipse7.png', size: 35.462, x: 661.6, y: 687.38, front: true, inset: '-67.11%', pink: true },
-  { kind: 'circle', src: 'ellipse15.png', size: 20.568, x: 1081.63, y: 666, front: true, inset: '-115.71%', pink: true },
-  { kind: 'grad', variant: 'pink', size: 20.568, x: 1037.5, y: 373.89, glow: true, front: true, pink: true },
-  { kind: 'img', src: 'union3.svg', w: 194, h: 145.083, x: 1090.63, y: 340.92, front: true, pink: true },
-  { kind: 'circle', src: 'ellipse8.svg', size: 20.568, x: 780.04, y: 446.95, front: true, inset: '-115.71%', pink: true },
-  { kind: 'img', src: 'union7.svg', w: 153.342, h: 86.759, x: 1014.63, y: 756, front: true, inset: '-27.43% -15.52%', pink: true, whaleTrigger: true },
-  { kind: 'grad', variant: 'pink', size: 34.753, x: 1267.23, y: 520.04, front: true, square: true, pink: true },
-  { kind: 'grad', variant: 'magenta', size: 54.502, x: 690.49, y: 352.53, front: true, square: true, pink: true },
+  { kind: 'circle', src: 'ellipse7.png', size: 35.462, x: 662.1, y: 687.38, front: true, inset: '-67.11%', pink: true },
+  { kind: 'circle', src: 'ellipse15.png', size: 20.568, x: 1082.13, y: 666, front: true, inset: '-115.71%', pink: true },
+  { kind: 'grad', variant: 'pink', size: 20.568, x: 1038, y: 373.89, glow: true, front: true, pink: true },
+  { kind: 'img', src: 'union3.svg', w: 194, h: 145.083, x: 1091.13, y: 340.92, front: true, inset: '-21.55% -16.12%', pink: true },
+  { kind: 'circle', src: 'ellipse8.svg', size: 20.568, x: 780.54, y: 446.95, front: true, inset: '-115.71%', pink: true },
+  { kind: 'img', src: 'union7.svg', w: 153.342, h: 86.759, x: 1015.13, y: 756, front: true, inset: '-27.43% -15.52%', pink: true, whaleTrigger: true },
+  { kind: 'grad', variant: 'pink', size: 34.753, x: 1267.73, y: 520.04, front: true, square: true, pink: true },
+  { kind: 'grad', variant: 'magenta', size: 54.502, x: 690.99, y: 352.53, front: true, square: true, pink: true },
 
   // —— Group 391 leaf / green ——
-  { kind: 'img', src: 'union1.svg', w: 79.478, h: 99.465, x: 971.13, y: 415, front: true, green: true, leafTrigger: true },
+  { kind: 'img', src: 'union1.svg', w: 79.478, h: 99.465, x: 971.13, y: 415, front: true, inset: '-31.43% -39.34%', green: true, leafTrigger: true },
   { kind: 'img', src: 'union2.svg', w: 91.004, h: 155.999, x: 679.12, y: 542, front: true, inset: '-17.8% -30.51%', green: true },
   { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 1197.57, y: 312.19, front: true, inset: '-115.71%', green: true },
   { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 908.2, y: 301.55, front: true, inset: '-115.71%', green: true },
@@ -80,21 +80,22 @@ const SHAPES = [
   { kind: 'grad', variant: 'leaf', size: 24.27, x: 821.71, y: 679.67, front: true, square: true, glow: true, green: true },
   { kind: 'circle', src: 'ellipse9-green.png', size: 43.295, x: 1202.52, y: 768.23, front: true, inset: '-54.97%', green: true },
   { kind: 'grad', variant: 'lime', size: 34.43, x: 1208.68, y: 579.61, front: true, square: true, glow: true, green: true },
-  { kind: 'circle', src: 'ellipse9.png', size: 20.568, x: 887.51, y: 651.21, front: true, inset: '-115.71%', green: true },
+  { kind: 'circle', src: 'ellipse17.png', size: 20.568, x: 887.51, y: 651.21, front: true, inset: '-115.71%', green: true },
 
-  // —— Group 389 wave / blue ——
-  // Bite blob (exact PNG) — Figma Subtract 2104:1815 beside red Ellipse 5
-  { kind: 'img', src: 'wave-blob.png', w: 77, h: 42.577, x: 793.13, y: 285, front: true, blue: true, waveTrigger: true },
+  // —— Wave / blue keepers (frame 2104:636) + wave blob trigger ——
+  // Exact PNG bite blob beside red Ellipse 5 (not in 2104:636 export; keep for wave hover)
+  // ~1.55× prior size; recentered so it stays beside red Ellipse 5
+  { kind: 'img', src: 'wave-blob.png', w: 119.35, h: 66, x: 771.95, y: 273.29, front: true, blue: true, waveTrigger: true },
   { kind: 'circle', src: 'ellipse3.svg', size: 104.259, x: 994.13, y: 555, front: true, inset: '-22.83%', blue: true },
   { kind: 'tri', src: 'polygon3.svg', w: 79, h: 77, x: 807.13, y: 388, front: true, inset: '-30.91% -23.43% -5.91% -23.43%', blue: true },
   { kind: 'tri', src: 'polygon9.svg', size: 21.986, x: 1082.32, y: 413.46, front: true, inset: '-108.25% -101.55% -83.25% -101.55%', blue: true },
   { kind: 'tri', src: 'polygon2.svg', size: 149.65, x: 1093.32, y: 618.58, front: true, inset: '-15.9% -9.21% 9.1% -9.21%', blue: true },
   { kind: 'circle', src: 'ellipse4.svg', size: 51.775, x: 972.04, y: 828.52, front: true, inset: '-45.97%', blue: true },
   { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 1178.43, y: 291.62, front: true, inset: '-115.71%', blue: true },
-  { kind: 'circle', src: 'ellipse17.svg', size: 20.568, x: 793.13, y: 596.84, front: true, inset: '-115.71%', blue: true },
-  { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 718.84, y: 353.32, front: true, inset: '-115.71%', blue: true },
+  { kind: 'circle', src: 'ellipse18-blue.svg', size: 20.568, x: 793.13, y: 596.84, front: true, inset: '-115.71%', blue: true },
+  { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 714.75, y: 338, front: true, inset: '-115.71%', blue: true },
   { kind: 'img', src: 'union8.svg', w: 67.396, h: 104.836, x: 964.73, y: 618, front: true, inset: '-29.82% -46.39%', blue: true },
-  { kind: 'circle', src: 'ellipse17.svg', size: 12, x: 775.13, y: 328, front: true, inset: '-115.71%', blue: true },
+  { kind: 'circle', src: 'ellipse19.svg', size: 12, x: 775.13, y: 328, front: true, inset: '-198.33%', blue: true },
 ]
 
 const WHALE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.whaleTrigger)
