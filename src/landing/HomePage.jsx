@@ -72,7 +72,7 @@ const SHAPES = [
   { kind: 'grad', variant: 'magenta', size: 54.502, x: 690.99, y: 352.53, front: true, square: true, pink: true },
 
   // —— Group 391 leaf / green ——
-  { kind: 'img', src: 'union1.svg', w: 79.478, h: 99.465, x: 971.13, y: 415, front: true, inset: '-31.43% -39.34%', green: true, leafTrigger: true },
+  { kind: 'img', src: 'union1.svg', w: 73, h: 91.5, x: 974.37, y: 398, front: true, inset: '-31.43% -39.34%', green: true, leafTrigger: true },
   { kind: 'img', src: 'union2.svg', w: 91.004, h: 155.999, x: 679.12, y: 542, front: true, inset: '-17.8% -30.51%', green: true },
   { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 1197.57, y: 312.19, front: true, inset: '-115.71%', green: true },
   { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 908.2, y: 301.55, front: true, inset: '-115.71%', green: true },
