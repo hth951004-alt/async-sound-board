@@ -248,11 +248,61 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => {
+    // Pages/Safari: React `muted` may not set the HTML attribute; force property + attr.
+    const all = [whaleVideoRef.current, leafVideoRef.current, stoneVideoRef.current, waveVideoRef.current]
+    for (const video of all) {
+      if (!video) continue
+      video.muted = true
+      video.defaultMuted = true
+      video.setAttribute('muted', '')
+      video.setAttribute('playsinline', '')
+      video.setAttribute('webkit-playsinline', '')
+    }
+
     const run = (video, on) => {
       if (!video) return
       if (on) {
-        const play = video.play()
-        if (play && typeof play.catch === 'function') play.catch(() => {})
+        video.muted = true
+        // Nudge decode after opacity:0 suspension on some browsers (incl. Pages).
+        const kick = () => {
+          try {
+            if (video.readyState >= 2 && video.currentTime < 0.05) {
+              video.currentTime = 0.001
+            }
+          } catch {
+            /* ignore seek errors before metadata */
+          }
+          const play = video.play()
+          if (play?.catch) {
+            play.catch(() => {
+              // Retry once after canplay (slow gh-pages first paint).
+              const retry = () => {
+                video.muted = true
+                video.play()?.catch?.(() => {})
+                video.removeEventListener('canplay', retry)
+              }
+              video.addEventListener('canplay', retry)
+              try {
+                video.load()
+              } catch {
+                /* ignore */
+              }
+            })
+          }
+        }
+        if (video.readyState >= 2) kick()
+        else {
+          const onReady = () => {
+            kick()
+            video.removeEventListener('loadeddata', onReady)
+          }
+          video.addEventListener('loadeddata', onReady)
+          try {
+            video.load()
+          } catch {
+            /* ignore */
+          }
+        }
       } else {
         video.pause()
       }
@@ -505,9 +555,12 @@ export default function HomePage() {
         className="home-theme-bg home-theme-bg--whale"
         src={WHALE_VIDEO}
         muted
+        defaultMuted
+        autoPlay={false}
         loop
         playsInline
         preload="auto"
+        crossOrigin="anonymous"
         aria-hidden
       />
       <video
@@ -515,9 +568,12 @@ export default function HomePage() {
         className="home-theme-bg home-theme-bg--leaf"
         src={LEAF_VIDEO}
         muted
+        defaultMuted
+        autoPlay={false}
         loop
         playsInline
         preload="auto"
+        crossOrigin="anonymous"
         aria-hidden
       />
       <video
@@ -525,9 +581,12 @@ export default function HomePage() {
         className="home-theme-bg home-theme-bg--stone"
         src={STONE_VIDEO}
         muted
+        defaultMuted
+        autoPlay={false}
         loop
         playsInline
         preload="auto"
+        crossOrigin="anonymous"
         aria-hidden
       />
       <video
@@ -535,9 +594,12 @@ export default function HomePage() {
         className="home-theme-bg home-theme-bg--wave"
         src={WAVE_VIDEO}
         muted
+        defaultMuted
+        autoPlay={false}
         loop
         playsInline
         preload="auto"
+        crossOrigin="anonymous"
         aria-hidden
       />
       <div className="home-theme-dim" aria-hidden />
