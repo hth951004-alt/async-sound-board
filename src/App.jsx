@@ -3,6 +3,8 @@ import { ROW_COUNT, pickChipX } from './boardLayout.js'
 import SiteNav from './SiteNav.jsx'
 import { usePageTransition } from './loading/PageTransition.jsx'
 import {
+  isChipAudioMuted,
+  setChipAudioMuted,
   startChipAudio,
   stopChipAudio,
   syncChipAudio,
@@ -436,6 +438,9 @@ export default function App() {
       return
     }
 
+    // User gesture: unmute so the mix plays here and keeps going on other pages.
+    if (isChipAudioMuted()) setChipAudioMuted(false)
+
     // Start inside the user-gesture stack (useEffect play is blocked by autoplay policy).
     startChipAudio(chipId)
     setPlacements((current) => {
@@ -532,10 +537,7 @@ export default function App() {
         </aside>
       </section>
 
-      <section
-        className={`chip-rail${selectedChip ? ' is-paused' : ''}`}
-        aria-label="Sound chips"
-      >
+      <section className="chip-rail" aria-label="Sound chips">
         <div className="chip-rail-track">
           {railChips.map((chip, index) => {
             const active = chip.id === selectedChipId
@@ -545,8 +547,10 @@ export default function App() {
                 key={`${chip.id}-${index}`}
                 type="button"
                 className={`chip-tile${active ? ' is-active' : ''}${used ? ' is-used' : ''}`}
+                onMouseEnter={() => setSelectedChipId(chip.id)}
+                onFocus={() => setSelectedChipId(chip.id)}
                 onClick={() => {
-                  // Info panel on click only — stays until another chip is clicked.
+                  // Info sticks until another chip is hovered/clicked; rail keeps scrolling.
                   setSelectedChipId(chip.id)
                   toggleChipOnBoard(chip.id)
                 }}

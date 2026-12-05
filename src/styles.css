@@ -253,10 +253,6 @@ a {
   animation: chip-rail-scroll 90s linear infinite;
 }
 
-.chip-rail.is-paused .chip-rail-track {
-  animation-play-state: paused;
-}
-
 @keyframes chip-rail-scroll {
   from {
     transform: translateX(0);
@@ -280,8 +276,10 @@ a {
     filter 180ms ease;
 }
 
-.chip-rail:has(.chip-tile.is-active) .chip-tile:not(.is-active) {
-  opacity: 0.3;
+/* Dim siblings on hover or when a chip is selected; hovered/active stay full. */
+.chip-rail:has(.chip-tile:hover) .chip-tile:not(:hover),
+.chip-rail:has(.chip-tile.is-active) .chip-tile:not(.is-active):not(:hover) {
+  opacity: 0.32;
 }
 
 .chip-tile:hover,

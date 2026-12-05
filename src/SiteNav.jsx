@@ -1,4 +1,9 @@
 import { useEffect, useState } from 'react'
+import {
+  getChipAudioSelection,
+  isChipAudioMuted,
+  syncChipAudio,
+} from './chipAudio.js'
 import { TransitionLink } from './loading/PageTransition.jsx'
 import SoundOnButton from './SoundOnButton.jsx'
 import './site-nav.css'
@@ -46,6 +51,13 @@ export default function SiteNav({ active = 'home', style, className = '', fit = 
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
   }, [fit])
+
+  // Keep Experience chip mix playing after navigating to other pages.
+  useEffect(() => {
+    if (isChipAudioMuted()) return undefined
+    syncChipAudio(getChipAudioSelection())
+    return undefined
+  }, [active])
 
   const fittedStyle = fit
     ? {
