@@ -302,6 +302,7 @@
   max-width: 80%;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 /* Triangle optical center sits lower than geometric center */
@@ -318,6 +319,7 @@
   text-align: center;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .shop-hover-detail {
@@ -329,6 +331,7 @@
   opacity: 0.7;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 /* Footer — Figma Frame 299 (2110:1387), light paper */

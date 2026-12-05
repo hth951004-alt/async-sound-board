@@ -24,6 +24,7 @@ body {
   /* Word-level wrap: Korean keep-all; avoid mid-word breaks; long tokens still wrap. */
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 img {
@@ -151,6 +152,7 @@ a {
   line-height: 1.4;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .experience-chip-body {
@@ -163,12 +165,14 @@ a {
   line-height: 1.28;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .experience-chip-body--ko {
   font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .experience-chip-meta {
@@ -179,6 +183,7 @@ a {
   font-family: "Google Sans Flex", "Pretendard", sans-serif;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .experience-chip-meta div {

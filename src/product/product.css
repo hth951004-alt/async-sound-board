@@ -147,6 +147,7 @@
   line-height: 1.4;
   word-break: keep-all;
   overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .product-copy + .product-copy {
@@ -450,6 +451,9 @@
   font-size: clamp(14px, calc(25 * var(--u)), 25px);
   line-height: 1.4;
   white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .product-callout-text--left {
