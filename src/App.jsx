@@ -545,10 +545,8 @@ export default function App() {
                 key={`${chip.id}-${index}`}
                 type="button"
                 className={`chip-tile${active ? ' is-active' : ''}${used ? ' is-used' : ''}`}
-                onMouseEnter={() => setSelectedChipId(chip.id)}
-                onFocus={() => setSelectedChipId(chip.id)}
                 onClick={() => {
-                  // Keep info panel on this chip after leave; only another hover/click replaces it.
+                  // Info panel on click only — stays until another chip is clicked.
                   setSelectedChipId(chip.id)
                   toggleChipOnBoard(chip.id)
                 }}
