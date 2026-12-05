@@ -276,17 +276,19 @@ a {
     filter 180ms ease;
 }
 
-/* Dim siblings on hover or when a chip is selected; hovered/active stay full. */
-.chip-rail:has(.chip-tile:hover) .chip-tile:not(:hover),
-.chip-rail:has(.chip-tile.is-active) .chip-tile:not(.is-active):not(:hover) {
+/* Hover only: dim siblings while a chip is hovered. After click (no hover), all full opacity. */
+.chip-rail:has(.chip-tile:hover) .chip-tile:not(:hover) {
   opacity: 0.32;
 }
 
 .chip-tile:hover,
-.chip-tile:focus-visible,
-.chip-tile.is-active {
+.chip-tile:focus-visible {
   opacity: 1;
   transform: translateY(-4px);
+}
+
+.chip-tile.is-active {
+  opacity: 1;
 }
 
 .chip-tile-art {
