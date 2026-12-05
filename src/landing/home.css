@@ -50,7 +50,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: rgba(0, 0, 0, 0.66);
+  background: rgba(0, 0, 0, 0.2);
   opacity: 0;
   pointer-events: none;
   transition: opacity 520ms ease;
@@ -84,19 +84,14 @@
 }
 
 .home-viewport.is-whale .home-dot-grid,
-.home-viewport.is-whale .home-axis,
 .home-viewport.is-leaf .home-dot-grid,
-.home-viewport.is-leaf .home-axis,
 .home-viewport.is-stone .home-dot-grid,
-.home-viewport.is-stone .home-axis,
-.home-viewport.is-wave .home-dot-grid,
-.home-viewport.is-wave .home-axis {
+.home-viewport.is-wave .home-dot-grid {
   opacity: 0;
   transition: opacity 420ms ease;
 }
 
-.home-dot-grid,
-.home-axis {
+.home-dot-grid {
   transition: opacity 420ms ease;
 }
 
@@ -114,27 +109,6 @@
   background-image: radial-gradient(circle, #e6e6e6 2.5px, transparent 2.6px);
   background-size: 77px 101px;
   background-position: 36px 34.5px;
-}
-
-.home-axis {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  background: rgba(180, 180, 180, 0.45);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.home-axis--h {
-  width: 2008px;
-  height: 1px;
-  transform: translate(-50%, -50%);
-}
-
-.home-axis--v {
-  width: 1px;
-  height: 2008px;
-  transform: translate(-50%, -50%);
 }
 
 .home-tri,
@@ -232,6 +206,27 @@
 .home-viewport.is-stone .home-shape--brown,
 .home-viewport.is-wave .home-shape--blue {
   filter: saturate(1.08) brightness(1.12);
+}
+
+/* Theme keepers only — e.g. orange polygon6 (brown-only) must not show on whale */
+.home-viewport.is-whale .home-tri:not(.home-shape--pink),
+.home-viewport.is-whale .home-circle:not(.home-shape--pink),
+.home-viewport.is-whale .home-grad:not(.home-shape--pink),
+.home-viewport.is-whale .home-blob:not(.home-shape--pink),
+.home-viewport.is-leaf .home-tri:not(.home-shape--green),
+.home-viewport.is-leaf .home-circle:not(.home-shape--green),
+.home-viewport.is-leaf .home-grad:not(.home-shape--green),
+.home-viewport.is-leaf .home-blob:not(.home-shape--green),
+.home-viewport.is-stone .home-tri:not(.home-shape--brown),
+.home-viewport.is-stone .home-circle:not(.home-shape--brown),
+.home-viewport.is-stone .home-grad:not(.home-shape--brown),
+.home-viewport.is-stone .home-blob:not(.home-shape--brown),
+.home-viewport.is-wave .home-tri:not(.home-shape--blue),
+.home-viewport.is-wave .home-circle:not(.home-shape--blue),
+.home-viewport.is-wave .home-grad:not(.home-shape--blue),
+.home-viewport.is-wave .home-blob:not(.home-shape--blue) {
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
 .home-pixel {

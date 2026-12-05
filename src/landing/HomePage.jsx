@@ -63,7 +63,7 @@ const SHAPES = [
   { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 618.5, y: 430, front: true, brown: true },
   // Shared with pink group in Figma — keep on whale + stone
   { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.77, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', pink: true, brown: true },
-  // One orange→red triangle only (was stacked with polygon1 + multi-fill SVG)
+  // Orange→red triangle — stone keeper only; never keep on whale/pink
   { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1152.98, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
   { kind: 'circle', src: 'ellipse5.svg', size: 114.897, x: 939.98, y: 220.34, front: true, inset: '-14.91%', brown: true },
   { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1062.63, y: 282.93, front: true, brown: true, stoneTrigger: true },
@@ -490,6 +490,8 @@ export default function HomePage() {
         el.style.left = `${s.x + d.x + mag.x}px`
         el.style.top = `${s.y + d.y + mag.y}px`
         el.style.opacity = String(intro * keep)
+        // Drop non-keepers from hit/paint once faded (e.g. polygon6 on whale)
+        el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
         el.style.transform = `scale(${scale})`
       }
 
@@ -583,8 +585,6 @@ export default function HomePage() {
         }}
       >
         <div className="home-dot-grid" aria-hidden />
-        <div className="home-axis home-axis--h" aria-hidden />
-        <div className="home-axis home-axis--v" aria-hidden />
 
         {PIXELS.map((px, i) => (
           <div

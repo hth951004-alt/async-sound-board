@@ -535,7 +535,6 @@ export default function App() {
       <section
         className={`chip-rail${selectedChip ? ' is-paused' : ''}`}
         aria-label="Sound chips"
-        onMouseLeave={() => setSelectedChipId(null)}
       >
         <div className="chip-rail-track">
           {railChips.map((chip, index) => {
@@ -548,7 +547,11 @@ export default function App() {
                 className={`chip-tile${active ? ' is-active' : ''}${used ? ' is-used' : ''}`}
                 onMouseEnter={() => setSelectedChipId(chip.id)}
                 onFocus={() => setSelectedChipId(chip.id)}
-                onClick={() => toggleChipOnBoard(chip.id)}
+                onClick={() => {
+                  // Keep info panel on this chip after leave; only another hover/click replaces it.
+                  setSelectedChipId(chip.id)
+                  toggleChipOnBoard(chip.id)
+                }}
                 aria-pressed={used}
                 aria-label={used ? `Remove ${chip.label}` : `Add ${chip.label}`}
               >

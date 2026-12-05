@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import './shop.css'
 /* CursorTrail mounts once in main.jsx — Shop must not add a second trail. */
@@ -16,6 +16,55 @@ const CATEGORIES = [
   { id: 'forest', label: 'Forest' },
   { id: 'earth', label: 'Earth' },
 ]
+
+const FILTER_MARKER_SHAPES = ['circle', 'square', 'triangle']
+/** Soft pastels — hover cycles through these (nav markers + footer marks). */
+const PASTEL_FILLS = [
+  '#f6c4d8',
+  '#b7daf0',
+  '#b8e5cb',
+  '#d7ccec',
+  '#f5d4b8',
+  '#fff1b8',
+  '#c5ebe3',
+  '#e8d4f0',
+]
+/** Includes original footer accents so hover advances from the starting color. */
+const SHAPE_HOVER_FILLS = ['#3da3f6', '#ed3d86', '#bfff00', '#FFAC12', ...PASTEL_FILLS]
+
+function nextPastel(current) {
+  const i = SHAPE_HOVER_FILLS.findIndex((c) => c.toLowerCase() === String(current).toLowerCase())
+  return SHAPE_HOVER_FILLS[((i < 0 ? 0 : i) + 1) % SHAPE_HOVER_FILLS.length]
+}
+
+function pickFilterMarker() {
+  return {
+    shape: FILTER_MARKER_SHAPES[Math.floor(Math.random() * FILTER_MARKER_SHAPES.length)],
+    color: PASTEL_FILLS[Math.floor(Math.random() * PASTEL_FILLS.length)],
+  }
+}
+
+/** Circle / square / triangle mark — advances pastel fill on hover. */
+function ShapeMark({
+  shape = 'square',
+  color = PASTEL_FILLS[0],
+  className = '',
+  style,
+  ...rest
+}) {
+  const [fill, setFill] = useState(color)
+  useEffect(() => {
+    setFill(color)
+  }, [color])
+  return (
+    <span
+      className={`shop-shape-mark shop-shape-mark--${shape}${className ? ` ${className}` : ''}`}
+      style={{ ...style, background: fill }}
+      onMouseEnter={() => setFill((c) => nextPastel(c))}
+      {...rest}
+    />
+  )
+}
 
 /**
  * Rows from Figma 2110:166 / 2059:8016.
@@ -162,6 +211,7 @@ function ChipCell({ row, item }) {
 
 export default function ShopPage() {
   const [category, setCategory] = useState('all')
+  const [filterMarker, setFilterMarker] = useState(pickFilterMarker)
   const rows = ROWS.filter((row) => category === 'all' || row.category === category)
 
   return (
@@ -172,16 +222,31 @@ export default function ShopPage() {
 
       <div className="shop-stage">
         <aside className="shop-filters" aria-label="Categories">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className={`shop-filter${category === cat.id ? ' is-active' : ''}`}
-              onClick={() => setCategory(cat.id)}
-            >
-              {cat.label}
-            </button>
-          ))}
+          {CATEGORIES.map((cat) => {
+            const active = category === cat.id
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                className={`shop-filter${active ? ' is-active' : ''}`}
+                onClick={() => {
+                  if (cat.id === category) return
+                  setCategory(cat.id)
+                  setFilterMarker(pickFilterMarker())
+                }}
+              >
+                {active ? (
+                  <ShapeMark
+                    shape={filterMarker.shape}
+                    color={filterMarker.color}
+                    className="shop-filter-marker"
+                    aria-hidden
+                  />
+                ) : null}
+                <span className="shop-filter-label">{cat.label}</span>
+              </button>
+            )
+          })}
         </aside>
 
         <main className="shop-main">
@@ -216,8 +281,8 @@ export default function ShopPage() {
             </p>
             <div className="shop-footer-about">
               <div className="shop-footer-accents" aria-hidden>
-                <span className="shop-footer-accent shop-footer-accent--square" />
-                <span className="shop-footer-accent shop-footer-accent--circle" />
+                <ShapeMark shape="square" color="#3da3f6" className="shop-footer-accent" />
+                <ShapeMark shape="circle" color="#ed3d86" className="shop-footer-accent" />
               </div>
               <div className="shop-footer-copy">
                 <p>
@@ -236,15 +301,15 @@ export default function ShopPage() {
           <div className="shop-footer-bottom">
             <p className="shop-footer-touch">
               Get in Touch
-              <img
+              <ShapeMark
+                shape="triangle"
+                color="#FFAC12"
                 className="shop-footer-touch-mark"
-                src={asset('footer-triangle.svg')}
-                alt=""
-                draggable={false}
+                aria-hidden
               />
             </p>
             <div className="shop-footer-year">
-              <span className="shop-footer-accent shop-footer-accent--lime" aria-hidden />
+              <ShapeMark shape="square" color="#bfff00" className="shop-footer-accent" aria-hidden />
               <p>©26</p>
             </div>
           </div>

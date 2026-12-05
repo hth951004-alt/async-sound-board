@@ -71,6 +71,9 @@
   background: transparent;
   padding: 0;
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--shop-u));
   font: inherit;
   font-size: calc(24 * var(--shop-u));
   line-height: 1.4;
@@ -78,10 +81,48 @@
   color: var(--shop-muted);
   text-align: left;
   text-transform: none;
+  cursor: pointer;
 }
 
 .shop-filter.is-active {
   color: var(--shop-ink);
+}
+
+.shop-filter-label {
+  display: inline-block;
+}
+
+/* Shared circle / square / triangle marks — pastel fill cycles on hover (JS) */
+.shop-shape-mark {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.shop-shape-mark--circle {
+  border-radius: 50%;
+}
+
+.shop-shape-mark--square {
+  border-radius: 0;
+}
+
+.shop-shape-mark--triangle {
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  border-radius: 0;
+}
+
+/* Selected category marker */
+.shop-filter-marker {
+  width: calc(14 * var(--shop-u));
+  height: calc(14 * var(--shop-u));
+}
+
+.shop-filter-marker.shop-shape-mark--triangle {
+  width: calc(16 * var(--shop-u));
+  height: calc(14 * var(--shop-u));
 }
 
 /* Product grid — Figma columns centered ~764 / 1205 / 1646 */
@@ -332,23 +373,8 @@
 }
 
 .shop-footer-accent {
-  display: block;
   width: 22px;
   height: 22px;
-  flex-shrink: 0;
-}
-
-.shop-footer-accent--circle {
-  border-radius: 50%;
-  background: #ed3d86;
-}
-
-.shop-footer-accent--square {
-  background: #3da3f6;
-}
-
-.shop-footer-accent--lime {
-  background: #bfff00;
 }
 
 .shop-footer-copy {
@@ -378,8 +404,7 @@
   top: 8%;
   right: -2%;
   width: calc(22 * var(--shop-u));
-  height: auto;
-  pointer-events: none;
+  height: calc(19 * var(--shop-u));
   /* Figma flips Rectangle 3683 so the tip points down */
   transform: scaleY(-1);
 }

@@ -35,108 +35,6 @@ function useProductScrollReveal(rootRef) {
   }, [])
 }
 
-const MAGNETIC_SELECTOR = [
-  '.product-intro-media > img',
-  '.product-frame-media > img',
-  '.product-usage-media > img',
-  '.product-interface-media > img',
-  '.product-pack-photo > img',
-].join(', ')
-
-const MAGNET_MAX = 10
-const MAGNET_RADIUS = 220
-const MAGNET_STRENGTH = 14
-const MAGNET_EASE = 10
-
-/** Subtle cursor pull on Product photos; uses CSS `translate` so it composes with transform animations. */
-function useProductMagneticImages(rootRef) {
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return undefined
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const coarse = window.matchMedia('(pointer: coarse)').matches
-    if (reduceMotion || coarse) return undefined
-
-    const nodes = [...root.querySelectorAll(MAGNETIC_SELECTOR)]
-    if (!nodes.length) return undefined
-
-    const state = nodes.map((el) => {
-      el.classList.add('product-magnetic')
-      return { el, x: 0, y: 0, tx: 0, ty: 0 }
-    })
-
-    let pointer = null
-    let frame = 0
-
-    const onMove = (e) => {
-      if (e.pointerType === 'touch') return
-      pointer = { x: e.clientX, y: e.clientY }
-    }
-
-    const onLeave = () => {
-      pointer = null
-    }
-
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
-      const dt = 1 / 60
-      const ease = 1 - Math.exp(-MAGNET_EASE * dt)
-
-      for (const item of state) {
-        let tx = 0
-        let ty = 0
-        if (pointer) {
-          const rect = item.el.getBoundingClientRect()
-          const cx = rect.left + rect.width / 2
-          const cy = rect.top + rect.height / 2
-          const dx = pointer.x - cx
-          const dy = pointer.y - cy
-          const dist = Math.hypot(dx, dy)
-          if (dist > 0.001 && dist < MAGNET_RADIUS) {
-            const falloff = 1 - dist / MAGNET_RADIUS
-            const w = falloff * falloff * MAGNET_STRENGTH
-            tx = (dx / dist) * w
-            ty = (dy / dist) * w
-            const len = Math.hypot(tx, ty)
-            if (len > MAGNET_MAX) {
-              tx = (tx / len) * MAGNET_MAX
-              ty = (ty / len) * MAGNET_MAX
-            }
-          }
-        }
-        item.tx = tx
-        item.ty = ty
-        item.x += (item.tx - item.x) * ease
-        item.y += (item.ty - item.y) * ease
-        if (Math.abs(item.x) < 0.02 && Math.abs(item.y) < 0.02 && !item.tx && !item.ty) {
-          item.x = 0
-          item.y = 0
-          item.el.style.removeProperty('translate')
-        } else {
-          item.el.style.translate = `${item.x.toFixed(2)}px ${item.y.toFixed(2)}px`
-        }
-      }
-    }
-
-    window.addEventListener('pointermove', onMove, { passive: true })
-    window.addEventListener('blur', onLeave)
-    document.addEventListener('mouseleave', onLeave)
-    frame = requestAnimationFrame(tick)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('blur', onLeave)
-      document.removeEventListener('mouseleave', onLeave)
-      for (const item of state) {
-        item.el.classList.remove('product-magnetic')
-        item.el.style.removeProperty('translate')
-      }
-    }
-  }, [])
-}
-
 const A = `${import.meta.env.BASE_URL}product`
 
 function asset(name) {
@@ -193,7 +91,24 @@ function HeroDissolve() {
 }
 
 const MARK_COLORS = ['#ffecf4', '#daecff', '#fffbbc', '#f1e1ff', '#d5ffdd', '#ffd1d1', '#f3ffcd', '#fddfd6']
-const SHAPE_COLORS = ['#fffbbc', '#f1e1ff', '#daecff', '#ffecf4', '#d5ffdd', '#ffd1d1', '#f3ffcd', '#fddfd6', '#3da3f6', '#ed3d86', '#bfff00']
+const SHAPE_COLORS = [
+  '#3da3f6',
+  '#ed3d86',
+  '#bfff00',
+  '#FFAC12',
+  '#fffbbc',
+  '#f1e1ff',
+  '#daecff',
+  '#ffecf4',
+  '#d5ffdd',
+  '#ffd1d1',
+  '#f3ffcd',
+  '#fddfd6',
+  '#b7daf0',
+  '#f6c4d8',
+  '#e8f5b8',
+  '#d7ccec',
+]
 const SHAPE_HUES = [0, 150, 40, 220, 280, 90, 320]
 
 function nextIn(list, current) {
@@ -342,7 +257,6 @@ function Callout({ label, color, line, showLine = true, side = 'left' }) {
 export default function ProductPage() {
   const pageRef = useRef(null)
   useProductScrollReveal(pageRef)
-  useProductMagneticImages(pageRef)
   const leftCallouts = CALLOUTS.filter((c) => c.side === 'left')
   const rightCallouts = CALLOUTS.filter((c) => c.side === 'right')
 

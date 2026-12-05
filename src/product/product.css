@@ -123,10 +123,6 @@
   }
 }
 
-.product-magnetic {
-  will-change: translate;
-}
-
 /* —— Shared —— */
 .product-kicker {
   display: flex;
@@ -178,13 +174,17 @@
   border: 0;
   padding: 0;
   display: inline-block;
-  cursor: default;
+  cursor: pointer;
   transition: background-color 160ms ease, filter 160ms ease;
   background: transparent;
 }
 
 .product-shape--circle {
   border-radius: 50%;
+}
+
+.product-shape--triangle {
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
 }
 
 .product-shape img {
@@ -787,8 +787,4 @@
     transform: none;
   }
 
-  .product-magnetic {
-    will-change: auto;
-    translate: none;
-  }
 }

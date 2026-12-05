@@ -1,7 +1,8 @@
 /**
- * Safari / GitHub Pages theme-video unlock.
- * Muted autoplay often still needs a prior user gesture on Safari macOS.
- * Call unlockThemeVideos() from the first click / Sound On.
+ * Safari / muted theme-video unlock.
+ * Try muted play on hover first (Chrome/local Vite). If the browser blocks
+ * (Safari), queue until unlockThemeVideos() runs from a user gesture
+ * (first click / Sound On).
  */
 
 /** @type {Set<HTMLVideoElement>} */
@@ -28,13 +29,17 @@ export function registerThemeVideo(video) {
   }
 }
 
-function primeOne(video) {
+function ensureMutedInline(video) {
   video.muted = true
   video.defaultMuted = true
   video.setAttribute('muted', '')
   video.setAttribute('playsinline', '')
   video.setAttribute('webkit-playsinline', '')
   video.playsInline = true
+}
+
+function primeOne(video) {
+  ensureMutedInline(video)
   const play = video.play()
   if (play?.then) {
     return play
@@ -61,51 +66,61 @@ export function unlockThemeVideos() {
   })
 }
 
+function startPlayback(video) {
+  ensureMutedInline(video)
+  try {
+    if (video.readyState >= 2 && video.currentTime < 0.05) video.currentTime = 0.001
+  } catch {
+    /* ignore */
+  }
+  const play = video.play()
+  if (play?.then) {
+    return play
+      .then(() => {
+        // Browser allowed muted autoplay (typical on Chrome / local Vite).
+        unlocked = true
+      })
+      .catch(() => {
+        // Safari (and some policies): wait for a real user gesture.
+        if (unlocked) {
+          const retry = () => {
+            ensureMutedInline(video)
+            video.play()?.catch?.(() => {})
+            video.removeEventListener('canplay', retry)
+          }
+          video.addEventListener('canplay', retry)
+          return
+        }
+        waiters.push(() => {
+          if (activeVideo === video) startPlayback(video)
+        })
+      })
+  }
+  unlocked = true
+  return Promise.resolve()
+}
+
 export function playThemeVideo(video) {
   if (!video) return
   activeVideo = video
   for (const other of registry) {
     if (other !== video && !other.paused) other.pause()
   }
-  video.muted = true
-  video.defaultMuted = true
-  video.setAttribute('muted', '')
-  video.playsInline = true
 
-  const start = () => {
-    try {
-      if (video.readyState >= 2 && video.currentTime < 0.05) video.currentTime = 0.001
-    } catch {
-      /* ignore */
-    }
-    const play = video.play()
-    if (play?.catch) {
-      play.catch(() => {
-        if (!unlocked) return
-        const retry = () => {
-          video.muted = true
-          video.play()?.catch?.(() => {})
-          video.removeEventListener('canplay', retry)
-        }
-        video.addEventListener('canplay', retry)
-      })
-    }
+  const kick = () => {
+    if (activeVideo !== video) return
+    startPlayback(video)
   }
 
-  if (!unlocked) {
-    waiters.push(() => {
-      if (activeVideo === video) start()
-    })
-    return
-  }
-
-  if (video.readyState >= 2) start()
+  if (video.readyState >= 2) kick()
   else {
     const onReady = () => {
-      if (activeVideo === video) start()
+      kick()
       video.removeEventListener('loadeddata', onReady)
     }
     video.addEventListener('loadeddata', onReady)
+    // Also try immediately — some browsers already have enough data.
+    kick()
   }
 }
 
@@ -122,12 +137,7 @@ export function pauseThemeVideo(video) {
  */
 export function attachThemeVideoSrc(video, src) {
   if (!video || !src) return
-  video.muted = true
-  video.defaultMuted = true
-  video.setAttribute('muted', '')
-  video.setAttribute('playsinline', '')
-  video.setAttribute('webkit-playsinline', '')
-  video.playsInline = true
+  ensureMutedInline(video)
   video.loop = true
   video.preload = 'auto'
   // Do not set crossOrigin — Safari Range requests are pickier with CORS on media.
