@@ -34,9 +34,34 @@ const players = new Map()
 
 /** @type {AudioContext | null} */
 let audioCtx = null
-/** Start muted — browsers block autoplay; first Sound On click is the unlock gesture. */
+/**
+ * Effective mute. Starts true for autoplay policy — home tries muted play then unmute.
+ * Explicit Sound Off sets `userChoseMute` so remounts stay silent.
+ */
 let muted = true
+/** True only after the user clicks Sound Off (not the initial policy mute). */
+let userChoseMute = false
 let currentSelection = ['chip-011', 'chip-014', 'chip-025', 'chip-003', 'chip-004']
+
+/** @type {Set<(muted: boolean) => void>} */
+const muteListeners = new Set()
+
+function emitMute() {
+  for (const fn of muteListeners) {
+    try {
+      fn(muted)
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/** Subscribe to mute changes (Sound On button label sync). */
+export function subscribeChipAudioMuted(listener) {
+  muteListeners.add(listener)
+  listener(muted)
+  return () => muteListeners.delete(listener)
+}
 
 function urlForChip(chipId) {
   const file = AUDIO_FILES[chipId]
@@ -108,10 +133,21 @@ export function unlockChipAudio() {
   const AC = window.AudioContext || window.webkitAudioContext
   if (AC) {
     if (!audioCtx) audioCtx = new AC()
-    if (!muted && audioCtx.state === 'suspended') {
+    if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {})
     }
   }
+}
+
+function playMuted(chipId) {
+  const audio = getOrCreatePlayer(chipId)
+  if (!audio) return Promise.resolve(false)
+  audio.muted = true
+  const play = audio.play()
+  if (play?.then) {
+    return play.then(() => true).catch(() => false)
+  }
+  return Promise.resolve(!audio.paused)
 }
 
 export function startChipAudio(chipId) {
@@ -163,6 +199,8 @@ export function hasChipAudio(chipId) {
 
 export function setChipAudioMuted(nextMuted) {
   muted = Boolean(nextMuted)
+  // Explicit Sound Off sticks across remounts; Sound On clears the preference.
+  userChoseMute = muted
   for (const audio of players.values()) {
     audio.muted = muted
   }
@@ -176,6 +214,7 @@ export function setChipAudioMuted(nextMuted) {
     for (const audio of players.values()) audio.muted = false
     syncChipAudio(currentSelection)
   }
+  emitMute()
   return muted
 }
 
@@ -187,6 +226,85 @@ export function isChipAudioMuted() {
   return muted
 }
 
+export function didUserMuteChipAudio() {
+  return userChoseMute
+}
+
 export function getChipAudioSelection() {
   return [...currentSelection]
+}
+
+/**
+ * Home `#/` entry: try audible mix ASAP.
+ * 1) Muted autoplay (usually allowed) to warm players.
+ * 2) Unmute + play — if the browser blocks, keep muted loops and return false
+ *    so the first gesture can finish unlock.
+ * Skips when the user previously clicked Sound Off.
+ * @returns {Promise<boolean>} true if audible playback is running
+ */
+export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
+  if (userChoseMute) return false
+
+  currentSelection = [...activeChipIds]
+  const active = new Set(currentSelection)
+
+  for (const id of players.keys()) {
+    if (!active.has(id)) stopChipAudio(id)
+  }
+
+  // Step 1 — muted play (policy-friendly warm-up).
+  await Promise.all(currentSelection.map((id) => playMuted(id)))
+
+  // Step 2 — attempt unmute without a gesture.
+  unlockChipAudio()
+  muted = false
+  userChoseMute = false
+  resumeAudioContext()
+
+  let audible = true
+  for (const id of currentSelection) {
+    const audio = getOrCreatePlayer(id)
+    if (!audio) continue
+    audio.muted = false
+    try {
+      await audio.play()
+    } catch {
+      audible = false
+      audio.muted = true
+    }
+  }
+
+  if (!audible) {
+    // Keep muted loops warm; gesture path will unmute.
+    muted = true
+    for (const id of currentSelection) {
+      const audio = players.get(id)
+      if (!audio) continue
+      audio.muted = true
+      if (audio.paused) {
+        audio.play()?.catch?.(() => {})
+      }
+    }
+    emitMute()
+    return false
+  }
+
+  emitMute()
+  return true
+}
+
+/**
+ * First user gesture on home when autoplay unmute was blocked.
+ * No-op if the user chose Sound Off.
+ */
+export function unlockAudibleChipAudio() {
+  if (userChoseMute) return false
+  unlockChipAudio()
+  muted = false
+  userChoseMute = false
+  resumeAudioContext()
+  for (const audio of players.values()) audio.muted = false
+  syncChipAudio(currentSelection)
+  emitMute()
+  return true
 }

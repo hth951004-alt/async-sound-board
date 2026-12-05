@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   getChipAudioSelection,
   isChipAudioMuted,
   setChipAudioMuted,
+  subscribeChipAudioMuted,
   syncChipAudio,
   unlockChipAudio,
 } from './chipAudio.js'
@@ -10,14 +11,17 @@ import { unlockThemeVideos } from './themeVideos.js'
 
 /**
  * Shared “sound on / sound off” control.
- * Starts muted (autoplay policy). Label shows the action: click “sound on” to play.
- * Sound Off stops every chip loop + suspends AudioContext.
+ * Starts muted (autoplay policy). Home may unmute via tryAutoplay — this label
+ * subscribes so it flips to “sound off” when audible playback starts.
+ * Hidden on Experience (SiteNav). Sound Off stops chip loops + AudioContext.
  *
  * @param {{ fit?: boolean, style?: object }} props
  * `fit` matches SiteNav: false = absolute inside home stage; true = fixed via `style`.
  */
 export default function SoundOnButton({ fit = true, style }) {
   const [muted, setMuted] = useState(() => isChipAudioMuted())
+
+  useEffect(() => subscribeChipAudioMuted(setMuted), [])
 
   return (
     <button
@@ -32,7 +36,6 @@ export default function SoundOnButton({ fit = true, style }) {
         unlockThemeVideos()
         const nextMuted = !isChipAudioMuted()
         setChipAudioMuted(nextMuted)
-        setMuted(nextMuted)
         if (!nextMuted) {
           unlockChipAudio()
           syncChipAudio(getChipAudioSelection())

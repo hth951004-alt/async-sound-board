@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import {
+  didUserMuteChipAudio,
   getChipAudioSelection,
-  isChipAudioMuted,
-  syncChipAudio,
+  tryAutoplayChipAudio,
+  unlockAudibleChipAudio,
 } from '../chipAudio.js'
 import {
   attachThemeVideoSrc,
@@ -249,9 +250,15 @@ export default function HomePage() {
   const shapeMagRef = useRef(SHAPES.map(() => ({ x: 0, y: 0 })))
   const pixelMagRef = useRef(PIXELS.map(() => ({ x: 0, y: 0 })))
 
+  // Home entry: try chip mix ASAP (muted warm-up → unmute). Sound Off preference sticks.
   useEffect(() => {
-    // Respect global mute — Sound Off must keep home silent on remount.
-    if (!isChipAudioMuted()) syncChipAudio(getChipAudioSelection())
+    let cancelled = false
+    tryAutoplayChipAudio(getChipAudioSelection()).then(() => {
+      if (cancelled) return
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Safari: set muted/playsinline BEFORE assigning src (src not in JSX).
@@ -273,10 +280,11 @@ export default function HomePage() {
     }
   }, [])
 
-  // First click / tap unlocks muted theme playback on Safari (hover alone is not a gesture).
+  // First gesture: unlock theme videos + finish chip unmute if autoplay was blocked.
   useEffect(() => {
     const unlock = () => {
       unlockThemeVideos()
+      if (!didUserMuteChipAudio()) unlockAudibleChipAudio()
     }
     window.addEventListener('pointerdown', unlock, { once: true, capture: true })
     window.addEventListener('touchstart', unlock, { once: true, capture: true })
