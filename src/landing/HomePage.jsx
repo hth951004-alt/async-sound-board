@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import {
+  DEFAULT_CHIP_MIX,
   didUserMuteChipAudio,
   getChipAudioSelection,
   tryAutoplayChipAudio,
@@ -251,9 +252,12 @@ export default function HomePage() {
   const pixelMagRef = useRef(PIXELS.map(() => ({ x: 0, y: 0 })))
 
   // Home entry: try chip mix ASAP (muted warm-up → unmute). Sound Off preference sticks.
+  // Prefer current selection (Experience continuity); fall back to light DEFAULT_CHIP_MIX.
   useEffect(() => {
     let cancelled = false
-    tryAutoplayChipAudio(getChipAudioSelection()).then(() => {
+    const selection = getChipAudioSelection()
+    const mix = selection.length ? selection : DEFAULT_CHIP_MIX
+    tryAutoplayChipAudio(mix).then(() => {
       if (cancelled) return
     })
     return () => {

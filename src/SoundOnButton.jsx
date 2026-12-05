@@ -4,7 +4,7 @@ import {
   isChipAudioMuted,
   setChipAudioMuted,
   subscribeChipAudioMuted,
-  syncChipAudio,
+  unlockAudibleChipAudio,
   unlockChipAudio,
 } from './chipAudio.js'
 import { unlockThemeVideos } from './themeVideos.js'
@@ -31,14 +31,15 @@ export default function SoundOnButton({ fit = true, style }) {
       aria-pressed={!muted}
       aria-label={muted ? 'Sound on' : 'Sound off'}
       onClick={() => {
-        // Gesture first so unlock/resume is allowed (Safari / GitHub Pages).
+        // Stay inside the user-gesture stack for Safari / GitHub Pages.
         unlockChipAudio()
         unlockThemeVideos()
-        const nextMuted = !isChipAudioMuted()
-        setChipAudioMuted(nextMuted)
-        if (!nextMuted) {
-          unlockChipAudio()
-          syncChipAudio(getChipAudioSelection())
+        if (isChipAudioMuted()) {
+          // Force audible unlock + play selection in this click.
+          setChipAudioMuted(false)
+          unlockAudibleChipAudio()
+        } else {
+          setChipAudioMuted(true)
         }
       }}
     >

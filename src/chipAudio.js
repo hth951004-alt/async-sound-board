@@ -29,6 +29,18 @@ const AUDIO_FILES = {
   'chip-027': 'chip-027.mp3',
 }
 
+/**
+ * Default home / board mix — small mp3s only.
+ * (chip-022/023/025 wavs are 40–87MB and block Pages autoplay.)
+ */
+export const DEFAULT_CHIP_MIX = [
+  'chip-011',
+  'chip-014',
+  'chip-006',
+  'chip-003',
+  'chip-004',
+]
+
 /** @type {Map<string, HTMLAudioElement>} */
 const players = new Map()
 
@@ -41,7 +53,7 @@ let audioCtx = null
 let muted = true
 /** True only after the user clicks Sound Off (not the initial policy mute). */
 let userChoseMute = false
-let currentSelection = ['chip-011', 'chip-014', 'chip-025', 'chip-003', 'chip-004']
+let currentSelection = [...DEFAULT_CHIP_MIX]
 
 /** @type {Set<(muted: boolean) => void>} */
 const muteListeners = new Set()
@@ -63,10 +75,15 @@ export function subscribeChipAudioMuted(listener) {
   return () => muteListeners.delete(listener)
 }
 
+function audioBaseUrl() {
+  const base = import.meta.env.BASE_URL || '/'
+  return base.endsWith('/') ? base : `${base}/`
+}
+
 function urlForChip(chipId) {
   const file = AUDIO_FILES[chipId]
   if (!file) return null
-  return `${import.meta.env.BASE_URL}chip-audio/${file}`
+  return `${audioBaseUrl()}chip-audio/${file}`
 }
 
 function getOrCreatePlayer(chipId) {
@@ -74,13 +91,55 @@ function getOrCreatePlayer(chipId) {
   if (existing) return existing
   const url = urlForChip(chipId)
   if (!url) return null
-  const audio = new Audio(url)
-  audio.loop = true
+  const audio = new Audio()
   audio.preload = 'auto'
+  audio.loop = true
   audio.volume = 1
-  audio.muted = muted
+  audio.muted = true
+  // Assign src after muted so Safari treats it like muted media when possible.
+  audio.src = url
   players.set(chipId, audio)
   return audio
+}
+
+function raceTimeout(promise, ms, fallback) {
+  return Promise.race([
+    promise,
+    new Promise((resolve) => {
+      window.setTimeout(() => resolve(fallback), ms)
+    }),
+  ])
+}
+
+function waitCanPlay(audio, ms = 2500) {
+  if (audio.readyState >= 2) return Promise.resolve(true)
+  return raceTimeout(
+    new Promise((resolve) => {
+      const ok = () => {
+        cleanup()
+        resolve(true)
+      }
+      const fail = () => {
+        cleanup()
+        resolve(false)
+      }
+      const cleanup = () => {
+        audio.removeEventListener('canplay', ok)
+        audio.removeEventListener('loadeddata', ok)
+        audio.removeEventListener('error', fail)
+      }
+      audio.addEventListener('canplay', ok)
+      audio.addEventListener('loadeddata', ok)
+      audio.addEventListener('error', fail)
+      try {
+        audio.load()
+      } catch {
+        /* ignore */
+      }
+    }),
+    ms,
+    false,
+  )
 }
 
 /** Pause + rewind every tracked chip player. */
@@ -97,7 +156,6 @@ function silenceDomMedia() {
   for (const el of document.querySelectorAll('audio, video')) {
     try {
       el.muted = true
-      // Theme background videos stay muted+looping visually; pause others.
       if (el.tagName === 'AUDIO' || !el.classList.contains('home-theme-bg')) {
         el.pause()
         if (el.tagName === 'AUDIO') {
@@ -139,15 +197,17 @@ export function unlockChipAudio() {
   }
 }
 
-function playMuted(chipId) {
+async function playMuted(chipId) {
   const audio = getOrCreatePlayer(chipId)
-  if (!audio) return Promise.resolve(false)
+  if (!audio) return false
   audio.muted = true
-  const play = audio.play()
-  if (play?.then) {
-    return play.then(() => true).catch(() => false)
+  await waitCanPlay(audio, 2000)
+  try {
+    await raceTimeout(Promise.resolve(audio.play()).then(() => true).catch(() => false), 2000, false)
+    return !audio.paused
+  } catch {
+    return false
   }
-  return Promise.resolve(!audio.paused)
 }
 
 export function startChipAudio(chipId) {
@@ -156,14 +216,16 @@ export function startChipAudio(chipId) {
   const audio = getOrCreatePlayer(chipId)
   if (!audio) return
   audio.muted = false
-  if (!audio.paused && !audio.ended) return
   const play = audio.play()
   if (play?.catch) {
     play.catch(() => {
-      // Retry once after unlock — common on GitHub Pages / Safari.
       unlockChipAudio()
       audio.muted = false
-      audio.play()?.catch?.(() => {})
+      waitCanPlay(audio, 3000).then((ok) => {
+        if (!ok || muted) return
+        audio.muted = false
+        audio.play()?.catch?.(() => {})
+      })
     })
   }
 }
@@ -187,7 +249,14 @@ export function syncChipAudio(activeChipIds) {
     if (!active.has(id)) stopChipAudio(id)
   }
   if (muted) {
-    stopAllChipAudio()
+    // Stay muted but do not tear down warm players on every sync —
+    // only pause ones that left the selection (above). Keep others paused+muted.
+    for (const id of active) {
+      const audio = players.get(id)
+      if (audio && !audio.paused) {
+        audio.muted = true
+      }
+    }
     return
   }
   for (const id of active) startChipAudio(id)
@@ -199,7 +268,6 @@ export function hasChipAudio(chipId) {
 
 export function setChipAudioMuted(nextMuted) {
   muted = Boolean(nextMuted)
-  // Explicit Sound Off sticks across remounts; Sound On clears the preference.
   userChoseMute = muted
   for (const audio of players.values()) {
     audio.muted = muted
@@ -210,9 +278,14 @@ export function setChipAudioMuted(nextMuted) {
     suspendAudioContext()
   } else {
     resumeAudioContext()
-    // Theme videos stay muted; only chip players should speak.
     for (const audio of players.values()) audio.muted = false
-    syncChipAudio(currentSelection)
+    // Play inside the caller's gesture stack whenever possible.
+    for (const id of currentSelection) {
+      const audio = getOrCreatePlayer(id)
+      if (!audio) continue
+      audio.muted = false
+      audio.play()?.catch?.(() => startChipAudio(id))
+    }
   }
   emitMute()
   return muted
@@ -234,61 +307,86 @@ export function getChipAudioSelection() {
   return [...currentSelection]
 }
 
+function isHeavyChip(chipId) {
+  return Boolean(AUDIO_FILES[chipId]?.endsWith('.wav'))
+}
+
 /**
  * Home `#/` entry: try audible mix ASAP.
- * 1) Muted autoplay (usually allowed) to warm players.
- * 2) Unmute + play — if the browser blocks, keep muted loops and return false
- *    so the first gesture can finish unlock.
+ * Partial success counts — one slow/missing file must not silence the rest.
+ * Heavy wavs (40–87MB) warm in the background and must not gate success.
  * Skips when the user previously clicked Sound Off.
- * @returns {Promise<boolean>} true if audible playback is running
+ * @returns {Promise<boolean>} true if at least one unmuted loop is running
  */
 export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
   if (userChoseMute) return false
 
-  currentSelection = [...activeChipIds]
+  currentSelection = [...(activeChipIds?.length ? activeChipIds : DEFAULT_CHIP_MIX)]
   const active = new Set(currentSelection)
+  const light = currentSelection.filter((id) => !isHeavyChip(id))
+  const heavy = currentSelection.filter((id) => isHeavyChip(id))
 
   for (const id of players.keys()) {
     if (!active.has(id)) stopChipAudio(id)
   }
 
-  // Step 1 — muted play (policy-friendly warm-up).
-  await Promise.all(currentSelection.map((id) => playMuted(id)))
+  // Step 1 — muted warm-up for light mp3s only (policy-friendly, fast).
+  await Promise.all(light.map((id) => playMuted(id)))
+  // Kick heavy wavs without awaiting — they must not block home sound.
+  for (const id of heavy) playMuted(id)
 
-  // Step 2 — attempt unmute without a gesture.
+  // Step 2 — attempt unmute on light chips; keep whatever succeeds.
   unlockChipAudio()
-  muted = false
-  userChoseMute = false
   resumeAudioContext()
 
-  let audible = true
-  for (const id of currentSelection) {
-    const audio = getOrCreatePlayer(id)
-    if (!audio) continue
-    audio.muted = false
-    try {
-      await audio.play()
-    } catch {
-      audible = false
-      audio.muted = true
-    }
-  }
+  const outcomes = await Promise.all(
+    light.map(async (id) => {
+      const audio = getOrCreatePlayer(id)
+      if (!audio) return false
+      audio.muted = false
+      try {
+        const ok = await raceTimeout(
+          Promise.resolve(audio.play()).then(() => true).catch(() => false),
+          2500,
+          false,
+        )
+        if (!ok) {
+          audio.muted = true
+          return false
+        }
+        return true
+      } catch {
+        audio.muted = true
+        return false
+      }
+    }),
+  )
 
-  if (!audible) {
-    // Keep muted loops warm; gesture path will unmute.
+  const anyAudible = outcomes.some(Boolean)
+
+  if (!anyAudible) {
     muted = true
-    for (const id of currentSelection) {
+    for (const id of light) {
       const audio = players.get(id)
       if (!audio) continue
       audio.muted = true
-      if (audio.paused) {
-        audio.play()?.catch?.(() => {})
-      }
+      if (audio.paused) audio.play()?.catch?.(() => {})
     }
     emitMute()
     return false
   }
 
+  muted = false
+  userChoseMute = false
+  light.forEach((id, i) => {
+    const audio = players.get(id)
+    if (!audio) return
+    audio.muted = !outcomes[i]
+  })
+  // Start heavy chips unmuted only after light mix is already audible.
+  if (!muted) {
+    for (const id of heavy) startChipAudio(id)
+  }
   emitMute()
   return true
 }
@@ -303,8 +401,12 @@ export function unlockAudibleChipAudio() {
   muted = false
   userChoseMute = false
   resumeAudioContext()
-  for (const audio of players.values()) audio.muted = false
-  syncChipAudio(currentSelection)
+  for (const id of currentSelection) {
+    const audio = getOrCreatePlayer(id)
+    if (!audio) continue
+    audio.muted = false
+    audio.play()?.catch?.(() => {})
+  }
   emitMute()
   return true
 }
