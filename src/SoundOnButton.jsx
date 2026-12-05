@@ -10,8 +10,8 @@ import { unlockThemeVideos } from './themeVideos.js'
 
 /**
  * Shared “sound on / sound off” control.
+ * Starts muted (autoplay policy). Label shows the action: click “sound on” to play.
  * Sound Off stops every chip loop + suspends AudioContext.
- * Sound On unlocks audio (user gesture) and restores the active chip mix.
  *
  * @param {{ fit?: boolean, style?: object }} props
  * `fit` matches SiteNav: false = absolute inside home stage; true = fixed via `style`.
@@ -25,9 +25,9 @@ export default function SoundOnButton({ fit = true, style }) {
       className={`site-sound-on${fit ? ' site-sound-on--fit' : ''}`}
       style={fit ? style : undefined}
       aria-pressed={!muted}
-      aria-label={muted ? 'Sound off' : 'Sound on'}
+      aria-label={muted ? 'Sound on' : 'Sound off'}
       onClick={() => {
-        // Gesture first so unlock/resume is allowed by the browser (Safari theme videos too).
+        // Gesture first so unlock/resume is allowed (Safari / GitHub Pages).
         unlockChipAudio()
         unlockThemeVideos()
         const nextMuted = !isChipAudioMuted()
@@ -39,7 +39,7 @@ export default function SoundOnButton({ fit = true, style }) {
         }
       }}
     >
-      {muted ? 'sound off' : 'sound on'}
+      {muted ? 'sound on' : 'sound off'}
     </button>
   )
 }

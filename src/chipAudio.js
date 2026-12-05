@@ -34,7 +34,8 @@ const players = new Map()
 
 /** @type {AudioContext | null} */
 let audioCtx = null
-let muted = false
+/** Start muted — browsers block autoplay; first Sound On click is the unlock gesture. */
+let muted = true
 let currentSelection = ['chip-011', 'chip-014', 'chip-025', 'chip-003', 'chip-004']
 
 function urlForChip(chipId) {
@@ -121,7 +122,14 @@ export function startChipAudio(chipId) {
   audio.muted = false
   if (!audio.paused && !audio.ended) return
   const play = audio.play()
-  if (play?.catch) play.catch(() => {})
+  if (play?.catch) {
+    play.catch(() => {
+      // Retry once after unlock — common on GitHub Pages / Safari.
+      unlockChipAudio()
+      audio.muted = false
+      audio.play()?.catch?.(() => {})
+    })
+  }
 }
 
 export function stopChipAudio(chipId) {
