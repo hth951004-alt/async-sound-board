@@ -148,6 +148,11 @@
   min-height: calc(260 * var(--shop-u));
 }
 
+/* Optical nudge — Waves shapes read left-heavy vs other rows */
+.shop-row--waves {
+  transform: translateX(calc(28 * var(--shop-u)));
+}
+
 .shop-cell {
   appearance: none;
   border: 0;

@@ -13,8 +13,8 @@ const NAV_ASYNC = `${import.meta.env.BASE_URL}product/nav-async.svg`
 /** Same 16:9 frame the home stage uses — source of truth for nav size + position. */
 const FRAME_W = 1920
 const FRAME_H = 1080
-/** `.site-nav { top }` inside the unscaled 1920×1080 home stage */
-const NAV_TOP_IN_FRAME = 37
+/** `.site-nav { top }` — Figma Group 290 @ y≈36.3 */
+const NAV_TOP_IN_FRAME = 36
 /** Former `.home-sound-on { top }` inside the home stage */
 const SOUND_TOP_IN_FRAME = 1004
 

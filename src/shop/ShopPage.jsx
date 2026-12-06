@@ -263,7 +263,11 @@ export default function ShopPage() {
 
         <main className="shop-main">
           {rows.map((row) => (
-            <section key={row.id} className="shop-row" aria-label={row.id}>
+            <section
+              key={row.id}
+              className={`shop-row${row.id === 'waves' ? ' shop-row--waves' : ''}`}
+              aria-label={row.id}
+            >
               {row.items.map((item) => (
                 <ChipCell key={item.id} row={row} item={item} />
               ))}

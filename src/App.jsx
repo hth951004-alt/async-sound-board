@@ -523,7 +523,11 @@ export default function App() {
               </dl>
 
               <div className="experience-actions">
-                <button type="button" className="experience-button experience-button--ghost">
+                <button
+                  type="button"
+                  className="experience-button experience-button--ghost"
+                  onClick={() => navigateWithLoading('/shop')}
+                >
                   BUY THIS NOTE
                 </button>
                 <button
