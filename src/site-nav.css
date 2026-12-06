@@ -48,11 +48,9 @@
   width: 93px;
   height: 35px;
   padding: 0;
-  /* Keep brand stroke stronger than sibling 0.5px pills (prior request + Figma sync). */
-  border: 2px solid #000;
+  /* Figma Group 290 Frame 260 — same 0.5px stroke as sibling pills */
+  border: 0.5px solid #000;
   background: #fafafa;
-  /* Compensate thicker border so bar width stays ~512 like Figma Group 290 */
-  margin-right: -1.5px;
   z-index: 1;
 }
 
