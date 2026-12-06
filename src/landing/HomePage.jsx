@@ -63,9 +63,9 @@ const SHAPES = [
   { kind: 'grad', variant: 'ember', size: 44.682, x: 728.98, y: 723.91, front: true, square: true, glow: true, brown: true },
   { kind: 'circle', src: 'ellipse18.svg', size: 20.568, x: 1037.63, y: 776, front: true, inset: '-115.71%', brown: true },
   { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 618.5, y: 430, front: true, brown: true },
-  // Shared with pink group in Figma — keep on whale + stone
-  { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.77, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', pink: true, brown: true },
-  // Orange→red triangle — stone keeper only; force-hide on whale/pink hover
+  // Yellow/orange triangle tucked behind magenta pink square (690,352) — stone only; hide on whale
+  { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.77, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', brown: true, hideOnWhale: true },
+  // Larger orange→red triangle near right pink square — stone only; hide on whale
   { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1152.98, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true, hideOnWhale: true },
   { kind: 'circle', src: 'ellipse5.svg', size: 114.897, x: 939.98, y: 220.34, front: true, inset: '-14.91%', brown: true },
   { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1062.63, y: 282.93, front: true, brown: true, stoneTrigger: true },
