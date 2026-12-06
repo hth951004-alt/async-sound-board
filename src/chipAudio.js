@@ -41,19 +41,34 @@ export const DEFAULT_CHIP_MIX = [
   'chip-004',
 ]
 
+const USER_MUTE_KEY = 'async-chip-audio-user-mute'
+
 /** @type {Map<string, HTMLAudioElement>} */
 const players = new Map()
 
 /** @type {AudioContext | null} */
 let audioCtx = null
+
 /**
- * Effective mute. Starts true for autoplay policy — home tries muted play then unmute.
- * Explicit Sound Off sets `userChoseMute` so remounts stay silent.
+ * Effective mute. Starts true (autoplay policy).
+ * Explicit Sound Off sets `userChoseMute` and bumps `muteEpoch` so in-flight
+ * autoplay cannot unmute afterward.
  */
 let muted = true
 /** True only after the user clicks Sound Off (not the initial policy mute). */
 let userChoseMute = false
+try {
+  if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(USER_MUTE_KEY) === '1') {
+    userChoseMute = true
+    muted = true
+  }
+} catch {
+  /* ignore */
+}
+
 let currentSelection = [...DEFAULT_CHIP_MIX]
+/** Bumped on every explicit mute/unmute so async autoplay can abort. */
+let muteEpoch = 0
 
 /** @type {Set<(muted: boolean) => void>} */
 const muteListeners = new Set()
@@ -73,6 +88,16 @@ export function subscribeChipAudioMuted(listener) {
   muteListeners.add(listener)
   listener(muted)
   return () => muteListeners.delete(listener)
+}
+
+function persistUserMute() {
+  try {
+    if (typeof sessionStorage === 'undefined') return
+    if (userChoseMute) sessionStorage.setItem(USER_MUTE_KEY, '1')
+    else sessionStorage.removeItem(USER_MUTE_KEY)
+  } catch {
+    /* ignore */
+  }
 }
 
 function audioBaseUrl() {
@@ -96,7 +121,6 @@ function getOrCreatePlayer(chipId) {
   audio.loop = true
   audio.volume = 1
   audio.muted = true
-  // Assign src after muted so Safari treats it like muted media when possible.
   audio.src = url
   players.set(chipId, audio)
   return audio
@@ -145,6 +169,17 @@ function waitCanPlay(audio, ms = 2500) {
 /** Pause + rewind every tracked chip player. */
 export function stopAllChipAudio() {
   for (const id of players.keys()) stopChipAudio(id)
+}
+
+/** Hard silence: pause chips, mute DOM media (theme videos stay muted loops). */
+function hardSilence() {
+  stopAllChipAudio()
+  for (const audio of players.values()) {
+    audio.muted = true
+    audio.volume = 0
+  }
+  silenceDomMedia()
+  suspendAudioContext()
 }
 
 /**
@@ -198,10 +233,16 @@ export function unlockChipAudio() {
 }
 
 async function playMuted(chipId) {
+  if (userChoseMute || muted) return false
   const audio = getOrCreatePlayer(chipId)
   if (!audio) return false
   audio.muted = true
+  audio.volume = 1
   await waitCanPlay(audio, 2000)
+  if (userChoseMute || muted) {
+    stopChipAudio(chipId)
+    return false
+  }
   try {
     await raceTimeout(Promise.resolve(audio.play()).then(() => true).catch(() => false), 2000, false)
     return !audio.paused
@@ -211,18 +252,20 @@ async function playMuted(chipId) {
 }
 
 export function startChipAudio(chipId) {
-  if (muted) return
+  if (muted || userChoseMute) return
   unlockChipAudio()
   const audio = getOrCreatePlayer(chipId)
   if (!audio) return
+  audio.volume = 1
   audio.muted = false
   const play = audio.play()
   if (play?.catch) {
     play.catch(() => {
+      if (muted || userChoseMute) return
       unlockChipAudio()
       audio.muted = false
       waitCanPlay(audio, 3000).then((ok) => {
-        if (!ok || muted) return
+        if (!ok || muted || userChoseMute) return
         audio.muted = false
         audio.play()?.catch?.(() => {})
       })
@@ -234,6 +277,7 @@ export function stopChipAudio(chipId) {
   const audio = players.get(chipId)
   if (!audio) return
   audio.pause()
+  audio.muted = true
   try {
     audio.currentTime = 0
   } catch {
@@ -248,15 +292,8 @@ export function syncChipAudio(activeChipIds) {
   for (const id of players.keys()) {
     if (!active.has(id)) stopChipAudio(id)
   }
-  if (muted) {
-    // Stay muted but do not tear down warm players on every sync —
-    // only pause ones that left the selection (above). Keep others paused+muted.
-    for (const id of active) {
-      const audio = players.get(id)
-      if (audio && !audio.paused) {
-        audio.muted = true
-      }
-    }
+  if (muted || userChoseMute) {
+    hardSilence()
     return
   }
   for (const id of active) startChipAudio(id)
@@ -267,22 +304,24 @@ export function hasChipAudio(chipId) {
 }
 
 export function setChipAudioMuted(nextMuted) {
+  muteEpoch += 1
   muted = Boolean(nextMuted)
+  // Explicit Off sticks; explicit On clears the preference.
   userChoseMute = muted
-  for (const audio of players.values()) {
-    audio.muted = muted
-  }
+  persistUserMute()
+
   if (muted) {
-    stopAllChipAudio()
-    silenceDomMedia()
-    suspendAudioContext()
+    hardSilence()
   } else {
+    for (const audio of players.values()) {
+      audio.volume = 1
+      audio.muted = false
+    }
     resumeAudioContext()
-    for (const audio of players.values()) audio.muted = false
-    // Play inside the caller's gesture stack whenever possible.
     for (const id of currentSelection) {
       const audio = getOrCreatePlayer(id)
       if (!audio) continue
+      audio.volume = 1
       audio.muted = false
       audio.play()?.catch?.(() => startChipAudio(id))
     }
@@ -313,14 +352,18 @@ function isHeavyChip(chipId) {
 
 /**
  * Home `#/` entry: try audible mix ASAP.
- * Partial success counts — one slow/missing file must not silence the rest.
- * Heavy wavs (40–87MB) warm in the background and must not gate success.
- * Skips when the user previously clicked Sound Off.
+ * Aborts if the user hits Sound Off mid-flight (`muteEpoch` / `userChoseMute`).
  * @returns {Promise<boolean>} true if at least one unmuted loop is running
  */
 export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
-  if (userChoseMute) return false
+  if (userChoseMute) {
+    muted = true
+    hardSilence()
+    emitMute()
+    return false
+  }
 
+  const epoch = muteEpoch
   currentSelection = [...(activeChipIds?.length ? activeChipIds : DEFAULT_CHIP_MIX)]
   const active = new Set(currentSelection)
   const light = currentSelection.filter((id) => !isHeavyChip(id))
@@ -330,19 +373,26 @@ export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
     if (!active.has(id)) stopChipAudio(id)
   }
 
-  // Step 1 — muted warm-up for light mp3s only (policy-friendly, fast).
   await Promise.all(light.map((id) => playMuted(id)))
-  // Kick heavy wavs without awaiting — they must not block home sound.
   for (const id of heavy) playMuted(id)
 
-  // Step 2 — attempt unmute on light chips; keep whatever succeeds.
+  // User turned Off (or toggled) while we were warming — stay silent.
+  if (userChoseMute || epoch !== muteEpoch) {
+    muted = true
+    hardSilence()
+    emitMute()
+    return false
+  }
+
   unlockChipAudio()
   resumeAudioContext()
 
   const outcomes = await Promise.all(
     light.map(async (id) => {
+      if (userChoseMute || epoch !== muteEpoch) return false
       const audio = getOrCreatePlayer(id)
       if (!audio) return false
+      audio.volume = 1
       audio.muted = false
       try {
         const ok = await raceTimeout(
@@ -350,8 +400,9 @@ export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
           2500,
           false,
         )
-        if (!ok) {
+        if (!ok || userChoseMute || epoch !== muteEpoch) {
           audio.muted = true
+          audio.pause()
           return false
         }
         return true
@@ -362,29 +413,36 @@ export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
     }),
   )
 
+  if (userChoseMute || epoch !== muteEpoch) {
+    muted = true
+    hardSilence()
+    emitMute()
+    return false
+  }
+
   const anyAudible = outcomes.some(Boolean)
 
   if (!anyAudible) {
     muted = true
-    for (const id of light) {
-      const audio = players.get(id)
-      if (!audio) continue
-      audio.muted = true
-      if (audio.paused) audio.play()?.catch?.(() => {})
-    }
+    hardSilence()
     emitMute()
     return false
   }
 
   muted = false
   userChoseMute = false
+  persistUserMute()
   light.forEach((id, i) => {
     const audio = players.get(id)
     if (!audio) return
-    audio.muted = !outcomes[i]
+    if (outcomes[i]) {
+      audio.volume = 1
+      audio.muted = false
+    } else {
+      stopChipAudio(id)
+    }
   })
-  // Start heavy chips unmuted only after light mix is already audible.
-  if (!muted) {
+  if (!muted && !userChoseMute) {
     for (const id of heavy) startChipAudio(id)
   }
   emitMute()
@@ -392,18 +450,30 @@ export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
 }
 
 /**
- * First user gesture on home when autoplay unmute was blocked.
- * No-op if the user chose Sound Off.
+ * First user gesture when autoplay unmute was blocked.
+ * Never overrides explicit Sound Off. No-op if already audible.
  */
 export function unlockAudibleChipAudio() {
-  if (userChoseMute) return false
+  if (userChoseMute) {
+    muted = true
+    hardSilence()
+    emitMute()
+    return false
+  }
+  if (!muted) {
+    // Already audible — just ensure players are going.
+    for (const id of currentSelection) startChipAudio(id)
+    return true
+  }
   unlockChipAudio()
   muted = false
   userChoseMute = false
+  persistUserMute()
   resumeAudioContext()
   for (const id of currentSelection) {
     const audio = getOrCreatePlayer(id)
     if (!audio) continue
+    audio.volume = 1
     audio.muted = false
     audio.play()?.catch?.(() => {})
   }

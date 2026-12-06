@@ -1,22 +1,18 @@
 import { useEffect, useState } from 'react'
 import {
-  getChipAudioSelection,
   isChipAudioMuted,
   setChipAudioMuted,
   subscribeChipAudioMuted,
-  unlockAudibleChipAudio,
   unlockChipAudio,
 } from './chipAudio.js'
 import { unlockThemeVideos } from './themeVideos.js'
 
 /**
- * Shared “sound on / sound off” control.
- * Starts muted (autoplay policy). Home may unmute via tryAutoplay — this label
- * subscribes so it flips to “sound off” when audible playback starts.
- * Hidden on Experience (SiteNav). Sound Off stops chip loops + AudioContext.
+ * Shared sound control — label shows current state (on / off), not the next action.
+ * When off/muted, chipAudio hard-silences; autoplay must not override Off.
+ * Hidden on Experience (SiteNav).
  *
  * @param {{ fit?: boolean, style?: object }} props
- * `fit` matches SiteNav: false = absolute inside home stage; true = fixed via `style`.
  */
 export default function SoundOnButton({ fit = true, style }) {
   const [muted, setMuted] = useState(() => isChipAudioMuted())
@@ -29,21 +25,18 @@ export default function SoundOnButton({ fit = true, style }) {
       className={`site-sound-on${fit ? ' site-sound-on--fit' : ''}`}
       style={fit ? style : undefined}
       aria-pressed={!muted}
-      aria-label={muted ? 'Sound on' : 'Sound off'}
-      onClick={() => {
-        // Stay inside the user-gesture stack for Safari / GitHub Pages.
+      aria-label={muted ? 'Sound off' : 'Sound on'}
+      data-sound={muted ? 'off' : 'on'}
+      onClick={(event) => {
+        // Own this gesture — home capture unlock must not race us.
+        event.stopPropagation()
         unlockChipAudio()
         unlockThemeVideos()
-        if (isChipAudioMuted()) {
-          // Force audible unlock + play selection in this click.
-          setChipAudioMuted(false)
-          unlockAudibleChipAudio()
-        } else {
-          setChipAudioMuted(true)
-        }
+        // Toggle: Off → hard silence + sticky preference; On → audible play.
+        setChipAudioMuted(!isChipAudioMuted())
       }}
     >
-      {muted ? 'sound on' : 'sound off'}
+      {muted ? 'sound off' : 'sound on'}
     </button>
   )
 }

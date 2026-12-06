@@ -285,10 +285,14 @@ export default function HomePage() {
   }, [])
 
   // First gesture: unlock theme videos + finish chip unmute if autoplay was blocked.
+  // Never override explicit Sound Off; ignore clicks on the sound control itself.
   useEffect(() => {
-    const unlock = () => {
+    const unlock = (event) => {
+      const t = event?.target
+      if (t?.closest?.('.site-sound-on')) return
       unlockThemeVideos()
-      if (!didUserMuteChipAudio()) unlockAudibleChipAudio()
+      if (didUserMuteChipAudio()) return
+      unlockAudibleChipAudio()
     }
     window.addEventListener('pointerdown', unlock, { once: true, capture: true })
     window.addEventListener('touchstart', unlock, { once: true, capture: true })

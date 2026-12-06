@@ -3,6 +3,7 @@ import { ROW_COUNT, pickChipX } from './boardLayout.js'
 import SiteNav from './SiteNav.jsx'
 import { usePageTransition } from './loading/PageTransition.jsx'
 import {
+  didUserMuteChipAudio,
   isChipAudioMuted,
   setChipAudioMuted,
   startChipAudio,
