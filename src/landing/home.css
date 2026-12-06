@@ -208,7 +208,14 @@
   filter: saturate(1.08) brightness(1.12);
 }
 
-/* Theme keepers only — e.g. orange polygon6 (brown-only) must not show on whale */
+/* Orange polygon6 — never visible during pink/whale hover */
+.home-viewport.is-whale .home-shape--hide-whale {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Theme keepers only — non-pink shapes fade out on whale */
 .home-viewport.is-whale .home-tri:not(.home-shape--pink),
 .home-viewport.is-whale .home-circle:not(.home-shape--pink),
 .home-viewport.is-whale .home-grad:not(.home-shape--pink),

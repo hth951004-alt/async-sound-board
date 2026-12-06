@@ -65,8 +65,8 @@ const SHAPES = [
   { kind: 'img', src: 'union4.svg', w: 159.036, h: 75.973, x: 618.5, y: 430, front: true, brown: true },
   // Shared with pink group in Figma — keep on whale + stone
   { kind: 'tri', src: 'polygon5.svg', size: 46.101, x: 728.77, y: 338.43, front: true, inset: '-51.63% -44.93% -26.63% -44.93%', pink: true, brown: true },
-  // Orange→red triangle — stone keeper only; never keep on whale/pink
-  { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1152.98, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true },
+  // Orange→red triangle — stone keeper only; force-hide on whale/pink hover
+  { kind: 'tri', src: 'polygon6.svg', size: 70.924, x: 1152.98, y: 539.14, front: true, inset: '-33.56% -26.86% -8.56% -26.86%', brown: true, hideOnWhale: true },
   { kind: 'circle', src: 'ellipse5.svg', size: 114.897, x: 939.98, y: 220.34, front: true, inset: '-14.91%', brown: true },
   { kind: 'img', src: 'union6.svg', w: 78, h: 89.662, x: 1062.63, y: 282.93, front: true, brown: true, stoneTrigger: true },
 
@@ -189,6 +189,7 @@ function FieldShape({ shape, elRef }) {
     shape.green ? 'home-shape--green' : '',
     shape.brown ? 'home-shape--brown' : '',
     shape.blue ? 'home-shape--blue' : '',
+    shape.hideOnWhale ? 'home-shape--hide-whale' : '',
     shape.whaleTrigger || shape.leafTrigger || shape.stoneTrigger || shape.waveTrigger
       ? 'home-shape--theme-trigger'
       : '',
@@ -499,7 +500,11 @@ export default function HomePage() {
         const intro = introProgress(now, delay)
         const scale = 1 + (1 - intro) * INTRO_SCALE_SHAPE
         let keep = 1
-        if (whaleFade > 0.001) keep = Math.min(keep, s.pink ? 1 : 1 - whaleFade)
+        if (whaleFade > 0.001) {
+          // polygon6 and other hideOnWhale shapes vanish immediately on pink/whale
+          if (s.hideOnWhale) keep = 0
+          else keep = Math.min(keep, s.pink ? 1 : 1 - whaleFade)
+        }
         if (leafFade > 0.001) keep = Math.min(keep, s.green ? 1 : 1 - leafFade)
         if (stoneFade > 0.001) keep = Math.min(keep, s.brown ? 1 : 1 - stoneFade)
         if (waveFade > 0.001) keep = Math.min(keep, s.blue ? 1 : 1 - waveFade)
@@ -508,6 +513,7 @@ export default function HomePage() {
         el.style.opacity = String(intro * keep)
         // Drop non-keepers from hit/paint once faded (e.g. polygon6 on whale)
         el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
+        el.style.pointerEvents = keep < 0.02 ? 'none' : ''
         el.style.transform = `scale(${scale})`
       }
 
