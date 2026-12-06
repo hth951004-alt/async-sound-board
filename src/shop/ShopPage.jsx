@@ -161,6 +161,18 @@ const ROWS = [
       { id: 'reed-003', name: 'Reed field 003', image: 'chip-reed-003.png', w: 220, h: 219 },
     ],
   },
+  // Figma 2059:8016 / Groups 388–386 — Waves 001–003; hover Frame 315 = blue square
+  {
+    id: 'waves',
+    category: 'water',
+    shape: 'square',
+    color: 'blue',
+    items: [
+      { id: 'waves-001', name: 'Waves 001', image: 'chip-waves-001.png', w: 230, h: 175 },
+      { id: 'waves-002', name: 'Waves 002', image: 'chip-waves-002.png', w: 233, h: 174 },
+      { id: 'waves-003', name: 'Waves 003', image: 'chip-waves-003.png', w: 238, h: 179 },
+    ],
+  },
 ]
 
 function HoverShape({ row, name }) {
