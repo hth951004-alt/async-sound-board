@@ -36,7 +36,6 @@ const AUDIO_FILES = {
 export const DEFAULT_CHIP_MIX = [
   'chip-011',
   'chip-014',
-  'chip-006',
   'chip-003',
   'chip-004',
 ]

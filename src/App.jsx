@@ -345,7 +345,6 @@ const FEATURED_CHIPS = CHIP_CATALOG.map((chip) => {
 const DEFAULT_PLACEMENTS = [
   { chipId: 'chip-011', slot: 0, x: 0.08 },
   { chipId: 'chip-014', slot: 1, x: -0.16 },
-  { chipId: 'chip-006', slot: 2, x: -0.02 },
   { chipId: 'chip-003', slot: 4, x: -0.2 },
   { chipId: 'chip-004', slot: 5, x: 0.22 },
 ]
