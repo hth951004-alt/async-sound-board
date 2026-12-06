@@ -364,7 +364,7 @@ function loadSavedPlacements() {
 }
 
 export default function App() {
-  const { markPageReady } = usePageTransition()
+  const { markPageReady, navigateWithLoading } = usePageTransition()
   const [placements, setPlacements] = useState(loadSavedPlacements)
   const [selectedChipId, setSelectedChipId] = useState(null)
 
@@ -440,8 +440,8 @@ export default function App() {
       return
     }
 
-    // User gesture: unmute so the mix plays here and keeps going on other pages.
-    if (isChipAudioMuted()) setChipAudioMuted(false)
+    // Unmute on add only if user did not explicitly Sound Off (Off stays silent).
+    if (isChipAudioMuted() && !didUserMuteChipAudio()) setChipAudioMuted(false)
 
     // Start inside the user-gesture stack (useEffect play is blocked by autoplay policy).
     startChipAudio(chipId)
