@@ -499,8 +499,8 @@ html.about-route #root {
   display: contents;
 }
 
-/* Rest: hide copy/UI chrome; keep SECTION PHOTOS painted inside each
-   clipped band so higher glass can read them after rise. */
+/* Rest: hide copy/UI chrome; keep SECTION PHOTOS at Figma positions
+   (no peek translates) — __inner clip keeps them out of the hero. */
 .stack-card:not(.stack-card--risen) .band-body .copy,
 .stack-card:not(.stack-card--risen) .band-body .sec01-name,
 .stack-card:not(.stack-card--risen) .band-body .sec01-en,
@@ -745,18 +745,6 @@ html.about-route #root {
   z-index: 1;
 }
 
-/* While peeking, pull media into the visible band — top >= 0 so clip on
-   __inner never lets photos rise into the hero above the card top. */
-.stack-card:not(.stack-card--risen) .sec01-bucket {
-  top: 8%;
-  height: 55%;
-}
-.stack-card:not(.stack-card--risen) .sec01-portrait {
-  top: 0;
-  height: 100%;
-  max-height: 100%;
-}
-
 /* white-space:nowrap (see .name-heading) does the actual single-line
    work; width here only needs to roughly bound the box, never to force
    a wrap. */
@@ -817,15 +805,6 @@ html.about-route #root {
   height: 35.3%;
 }
 
-.stack-card:not(.stack-card--risen) .sec02-whale {
-  top: 0;
-  height: 70%;
-}
-.stack-card:not(.stack-card--risen) .sec02-wave,
-.stack-card:not(.stack-card--risen) .sec02-leaf {
-  top: 0;
-}
-
 .sec02-copy {
   left: 56.5%;
   top: 62.6%;
@@ -860,14 +839,6 @@ html.about-route #root {
   top: 62.1%;
   width: 13.4%;
   height: 29.3%;
-}
-
-.stack-card:not(.stack-card--risen) .sec03-recording {
-  top: 5%;
-  height: 70%;
-}
-.stack-card:not(.stack-card--risen) .sec03-water {
-  top: 40%;
 }
 
 .sec03-quote {
