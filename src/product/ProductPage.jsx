@@ -86,6 +86,99 @@ function Mark({ color, children }) {
   )
 }
 
+/** One period of hero product cards. Loop width = content span + gap for seamless duplicate. */
+const HERO_MARQUEE_LOOP_W = 2295
+/** Marquee viewport starts above artboard 0 so upward Board nudge isn’t clipped. */
+const MARQUEE_TOP = -45
+/** The Board card nudged up from Figma top: 0 (artboard Y). */
+const BOARD_Y = -40
+/** Convert artboard Y → Y inside marquee set (set origin = MARQUEE_TOP). */
+const my = (y) => y - MARQUEE_TOP
+
+function HeroCardSet() {
+  return (
+    <div className="product-hero-marquee-set" style={{ width: `calc(${HERO_MARQUEE_LOOP_W} * var(--u))` }}>
+      {/* The Board — slightly upward vs other cards */}
+      <div
+        className="product-hero-card"
+        style={{
+          left: 'calc(-116 * var(--u))',
+          top: `calc(${my(BOARD_Y)} * var(--u))`,
+          width: 'calc(629 * var(--u))',
+          height: 'calc(409 * var(--u))',
+        }}
+      >
+        <img src={asset('hero-board-v3.png')} alt="The Board" draggable={false} className="product-hero-card-fill" />
+      </div>
+
+      {/* The Note Package */}
+      <div
+        className="product-hero-card"
+        style={{
+          left: 'calc(531 * var(--u))',
+          top: `calc(${my(-13)} * var(--u))`,
+          width: 'calc(321 * var(--u))',
+          height: 'calc(290 * var(--u))',
+        }}
+      />
+      <AbsImg src={asset('note-pack-hero.png')} x={535} y={my(9)} w={313} h={189} alt="The Note Package" className="product-hero-photo" />
+
+      {/* The Note (green) */}
+      <div
+        className="product-hero-card"
+        style={{
+          left: 'calc(1243 * var(--u))',
+          top: `calc(${my(86)} * var(--u))`,
+          width: 'calc(269 * var(--u))',
+          height: 'calc(290 * var(--u))',
+        }}
+      />
+      <AbsImg src={asset('note-green-hero.png')} x={1275} y={my(130)} w={205} h={172} alt="The Note" className="product-hero-photo" />
+
+      {/* The Note (birds) */}
+      <div
+        className="product-hero-card"
+        style={{
+          left: 'calc(1715 * var(--u))',
+          top: `calc(${my(-41)} * var(--u))`,
+          width: 'calc(321 * var(--u))',
+          height: 'calc(290 * var(--u))',
+        }}
+      />
+      <AbsImg
+        src={asset('birds-chip.png')}
+        x={1773}
+        y={my(3)}
+        w={202.34}
+        h={166.69}
+        alt="The Note"
+        objectFit="contain"
+        className="product-hero-photo"
+      />
+      <div
+        className="product-birds-label"
+        style={{ left: 'calc(1844.44 * var(--u))', top: `calc(${my(168.71)} * var(--u))` }}
+      >
+        <img src={asset('reed-label-v2.png')} alt="" draggable={false} />
+        <span>Birds 001</span>
+      </div>
+
+      <AbsText x={544} y={my(241)} className="product-hero-caption product-hero-caption--ink">
+        The Note Package
+      </AbsText>
+      <AbsText x={417} y={my(370 + (BOARD_Y - 0))} className="product-hero-caption product-hero-caption--ink">
+        The Board
+      </AbsText>
+      <AbsText x={1256} y={my(341)} className="product-hero-caption product-hero-caption--ink">
+        The Note
+      </AbsText>
+      <AbsText x={1723} y={my(216)} className="product-hero-caption product-hero-caption--ink">
+        The Note
+      </AbsText>
+    </div>
+  )
+}
+
 export default function ProductPage() {
   const pageRef = useRef(null)
   const [scale, setScale] = useState(1)
@@ -113,73 +206,20 @@ export default function ProductPage() {
             height: FRAME_H * scale,
           }}
         >
-          {/* —— Hero — Figma 2313:68 (Slide 16:9 - 462). DotPatternCanvas motion unchanged. —— */}
+          {/* —— Hero — Figma 2313:68 cards + infinite marquee. DotPatternCanvas motion unchanged. —— */}
           <section className="product-hero-block">
             <DotPatternCanvas className="product-hero-bg product-hero-dot-canvas" />
 
-            {/* 2313:71 — Product title */}
             <AbsText x={1876} y={437} className="product-hero-title">
               Product
             </AbsText>
 
-            {/* 2313:72 — The Board card (image fills frame) */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(-116 * var(--u))', top: 0, width: 'calc(629 * var(--u))', height: 'calc(409 * var(--u))' }}
-            >
-              <img src={asset('hero-board-v3.png')} alt="The Board" draggable={false} className="product-hero-card-fill" />
+            <div className="product-hero-marquee" aria-hidden="true">
+              <div className="product-hero-marquee-track">
+                <HeroCardSet />
+                <HeroCardSet />
+              </div>
             </div>
-
-            {/* 2313:73 + 2313:77 — The Note Package */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(531 * var(--u))', top: 'calc(-13 * var(--u))', width: 'calc(321 * var(--u))', height: 'calc(290 * var(--u))' }}
-            />
-            <AbsImg src={asset('note-pack-hero.png')} x={535} y={9} w={313} h={189} alt="The Note Package" className="product-hero-photo" />
-
-            {/* 2313:75 + 2313:76 — The Note (green) */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(1243 * var(--u))', top: 'calc(86 * var(--u))', width: 'calc(269 * var(--u))', height: 'calc(290 * var(--u))' }}
-            />
-            <AbsImg src={asset('note-green-hero.png')} x={1275} y={130} w={205} h={172} alt="The Note" className="product-hero-photo" />
-
-            {/* 2313:74 + 2313:78… — The Note (birds) */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(1715 * var(--u))', top: 'calc(-41 * var(--u))', width: 'calc(321 * var(--u))', height: 'calc(290 * var(--u))' }}
-            />
-            <AbsImg
-              src={asset('birds-chip.png')}
-              x={1773}
-              y={3}
-              w={202.34}
-              h={166.69}
-              alt="The Note"
-              objectFit="contain"
-              className="product-hero-photo"
-            />
-            <div
-              className="product-birds-label"
-              style={{ left: 'calc(1844.44 * var(--u))', top: 'calc(168.71 * var(--u))' }}
-            >
-              <img src={asset('reed-label-v2.png')} alt="" draggable={false} />
-              <span>Birds 001</span>
-            </div>
-
-            {/* 2313:88–91 — captions */}
-            <AbsText x={544} y={241} className="product-hero-caption product-hero-caption--ink">
-              The Note Package
-            </AbsText>
-            <AbsText x={417} y={370} className="product-hero-caption product-hero-caption--ink">
-              The Board
-            </AbsText>
-            <AbsText x={1256} y={341} className="product-hero-caption product-hero-caption--ink">
-              The Note
-            </AbsText>
-            <AbsText x={1723} y={216} className="product-hero-caption product-hero-caption--ink">
-              The Note
-            </AbsText>
           </section>
 
           {/* —— Collection (1) —— */}

@@ -43,7 +43,8 @@
 .product-reed-label,
 .product-birds-label,
 .product-footer-block,
-.product-hero-dot-canvas {
+.product-hero-dot-canvas,
+.product-hero-marquee {
   position: absolute;
   box-sizing: border-box;
 }
@@ -142,6 +143,40 @@
      side-bearing vs Figma raster, so scaleX from the right until ink left ≈ 72. */
   transform: translateX(-100%) scaleX(1.073);
   transform-origin: right top;
+}
+
+.product-hero-marquee {
+  z-index: 2;
+  left: 0;
+  /* Matches MARQUEE_TOP in ProductPage — room for Board nudge above y=0 */
+  top: calc(-45 * var(--u));
+  width: calc(1920 * var(--u));
+  height: calc(475 * var(--u));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.product-hero-marquee-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+  animation: product-hero-marquee-scroll 55s linear infinite;
+}
+
+.product-hero-marquee-set {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+@keyframes product-hero-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .product-hero-card {
@@ -489,5 +524,10 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .product-hero-marquee-track {
+    animation: none;
+    transform: none;
   }
 }
