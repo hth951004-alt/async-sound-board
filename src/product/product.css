@@ -117,7 +117,7 @@
   width: calc(2036 * var(--u));
   height: calc(1257 * var(--u));
   display: block;
-  pointer-events: auto;
+  pointer-events: none;
   /* Cover letterboxed 4:3 art without gaps when canvas CSS size ≠ 1024×768 */
   object-fit: cover;
 }

@@ -175,8 +175,8 @@ export const DOT_PATTERN_STATE = {
       scale: 110,
       cut: 18,
       visible: true,
-      mouseEnabled: true,
-      mouseStrength: 18,
+      mouseEnabled: false,
+      mouseStrength: 0,
       chars: '@%#*+=-:.',
       zone: 'Full canvas',
       name: 'Layer 6',
@@ -596,23 +596,31 @@ export function mountDotPattern(art, state = DOT_PATTERN_STATE, options = {}) {
     schedule()
   }
 
+  const wantsMouse = layers.some(respondsToMouse)
+
   const ro = new ResizeObserver(fit)
   ro.observe(art)
   motion.addEventListener('change', onMotionChange)
-  art.addEventListener('pointermove', onPointerMove)
-  art.addEventListener('pointerleave', clearPointer)
-  art.addEventListener('pointercancel', clearPointer)
-  window.addEventListener('blur', clearPointer)
+  if (wantsMouse) {
+    art.addEventListener('pointermove', onPointerMove)
+    art.addEventListener('pointerleave', clearPointer)
+    art.addEventListener('pointercancel', clearPointer)
+    window.addEventListener('blur', clearPointer)
+  } else {
+    art.style.pointerEvents = 'none'
+  }
   fit()
 
   return () => {
     if (frame) cancelAnimationFrame(frame)
     ro.disconnect()
     motion.removeEventListener('change', onMotionChange)
-    art.removeEventListener('pointermove', onPointerMove)
-    art.removeEventListener('pointerleave', clearPointer)
-    art.removeEventListener('pointercancel', clearPointer)
-    window.removeEventListener('blur', clearPointer)
+    if (wantsMouse) {
+      art.removeEventListener('pointermove', onPointerMove)
+      art.removeEventListener('pointerleave', clearPointer)
+      art.removeEventListener('pointercancel', clearPointer)
+      window.removeEventListener('blur', clearPointer)
+    }
   }
 }
 
