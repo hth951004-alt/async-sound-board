@@ -527,20 +527,35 @@
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
 }
 
-/* Scroll reveal */
+/* Scroll reveal — soft fade / rise; delays stagger siblings */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(calc(28 * var(--u, 1px)));
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  transform: translate3d(0, calc(32 * var(--u, 1px)), 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 [data-reveal='fade'] {
   transform: none;
+  will-change: opacity;
+}
+
+[data-reveal][data-reveal-delay='1'] {
+  transition-delay: 0.08s;
+}
+[data-reveal][data-reveal-delay='2'] {
+  transition-delay: 0.16s;
+}
+[data-reveal][data-reveal-delay='3'] {
+  transition-delay: 0.24s;
 }
 
 [data-reveal].is-revealed {
   opacity: 1;
   transform: none;
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -548,6 +563,7 @@
     opacity: 1;
     transform: none;
     transition: none;
+    will-change: auto;
   }
 
   .product-hero-marquee-track {
