@@ -445,7 +445,7 @@ export default function ProductPage() {
               <strong>The Sound Board Package</strong>
               <span className="product-copy-muted">
                 {' '}
-                extends ASYNC’s <Mark color="#ffd1d1">signature triangular form</Mark> into its packaging design. Its
+                extends ASYNC’s <Mark color="#fffbbc">signature triangular form</Mark> into its packaging design. Its
                 angled opening reveals the sound board while providing secure storage, and the wave-shaped interior
                 reflects the organic forms of nature.
               </span>
@@ -457,7 +457,7 @@ export default function ProductPage() {
               <strong>사운드 보드 패키지는</strong>
               <span className="product-copy-muted">
                 {' '}
-                ASYNC의 <Mark color="#fddfd6">핵심 조형 요소인 삼각형 구조를</Mark> 바탕으로 디자인되었습니다. 사선으로
+                ASYNC의 <Mark color="#daecff">핵심 조형 요소인 삼각형 구조를</Mark> 바탕으로 디자인되었습니다. 사선으로
                 열리는 구조를 통해 내부의 사운드 보드를 직관적으로 보여주며, 제품을 안정적으로 보관할 수 있도록
                 설계했습니다. 물결 형태의 내부 구조를 통해 자연의 유기적인 흐름을 패키지에 담아냈습니다.
               </span>
