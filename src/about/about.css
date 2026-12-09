@@ -259,15 +259,9 @@ html.about-route #root {
   left: -1px;
   z-index: 0;
   pointer-events: none;
-  --bg-alpha: 0.9;
-  /* Figma fills every section's background with a 180deg tint-to-white
-     gradient (read straight off Frame 277's own background rectangles),
-     not a flat color — --tint only ever carries the top stop now, the
-     bottom stop is always plain white. Both stops share one alpha
-     (--bg-alpha, animated below) rather than each being written as a
-     flat rgba() literal, so toggling .stack-card__bg--visible can still
-     cross-fade smoothly — animating between two different gradient
-     *images* directly is not something a plain `transition` can ever do. */
+  /* Glass stack: every card (peeking + front) stays at 80% fill + blur so
+     risen cards layer over each other instead of going fully opaque. */
+  --bg-alpha: 0.8;
   background: linear-gradient(
     180deg,
     rgba(var(--tint), var(--bg-alpha)) 0%,
@@ -275,39 +269,21 @@ html.about-route #root {
   );
   box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.07);
   transform: translate3d(0, var(--rise, 0), 0);
-  /* Soft, not strong — 4px plus a higher .90 tint alpha is enough to
-     break up any shape behind a translucent (non-active) card into an
-     unreadable blur without the extra repaint cost of a stronger blur.
-     No saturate() alongside it — it muddies the tint color underneath.
-     -webkit- is required alongside the unprefixed property for Safari. */
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  /* backdrop-filter itself is never transitioned (toggling it is already
-     a hard, instant swap — animating it is expensive for no visible
-     gain); only the transform (rise) and --bg-alpha ever need to move
-     smoothly. */
+  /* Figma stack slides use ~47px backdrop blur for the glass edge. */
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
   transition:
     transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     --bg-alpha 0.3s ease;
 }
 
-/* The front-most (is-active) card's bg: opaque, blur turned back off.
-   blur() alone never fully erases whatever sits behind it, only softens
-   it — a translucent, merely-blurred front card would still let the
-   card behind it show through, faintly, forever. Full opacity is the
-   only thing that actually blocks what's underneath; once it's doing
-   that job, the blur is redundant (and backdrop-filter is one of the
-   more expensive properties to keep painted, so turning it off here
-   also caps how many blurred layers can ever be on screen at once —
-   never more than the few non-active peeking cards, never the front
-   one). Non-active (peeking) cards keep the translucent + blurred
-   .stack-card__bg above — they're only ever a thin strip, and the
-   layer in front of THEM covers the rest. */
+/* Front card stays glass too — same 80% + blur as peeking siblings so
+   the upward rise/stack reads as translucent layers, not solid sheets. */
 .stack-card__bg--visible {
-  --bg-alpha: 1;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  --bg-alpha: 0.8;
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
 }
 
 /* Hero is outside the useCardRise rise/retire cycle entirely (it's not a
@@ -1403,12 +1379,13 @@ html.about-route #root {
 
   .stack-card__bg,
   .stack-card__bg--visible {
+    /* Keep 80% glass fill; drop expensive blur on narrow/mobile GPUs. */
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: linear-gradient(
       180deg,
-      rgba(var(--tint), 0.95) 0%,
-      rgba(255, 255, 255, 0.95) 100%
+      rgba(var(--tint), 0.8) 0%,
+      rgba(255, 255, 255, 0.8) 100%
     );
   }
 
