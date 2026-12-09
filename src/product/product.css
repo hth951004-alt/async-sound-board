@@ -231,6 +231,11 @@
   color: #000;
 }
 
+/* Hero Board card label only — thinner than sibling captions; y nudged in JSX */
+.product-hero-caption--board {
+  font-weight: 300;
+}
+
 .product-birds-label {
   z-index: 5;
   width: calc(118.91 * var(--u));

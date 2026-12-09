@@ -190,7 +190,7 @@ function HeroCardSet() {
       <AbsText x={544} y={my(241)} className="product-hero-caption product-hero-caption--ink">
         The Note Package
       </AbsText>
-      <AbsText x={417} y={my(370 + (BOARD_Y - 0))} className="product-hero-caption product-hero-caption--ink">
+      <AbsText x={417} y={my(378 + (BOARD_Y - 0))} className="product-hero-caption product-hero-caption--ink product-hero-caption--board">
         The Board
       </AbsText>
       <AbsText x={1256} y={my(341)} className="product-hero-caption product-hero-caption--ink">
