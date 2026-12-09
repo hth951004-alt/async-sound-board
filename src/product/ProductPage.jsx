@@ -279,7 +279,8 @@ export default function ProductPage() {
             <AbsText x={44} y={1324} className="product-section-title">
               Collection
             </AbsText>
-            <AbsText x={645} y={1329} className="product-section-num">
+            {/* Nudged closer to Collection (rendered title right ≈595; ~15 gap like right-aligned sections) */}
+            <AbsText x={610} y={1329} className="product-section-num">
               (1)
             </AbsText>
 
@@ -440,7 +441,8 @@ export default function ProductPage() {
             <AbsText x={44} y={7091.5} className="product-section-title">
               Board Package
             </AbsText>
-            <AbsText x={960} y={7096.5} className="product-section-num">
+            {/* Same left-title pattern as Collection — tighten gap to title (~15) */}
+            <AbsText x={898} y={7096.5} className="product-section-num">
               (4)
             </AbsText>
             <Pixel x={909.82} y={7081} size={21} color="#c6ffd0" />
