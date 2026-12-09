@@ -384,12 +384,49 @@ export default function ProductPage() {
             <AbsText x={1799} y={5640} className="product-section-num">
               (3)
             </AbsText>
+            {/* Title-side mint square + pink circle; blue square by (3) */}
             <Pixel x={704} y={5635} size={21} color="#41f89a" />
             <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
             <Pixel x={1859} y={5767} size={21} color="#8285fc" />
 
-            {/* Labels baked into interface-v2 — no separate callout overlays */}
-            <AbsImg src={asset('interface-v2.png')} x={115} y={5920} w={1690} h={722} alt="Modular interface" objectFit="contain" />
+            {/* Device-only photo — callout text/Marks are real DOM (not baked) */}
+            <AbsImg src={asset('interface.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
+
+            <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6096 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
+            <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6331 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
+            <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6154 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
+            <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6300 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
+            <img className="product-callout-curve" src={asset('callout-power.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(268 * var(--u))', height: 'calc(70 * var(--u))' }} />
+            <img className="product-callout-curve" src={asset('callout-speaker.svg')} alt="" style={{ left: 'calc(1221.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(374 * var(--u))', height: 'calc(94 * var(--u))' }} />
+
+            <AbsText x={115.54} y={6058} className="product-callout-ko">
+              전체 볼륨
+              <br />
+              <Mark color="#daecff">조절 다이얼</Mark>
+            </AbsText>
+            <AbsText x={1659.54} y={6116} className="product-callout-ko">
+              <Mark color="#f1e1ff">각 층별 볼륨</Mark>
+              <br />
+              조절 다이얼
+            </AbsText>
+            <AbsText x={137.54} y={6292} className="product-callout-ko">
+              <Mark color="#ffd1d1">정지/재생</Mark>
+              <br />
+              버튼
+            </AbsText>
+            <AbsText x={1659.54} y={6261} className="product-callout-ko">
+              <Mark color="#fffbbc">울림 조절</Mark>
+              <br />
+              슬라이더 바
+            </AbsText>
+            <AbsText x={195.54} y={6567} className="product-callout-ko">
+              <Mark color="#d5ffdd">전원</Mark>
+              <br />
+              버튼
+            </AbsText>
+            <AbsText x={1622.54} y={6600} className="product-callout-ko">
+              <Mark color="#fddfd6">스피커</Mark>
+            </AbsText>
           </section>
 
           {/* —— Board Package (4) —— */}
