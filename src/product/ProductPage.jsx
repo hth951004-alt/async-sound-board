@@ -107,12 +107,8 @@ function Highlight({ x, y, w, h, color }) {
   )
 }
 
-/** Absolute bars for sections below Collection (Collection uses inline Mark). */
+/** Absolute bars for sections below How to use (How to use uses inline Mark like Collection). */
 const BODY_HIGHLIGHTS = [
-  // How to use EN / KO
-  { x: 1229, y: 3948, w: 58, h: 34, color: '#fffbbc' },
-  { x: 352, y: 3980, w: 154, h: 34, color: '#fffbbc' },
-  { x: 1170.75, y: 4124, w: 209, h: 34, color: '#fffbbc' },
   // Modular Interface callout labels
   { x: 111.5390625, y: 6097, w: 123, h: 26, color: '#daecff' },
   { x: 1657.5390625, y: 6120, w: 75, h: 26, color: '#f1e1ff' },
@@ -325,7 +321,7 @@ export default function ProductPage() {
             <AbsImg src={asset('frame-ornament.png')} x={1124} y={2922.24} w={434.3} h={434.3} alt="Ornament" objectFit="cover" className="product-frame-fill" />
           </section>
 
-          {/* —— How to use (2) —— */}
+          {/* —— How to use (2) — title right+(2) tight; EN/KO staggered; yellow inline Marks —— */}
           <section className="product-section">
             <AbsText x={1127} y={3715} className="product-section-title product-section-title--right" align="right" style={{ width: 'calc(658 * var(--u))' }}>
               How to use
@@ -334,6 +330,7 @@ export default function ProductPage() {
               (2)
             </AbsText>
 
+            {/* Dec: blue+red cluster left of title; orange circle + triangle mid-right; green bottom-left */}
             <Pixel x={1062} y={3743.34} size={21} color="#ff6161" />
             <Pixel x={1047.27} y={3764.34} size={21} color="#7a99ff" round />
             <Pixel x={1083} y={3764.34} size={21} color="#ff6161" />
@@ -345,19 +342,20 @@ export default function ProductPage() {
               <strong>Users can</strong>
               <span className="product-copy-muted">
                 {' '}
-                insert various types of notes into the slots of the sound board to create their own unique sound
-                compositions. Each combination blends different sounds from nature, while adding or replacing modules
-                allows users to create new soundscapes. With an intuitive insertion system, anyone can easily and freely
-                compose their own sounds.
+                insert various types of notes into the slots of the sound board to create their{' '}
+                <Mark color="#fffbbc">own unique sound</Mark> compositions. Each combination blends different sounds from
+                nature, while adding or replacing modules allows users to create new soundscapes. With an intuitive
+                insertion system, anyone can easily and freely compose their own sounds.
               </span>
             </AbsText>
             <AbsText x={351.75} y={4124} w={1063.69} className="product-copy product-copy--25">
               <strong>사용자는</strong>
               <span className="product-copy-muted">
                 {' '}
-                다양한 형태의 노트를 사운드 보드의 슬롯에 삽입하여 자신만의 사운드 구성을 완성할 수 있습니다. 노트의
-                조합에 따라 서로 다른 자연의 소리가 어우러지며, 모듈을 추가하거나 교체하는 방식으로 새로운 사운드
-                풍경을 만들어 낼 수 있습니다. 직관적인 삽입 방식으로 누구나 쉽고 자유롭게 소리를 구성할 수 있습니다.
+                다양한 형태의 노트를 사운드 보드의 슬롯에 삽입하여 <Mark color="#fffbbc">자신만의 사운드 구성</Mark>을
+                완성할 수 있습니다. 노트의 조합에 따라 서로 다른 자연의 소리가 어우러지며, 모듈을 추가하거나 교체하는
+                방식으로 새로운 사운드 풍경을 만들어 낼 수 있습니다. 직관적인 삽입 방식으로 누구나 쉽고 자유롭게 소리를
+                구성할 수 있습니다.
               </span>
             </AbsText>
 
