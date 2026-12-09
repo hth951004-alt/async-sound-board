@@ -441,7 +441,8 @@ export default function ProductPage() {
             <AbsText x={898} y={7096.5} className="product-section-num">
               (4)
             </AbsText>
-            <Pixel x={909.82} y={7081} size={21} color="#c6ffd0" />
+            {/* Mint near (4): Figma 2234:116 rot -90 → visual left; nudge further up-left */}
+            <Pixel x={868} y={7055} size={21} color="#c6ffd0" />
             <Pixel x={1053.13} y={7213} size={21} color="#8285fc" />
             <Pixel x={1642} y={7257.5} size={22} color="#ffac12" round />
             <img className="product-deco-svg" src={asset('poly82.svg')} alt="" style={{ left: 'calc(1654 * var(--u))', top: 'calc(7223.5 * var(--u))', width: 'calc(30 * var(--u))', height: 'calc(30 * var(--u))' }} />
