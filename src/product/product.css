@@ -35,6 +35,7 @@
 .product-abs-img,
 .product-abs-text,
 .product-pixel,
+.product-highlight,
 .product-frame-box,
 .product-deco-svg,
 .product-callout-line-img,
@@ -325,19 +326,16 @@
   font-style: normal;
 }
 
-/* Highlighter sits UNDER glyphs (background), not a floating bar */
-.product-mark {
-  display: inline;
-  padding: 0.06em 0.1em;
-  margin: 0 -0.02em;
-  line-height: inherit;
-  color: inherit;
-  font: inherit;
+/* Figma absolute highlighter bars under body copy (below .product-abs-text) */
+.product-highlight {
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  margin: 0;
   border-radius: 0;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  pointer-events: auto;
 }
 
 .product-pixel {
@@ -497,10 +495,6 @@
   white-space: nowrap;
   pointer-events: none;
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
-}
-
-.product-mark {
-  display: inline;
 }
 
 /* Scroll reveal */
