@@ -327,8 +327,7 @@ html.about-route #root {
     height 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
 }
 
-/* Peeking only: solid tint sheet over media (no blur) so photos stay
-   inside the band and don’t frost the rest stack into a mess. */
+/* Rest peeks: opaque flat tint slabs (no media bleed into hero/bands). */
 .stack-card:not(.stack-card--risen) .stack-card__inner {
   isolation: isolate;
 }
@@ -340,12 +339,15 @@ html.about-route #root {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(var(--tint), 0.8) 0%,
-    rgba(255, 255, 255, 0.8) 100%
+    rgb(var(--tint)) 0%,
+    #ffffff 100%
   );
 }
 .stack-card:not(.stack-card--risen) .band-heading {
   z-index: 5;
+}
+.stack-card:not(.stack-card--risen) > .stack-card__bg {
+  --bg-alpha: 1;
 }
 
 
@@ -499,31 +501,11 @@ html.about-route #root {
   display: contents;
 }
 
-/* Peeking cards: keep SECTION PHOTOS painted so higher glass layers can
-   backdrop-blur them (overlapping photo bleed). Hide only copy/UI chrome
-   until the card has risen — otherwise peeks read as flat tint slabs. */
-.stack-card:not(.stack-card--risen) .band-body .copy,
-.stack-card:not(.stack-card--risen) .band-body .sec01-name,
-.stack-card:not(.stack-card--risen) .band-body .sec01-en,
-.stack-card:not(.stack-card--risen) .band-body .sec01-kr,
-.stack-card:not(.stack-card--risen) .band-body .sec02-caption,
-.stack-card:not(.stack-card--risen) .band-body .sec03-quote,
-.stack-card:not(.stack-card--risen) .band-body .sec03-squares,
-.stack-card:not(.stack-card--risen) .band-body .sec04-copy,
-.stack-card:not(.stack-card--risen) .band-body .sec04-caption,
-.stack-card:not(.stack-card--risen) .band-body .step {
+/* Rest: flat sequential bands only — hide ALL section body (media + copy)
+   until the card has risen on scroll. Headers stay in .band__head. */
+.stack-card:not(.stack-card--risen) .band-body,
+.stack-card:not(.stack-card--risen) .band-body * {
   visibility: hidden;
-}
-
-/* Media stays visible while peeking (and after rise). */
-.stack-card:not(.stack-card--risen) .band-body .sec01-bucket,
-.stack-card:not(.stack-card--risen) .band-body .sec01-portrait,
-.stack-card:not(.stack-card--risen) .band-body .sec02-whale,
-.stack-card:not(.stack-card--risen) .band-body .sec02-wave,
-.stack-card:not(.stack-card--risen) .band-body .sec02-leaf,
-.stack-card:not(.stack-card--risen) .band-body .sec03-recording,
-.stack-card:not(.stack-card--risen) .band-body .sec03-water {
-  visibility: visible;
 }
 
 /* Section number/title size, converted off the real Figma measurement
@@ -747,18 +729,6 @@ html.about-route #root {
   z-index: 1;
 }
 
-/* While peeking, pull media into the upper band for glass bleed — keep
-   top >= 0 so nothing can rise above the card’s clipped top edge. */
-.stack-card:not(.stack-card--risen) .sec01-bucket {
-  top: 8%;
-  height: 55%;
-}
-.stack-card:not(.stack-card--risen) .sec01-portrait {
-  top: 0;
-  height: 100%;
-  max-height: 100%;
-}
-
 /* white-space:nowrap (see .name-heading) does the actual single-line
    work; width here only needs to roughly bound the box, never to force
    a wrap. */
@@ -819,15 +789,6 @@ html.about-route #root {
   height: 35.3%;
 }
 
-.stack-card:not(.stack-card--risen) .sec02-whale {
-  top: 0;
-  height: 70%;
-}
-.stack-card:not(.stack-card--risen) .sec02-wave,
-.stack-card:not(.stack-card--risen) .sec02-leaf {
-  top: 0;
-}
-
 .sec02-copy {
   left: 56.5%;
   top: 62.6%;
@@ -862,14 +823,6 @@ html.about-route #root {
   top: 62.1%;
   width: 13.4%;
   height: 29.3%;
-}
-
-.stack-card:not(.stack-card--risen) .sec03-recording {
-  top: 5%;
-  height: 70%;
-}
-.stack-card:not(.stack-card--risen) .sec03-water {
-  top: 40%;
 }
 
 .sec03-quote {
