@@ -72,6 +72,18 @@
   background: #fff;
 }
 
+/* Modular panel sits on paper — no white box / border behind the PNG */
+.product-modular-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.product-modular-panel img {
+  background: transparent;
+}
+
 .product-usage-shot {
   z-index: 2;
   overflow: hidden;

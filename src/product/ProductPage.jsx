@@ -389,8 +389,8 @@ export default function ProductPage() {
             <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
             <Pixel x={1859} y={5767} size={21} color="#8285fc" />
 
-            {/* Clean unlabeled panel (interface-v4); DOM callouts overlay */}
-            <AbsImg src={asset('interface-v4.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
+            {/* Transparent-pad panel (no white box); DOM callouts overlay */}
+            <AbsImg src={asset('interface-v5.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" className="product-modular-panel" />
 
             <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6096 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6331 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
