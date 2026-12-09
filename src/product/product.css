@@ -249,16 +249,16 @@
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 25;
 }
 
-/* Black lead-in → bold #111 (Figma SemiBold/Bold on #111 spans) */
+/* Black lead-in → semibold 600 #111 (Figma SemiBold on #111 spans) */
 .product-copy strong {
-  font-weight: 700;
+  font-weight: 600;
   font-style: normal;
   color: #111;
 }
 
 .product-copy--en strong {
   font-family: 'Google Sans Flex', sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 24;
 }
 
