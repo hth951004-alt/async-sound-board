@@ -191,7 +191,9 @@
 
 .product-section-title {
   margin: 0;
-  /* Figma 2223:557… — Google Sans Flex Light Italic (Collection / How to use / …) */
+  /* Figma 2223:557… — Google Sans Flex Light Italic (Collection / How to use / …)
+     Must set slnt explicitly: font-variation-settings without slnt resets the axis to 0
+     and cancels font-style:oblique, so 144px titles look upright. */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
   font-style: oblique 10deg;
@@ -202,7 +204,7 @@
   white-space: nowrap;
   pointer-events: none;
   font-synthesis: style;
-  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144, 'slnt' -10;
 }
 
 .product-section-title--right {
