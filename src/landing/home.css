@@ -72,6 +72,8 @@
   font-family: 'Instrument Sans', 'Manrope', 'Pretendard', sans-serif;
   color: #111;
   z-index: 1;
+  /* Keep hit-testing on the stage even when theme makes the fill transparent. */
+  pointer-events: auto;
   background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
   transition: background-color 520ms ease;
 }
@@ -84,14 +86,19 @@
 }
 
 .home-viewport.is-whale .home-dot-grid,
+.home-viewport.is-whale .home-axis,
 .home-viewport.is-leaf .home-dot-grid,
+.home-viewport.is-leaf .home-axis,
 .home-viewport.is-stone .home-dot-grid,
-.home-viewport.is-wave .home-dot-grid {
+.home-viewport.is-stone .home-axis,
+.home-viewport.is-wave .home-dot-grid,
+.home-viewport.is-wave .home-axis {
   opacity: 0;
   transition: opacity 420ms ease;
 }
 
-.home-dot-grid {
+.home-dot-grid,
+.home-axis {
   transition: opacity 420ms ease;
 }
 
@@ -109,6 +116,28 @@
   background-image: radial-gradient(circle, #e6e6e6 2.5px, transparent 2.6px);
   background-size: 77px 101px;
   background-position: 36px 34.5px;
+}
+
+/* Cross axes — Figma 2156:1801 / 2156:1802 (Line 1 / Line 2, #B4B4B4) */
+.home-axis {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #b4b4b4;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.home-axis--h {
+  width: 2008px;
+  height: 0.5px;
+  transform: translate(-50%, -50%);
+}
+
+.home-axis--v {
+  width: 0.5px;
+  height: 2008px;
+  transform: translate(-50%, -50%);
 }
 
 .home-tri,

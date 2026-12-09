@@ -289,18 +289,20 @@ export default function HomePage() {
   }, [])
 
   // First gesture: unlock theme videos + finish chip unmute if autoplay was blocked.
-  // Never override explicit Sound Off; ignore clicks on the sound control itself.
+  // Sound control unlocks itself in SoundOnButton — skip it here WITHOUT consuming once.
   useEffect(() => {
     const unlock = (event) => {
       const t = event?.target
       if (t?.closest?.('.site-sound-on')) return
       unlockThemeVideos()
-      if (didUserMuteChipAudio()) return
-      unlockAudibleChipAudio()
+      if (!didUserMuteChipAudio()) unlockAudibleChipAudio()
+      window.removeEventListener('pointerdown', unlock, { capture: true })
+      window.removeEventListener('touchstart', unlock, { capture: true })
+      window.removeEventListener('keydown', unlock, { capture: true })
     }
-    window.addEventListener('pointerdown', unlock, { once: true, capture: true })
-    window.addEventListener('touchstart', unlock, { once: true, capture: true })
-    window.addEventListener('keydown', unlock, { once: true, capture: true })
+    window.addEventListener('pointerdown', unlock, { capture: true })
+    window.addEventListener('touchstart', unlock, { capture: true })
+    window.addEventListener('keydown', unlock, { capture: true })
     return () => {
       window.removeEventListener('pointerdown', unlock, { capture: true })
       window.removeEventListener('touchstart', unlock, { capture: true })
@@ -309,15 +311,15 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => {
-    const pairs = [
-      [whaleVideoRef.current, themeMode === 'whale'],
-      [leafVideoRef.current, themeMode === 'leaf'],
-      [stoneVideoRef.current, themeMode === 'stone'],
-      [waveVideoRef.current, themeMode === 'wave'],
-    ]
-    for (const [video, on] of pairs) {
+    const byMode = {
+      whale: whaleVideoRef.current,
+      leaf: leafVideoRef.current,
+      stone: stoneVideoRef.current,
+      wave: waveVideoRef.current,
+    }
+    for (const [mode, video] of Object.entries(byMode)) {
       if (!video) continue
-      if (on) playThemeVideo(video)
+      if (themeMode === mode) playThemeVideo(video)
       else pauseThemeVideo(video)
     }
   }, [themeMode])
@@ -336,6 +338,8 @@ export default function HomePage() {
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return undefined
+    // Track on viewport so hits that pass through transparent stage areas still count.
+    const root = stage.parentElement || stage
 
     const toLocal = (clientX, clientY) => {
       const rect = stage.getBoundingClientRect()
@@ -349,15 +353,18 @@ export default function HomePage() {
       mouseRef.current.y = p.y
       mouseRef.current.active = true
     }
-    const onLeave = () => {
+    const onLeave = (e) => {
+      // Ignore leave when the pointer merely moves onto a child (video/dim/stage).
+      const next = e.relatedTarget
+      if (next && root.contains(next)) return
       mouseRef.current.active = false
     }
 
-    stage.addEventListener('pointermove', onMove)
-    stage.addEventListener('pointerleave', onLeave)
+    root.addEventListener('pointermove', onMove)
+    root.addEventListener('pointerleave', onLeave)
     return () => {
-      stage.removeEventListener('pointermove', onMove)
-      stage.removeEventListener('pointerleave', onLeave)
+      root.removeEventListener('pointermove', onMove)
+      root.removeEventListener('pointerleave', onLeave)
     }
   }, [])
 
@@ -431,6 +438,18 @@ export default function HomePage() {
       if (wantTheme !== themeActiveRef.current) {
         themeActiveRef.current = wantTheme
         setThemeMode(wantTheme)
+        // Kick playback immediately — don't wait for the React themeMode effect.
+        const byMode = {
+          whale: whaleVideoRef.current,
+          leaf: leafVideoRef.current,
+          stone: stoneVideoRef.current,
+          wave: waveVideoRef.current,
+        }
+        for (const [mode, video] of Object.entries(byMode)) {
+          if (!video) continue
+          if (wantTheme === mode) playThemeVideo(video)
+          else pauseThemeVideo(video)
+        }
       }
       const fadeEase = 1 - Math.exp(-THEME_FADE_SPEED * dt)
       const whaleTarget = wantTheme === 'whale' ? 1 : 0
@@ -516,7 +535,8 @@ export default function HomePage() {
         el.style.opacity = String(intro * keep)
         // Drop non-keepers from hit/paint once faded (e.g. polygon6 on whale)
         el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
-        el.style.pointerEvents = keep < 0.02 ? 'none' : ''
+        const isTrigger = s.whaleTrigger || s.leafTrigger || s.stoneTrigger || s.waveTrigger
+        el.style.pointerEvents = keep < 0.02 ? 'none' : isTrigger ? 'auto' : 'none'
         el.style.transform = `scale(${scale})`
       }
 
@@ -571,6 +591,8 @@ export default function HomePage() {
         ref={whaleVideoRef}
         className="home-theme-bg home-theme-bg--whale"
         muted
+        defaultMuted
+        loop
         playsInline
         preload="auto"
         aria-hidden
@@ -579,6 +601,8 @@ export default function HomePage() {
         ref={leafVideoRef}
         className="home-theme-bg home-theme-bg--leaf"
         muted
+        defaultMuted
+        loop
         playsInline
         preload="auto"
         aria-hidden
@@ -587,6 +611,8 @@ export default function HomePage() {
         ref={stoneVideoRef}
         className="home-theme-bg home-theme-bg--stone"
         muted
+        defaultMuted
+        loop
         playsInline
         preload="auto"
         aria-hidden
@@ -595,6 +621,8 @@ export default function HomePage() {
         ref={waveVideoRef}
         className="home-theme-bg home-theme-bg--wave"
         muted
+        defaultMuted
+        loop
         playsInline
         preload="auto"
         aria-hidden
@@ -610,6 +638,8 @@ export default function HomePage() {
         }}
       >
         <div className="home-dot-grid" aria-hidden />
+        <div className="home-axis home-axis--h" aria-hidden />
+        <div className="home-axis home-axis--v" aria-hidden />
 
         {PIXELS.map((px, i) => (
           <div

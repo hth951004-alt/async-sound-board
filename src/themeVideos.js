@@ -107,9 +107,20 @@ export function playThemeVideo(video) {
     if (other !== video && !other.paused) other.pause()
   }
 
+  ensureMutedInline(video)
+
   const kick = () => {
     if (activeVideo !== video) return
     startPlayback(video)
+  }
+
+  // Opacity/visibility:0 can stall decode on Pages/Safari — nudge load if empty.
+  if (video.readyState < 1 && video.getAttribute('src')) {
+    try {
+      video.load()
+    } catch {
+      /* ignore */
+    }
   }
 
   if (video.readyState >= 2) kick()
