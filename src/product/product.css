@@ -112,27 +112,35 @@
   z-index: 0;
 }
 
-/* Full-bleed Dot pattern behind hero content; below SiteNav (z-index 100+) */
+/*
+ * Hero DotPattern — cropped to end at Product title (no empty dotted band below).
+ * Title at y=437, size 571.088 → em bottom ≈ 1008; canvas top -41 → height 1049.
+ * Marquee + DotPattern motion unchanged; only the clip height shrinks.
+ */
 .product-hero-dot-canvas {
   left: calc(-116 * var(--u));
   top: calc(-41 * var(--u));
   width: calc(2036 * var(--u));
-  height: calc(1257 * var(--u));
+  height: calc(1049 * var(--u));
   display: block;
   pointer-events: none;
   /* Cover letterboxed 4:3 art without gaps when canvas CSS size ≠ 1024×768 */
   object-fit: cover;
+  /* Hard clip so pattern cannot paint past Product bottom */
+  clip-path: inset(0 0 0 0);
 }
 
 .product-hero-title {
   z-index: 2;
   margin: 0;
-  /* Figma 2223:79 — Google Sans Flex Light (upright), 571.088 / lh 1.4 / ls -17.1326 / #111 */
+  /* Figma 2223:79 — Google Sans Flex Light (upright), 571.088 / ls -17.1326 / #111
+     line-height 1 (was 1.4) so the title box ends at the Product em bottom —
+     matches hero crop; no empty leading under the word. */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
   font-style: normal;
   font-size: calc(571.088 * var(--u));
-  line-height: 1.4;
+  line-height: 1;
   letter-spacing: calc(-17.1326 * var(--u));
   text-transform: capitalize;
   color: #111;
