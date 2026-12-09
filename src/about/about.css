@@ -222,12 +222,6 @@ html.about-route #root {
    (which is still off-screen, translated down, waiting its turn). Moving
    together with __inner is what makes only the actual peeking sliver of
    this card's background show before its turn comes.
-   box-shadow lives HERE, not on the untransformed .stack-card box: this is
-   the element that actually moves with --rise, so the shadow stays glued
-   to the card's real, currently-visible top edge in every rise state
-   instead of staying stuck at the sticky box's static y=0 top while the
-   visible card edge is somewhere else — which is what "shadow floating a
-   few px off the card" actually was.
    top is offset by --peek * --peek-idx (set per card, 0 for card 01, 1 for
    02, 2 for 03, 3 for 04 — see StackSection/OurValues) instead of
    starting flush at 0: that's what leaves every earlier card's own top
@@ -274,7 +268,7 @@ html.about-route #root {
     rgba(var(--tint), var(--bg-alpha)) 0%,
     rgba(255, 255, 255, var(--bg-alpha)) 100%
   );
-  box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.07);
+  box-shadow: none;
   transform: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
