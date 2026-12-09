@@ -327,23 +327,9 @@ html.about-route #root {
     height 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
 }
 
-/* Rest peeks: translucent tint over in-band media (no blur). Clip on
-   __inner keeps photos inside the band — never into the hero above. */
-.stack-card:not(.stack-card--risen) .stack-card__inner {
-  isolation: isolate;
-}
-.stack-card:not(.stack-card--risen) .stack-card__inner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--tint), 0.8) 0%,
-    rgba(255, 255, 255, 0.8) 100%
-  );
-}
+/* Rest peeks: NO extra ::after tint — only .stack-card__bg glass (80%)
+   so photos from lower cards show through at their Figma positions.
+   __inner clip still keeps each card’s own media out of the hero. */
 .stack-card:not(.stack-card--risen) .band-heading {
   z-index: 5;
 }
