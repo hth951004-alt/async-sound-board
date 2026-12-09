@@ -254,7 +254,8 @@ export default function ProductPage() {
           <section className="product-hero-block">
             <DotPatternCanvas className="product-hero-bg product-hero-dot-canvas" />
 
-            <AbsText x={1876} y={437} className="product-hero-title">
+            {/* Title nudged down from Figma y=437; hero/DotPattern height tracks title bottom */}
+            <AbsText x={1876} y={560} className="product-hero-title">
               Product
             </AbsText>
 

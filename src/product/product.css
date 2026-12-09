@@ -113,15 +113,14 @@
 }
 
 /*
- * Hero DotPattern — cropped to Product glyph bottom (no empty dotted band under the word).
- * Title y=437; measured ink bottom ≈ 965; end hero at 980. Canvas top -41 → height 1021.
- * Marquee + DotPattern motion unchanged.
+ * Hero DotPattern — ends at Product title bottom (title y=560, size 571.088, lh 0.95
+ * → bottom ≈ 1102.5; canvas top -41 → height ≈ 1144). Marquee unchanged.
  */
 .product-hero-dot-canvas {
   left: calc(-116 * var(--u));
   top: calc(-41 * var(--u));
   width: calc(2036 * var(--u));
-  height: calc(1021 * var(--u));
+  height: calc(1144 * var(--u));
   display: block;
   pointer-events: none;
   object-fit: cover;
@@ -131,7 +130,7 @@
   z-index: 2;
   margin: 0;
   /* Figma 2223:79 — Google Sans Flex Light (upright), 571.088 / ls -17.1326 / #111.
-     line-height tightened so the box ends near glyph ink (~980), matching the bg crop. */
+     Position y=560 in JSX (down from 437). lh 0.95 so box ends with DotPattern crop. */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
   font-style: normal;
