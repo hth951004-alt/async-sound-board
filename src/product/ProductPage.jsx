@@ -115,7 +115,9 @@ export default function ProductPage() {
           {/* —— Hero (1080) —— */}
           <section className="product-hero-block">
             <AbsImg src={asset('hero-bg.png')} x={-116} y={-41} w={2036} h={1257} alt="" className="product-hero-bg" />
-            <AbsText x={34} y={437} w={1842} className="product-hero-title" align="right">
+            {/* Figma 2223:79 — right edge at 50%+916 (=1876), translateX(-100%). Web GSF advances
+                narrower than Figma; scaleX restores left ink (~72) without moving other sections. */}
+            <AbsText x={1876} y={437} className="product-hero-title">
               Product
             </AbsText>
 

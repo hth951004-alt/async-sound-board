@@ -9,6 +9,9 @@
   background: var(--paper);
   color: var(--ink);
   font-family: 'Pretendard', 'Google Sans Flex', 'Instrument Sans', sans-serif;
+  /* Default upright — do not inherit oblique from variable-font face matching */
+  font-style: normal;
+  font-synthesis: none;
 }
 
 .product-scroll {
@@ -109,7 +112,7 @@
 .product-hero-title {
   z-index: 2;
   margin: 0;
-  /* Figma 2223:79 — Google Sans Flex Light, 571.088 / lh 1.4 / ls -17.1326 / #111 */
+  /* Figma 2223:79 — Google Sans Flex Light (upright), 571.088 / lh 1.4 / ls -17.1326 / #111 */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
   font-style: normal;
@@ -119,8 +122,13 @@
   text-transform: capitalize;
   color: #111;
   white-space: nowrap;
+  width: max-content;
   pointer-events: none;
-  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144, 'slnt' 0;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
+  /* Right-anchored like Figma (-translate-x-full). Web GSF is narrower + has ~39px left
+     side-bearing vs Figma raster, so scaleX from the right until ink left ≈ 72. */
+  transform: translateX(-100%) scaleX(1.073);
+  transform-origin: right top;
 }
 
 .product-hero-card {
@@ -183,10 +191,9 @@
 
 .product-section-title {
   margin: 0;
-  /* Figma 2223:557 etc — Google Sans Flex Light Italic, 144 / lh 1.15 / ls -4.32 / #111 */
+  /* Figma 2223:557 etc — Google Sans Flex Light Italic only (oblique face from 2nd font link) */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
-  /* Variable font: max slant axis (−10) via oblique 10deg */
   font-style: oblique 10deg;
   font-size: calc(144 * var(--u));
   line-height: 1.15;
@@ -194,6 +201,7 @@
   color: #111;
   white-space: nowrap;
   pointer-events: none;
+  font-synthesis: style;
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
 }
 
@@ -203,7 +211,7 @@
 
 .product-section-num {
   margin: 0;
-  /* Figma 2224:300 etc — Google Sans Flex Regular, 66 / lh 1.15 / ls -1.98 / #111 */
+  /* Figma 2224:300 etc — Google Sans Flex Regular upright, 66 / lh 1.15 / ls -1.98 / #111 */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 400;
   font-style: normal;
@@ -213,7 +221,7 @@
   color: #111;
   white-space: nowrap;
   pointer-events: none;
-  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 66, 'slnt' 0;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 66;
 }
 
 .product-copy {
@@ -405,7 +413,7 @@
   line-height: 1.4;
   letter-spacing: calc(-0.48 * var(--u));
   color: #111;
-  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 16, 'slnt' 0;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 16;
 }
 
 .product-footer-touch {
@@ -420,7 +428,7 @@
   color: #111;
   white-space: nowrap;
   pointer-events: none;
-  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144, 'slnt' 0;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
 }
 
 .product-mark {
