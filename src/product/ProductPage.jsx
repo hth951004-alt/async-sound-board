@@ -109,13 +109,6 @@ function Highlight({ x, y, w, h, color }) {
 
 /** Absolute bars for sections below How to use (How to use uses inline Mark like Collection). */
 const BODY_HIGHLIGHTS = [
-  // Modular Interface callout labels
-  { x: 111.5390625, y: 6097, w: 123, h: 26, color: '#daecff' },
-  { x: 1657.5390625, y: 6120, w: 75, h: 26, color: '#f1e1ff' },
-  { x: 135.5390625, y: 6297, w: 101, h: 26, color: '#ffd1d1' },
-  { x: 1657.5390625, y: 6265, w: 46, h: 26, color: '#fffbbc' },
-  { x: 190.5390625, y: 6571, w: 54, h: 26, color: '#d5ffdd' },
-  { x: 1619.5390625, y: 6605, w: 72, h: 25, color: '#fddfd6' },
   // Board Package EN / KO
   { x: 1448.796875, y: 7320.5, w: 284.796875, h: 34, color: '#fffbbc' },
   { x: 968, y: 7465.5, w: 290, h: 34, color: '#fffbbc' },
@@ -395,43 +388,8 @@ export default function ProductPage() {
             <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
             <Pixel x={1859} y={5767} size={21} color="#8285fc" />
 
-            <AbsImg src={asset('interface.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
-
-            <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6096 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6331 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6154 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6300 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-curve" src={asset('callout-power.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(268 * var(--u))', height: 'calc(70 * var(--u))' }} />
-            <img className="product-callout-curve" src={asset('callout-speaker.svg')} alt="" style={{ left: 'calc(1221.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(374 * var(--u))', height: 'calc(94 * var(--u))' }} />
-
-            <AbsText x={115.54} y={6058} className="product-callout-ko">
-              전체 볼륨
-              <br />
-              조절 다이얼
-            </AbsText>
-            <AbsText x={1659.54} y={6116} className="product-callout-ko">
-              각 층별 볼륨
-              <br />
-              조절 다이얼
-            </AbsText>
-            <AbsText x={137.54} y={6292} className="product-callout-ko">
-              정지/재생
-              <br />
-              버튼
-            </AbsText>
-            <AbsText x={1659.54} y={6261} className="product-callout-ko">
-              울림 조절
-              <br />
-              슬라이더 바
-            </AbsText>
-            <AbsText x={195.54} y={6567} className="product-callout-ko">
-              전원
-              <br />
-              버튼
-            </AbsText>
-            <AbsText x={1622.54} y={6600} className="product-callout-ko">
-              스피커
-            </AbsText>
+            {/* Labels baked into interface-v2 — no separate callout overlays */}
+            <AbsImg src={asset('interface-v2.png')} x={115} y={5920} w={1690} h={722} alt="Modular interface" objectFit="contain" />
           </section>
 
           {/* —— Board Package (4) —— */}
