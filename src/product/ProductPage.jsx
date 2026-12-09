@@ -222,7 +222,7 @@ export default function ProductPage() {
             <Pixel x={914} y={1910} size={21} color="#27baf8" round />
 
             {/* Dashed Collection frames — Figma exports include border + labels */}
-            <AbsImg src={asset('frame-board-v2.png')} x={1028.08} y={1885.4} w={830} h={830} alt="Sound Board" objectFit="cover" className="product-frame-fill" />
+            <AbsImg src={asset('frame-board-v3.png')} x={1028.08} y={1885.4} w={830} h={830} alt="Sound Board" objectFit="cover" className="product-frame-fill" />
             <AbsImg src={asset('frame-note.png')} x={352} y={2444.7} w={598} h={598} alt="Object Note" objectFit="cover" className="product-frame-fill" />
             <AbsImg src={asset('frame-ornament.png')} x={1124} y={2922.24} w={434.3} h={434.3} alt="Ornament" objectFit="cover" className="product-frame-fill" />
           </section>
