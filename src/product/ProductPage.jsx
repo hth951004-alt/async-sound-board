@@ -381,10 +381,10 @@ export default function ProductPage() {
             <AbsText x={1799} y={5640} className="product-section-num">
               (3)
             </AbsText>
-            {/* Title-side mint square + pink circle; blue square by (3) */}
-            <Pixel x={704} y={5635} size={21} color="#41f89a" />
-            <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
-            <Pixel x={1859} y={5767} size={21} color="#8285fc" />
+            {/* Deco visual AABB (Figma nodes are rotated): mint+pink above M, blue under (3) */}
+            <Pixel x={683} y={5614} size={21} color="#41f89a" />
+            <Pixel x={725} y={5635} size={21} color="#ed84ff" round />
+            <Pixel x={1838} y={5767} size={21} color="#8285fc" />
 
             {/* Transparent-pad panel (no white box); DOM callouts overlay */}
             <AbsImg src={asset('interface-v5.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" className="product-modular-panel" />
@@ -437,8 +437,8 @@ export default function ProductPage() {
             <AbsText x={44} y={7091.5} className="product-section-title">
               Board Package
             </AbsText>
-            {/* Figma (4) at x=960 — ~15px after title box (44+901); mint sits in the gap */}
-            <AbsText x={960} y={7096.5} className="product-section-num">
+            {/* Nudge (4) left toward title — same tighten as Collection (1) */}
+            <AbsText x={898} y={7096.5} className="product-section-num">
               (4)
             </AbsText>
             <Pixel x={909.82} y={7081} size={21} color="#c6ffd0" />
