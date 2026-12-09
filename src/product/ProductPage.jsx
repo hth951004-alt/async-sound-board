@@ -73,7 +73,21 @@ function AbsText({ x, y, w, className = '', children, style, align }) {
   )
 }
 
-/** Absolute highlighter bar — Figma 2211:297 rounded-rects under body copy / callouts. */
+/** Inline highlight under glyphs — Collection (and any phrase that must track wrap). */
+function Mark({ color, children }) {
+  const [bg, setBg] = useState(color)
+  return (
+    <mark
+      className="product-mark"
+      style={{ backgroundColor: bg }}
+      onMouseEnter={() => setBg((c) => nextIn(MARK_COLORS, c))}
+    >
+      {children}
+    </mark>
+  )
+}
+
+/** Absolute highlighter bar — non-Collection body/callout Figma rects. */
 function Highlight({ x, y, w, h, color }) {
   const [bg, setBg] = useState(color)
   return (
@@ -93,16 +107,8 @@ function Highlight({ x, y, w, h, color }) {
   )
 }
 
-/** Figma 2211:297 body highlighter boxes (absolute under text). */
+/** Absolute bars for sections below Collection (Collection uses inline Mark). */
 const BODY_HIGHLIGHTS = [
-  // Collection EN
-  { x: 610.76953125, y: 1556.52734375, w: 381.3984375, h: 29, color: '#f1e1ff' },
-  { x: 186, y: 1589.76171875, w: 116.05078125, h: 29, color: '#f1e1ff' },
-  { x: 186, y: 1692.36328125, w: 385.578125, h: 29, color: '#daecff' },
-  // Collection KO
-  { x: 556.8828125, y: 1765, w: 333.22265625, h: 29, color: '#f1e1ff' },
-  { x: 745.3359375, y: 1833.05859375, w: 135.74609375, h: 29, color: '#daecff' },
-  { x: 44, y: 1867.81640625, w: 42.94921875, h: 29, color: '#daecff' },
   // How to use EN / KO
   { x: 1229, y: 3948, w: 58, h: 34, color: '#fffbbc' },
   { x: 352, y: 3980, w: 154, h: 34, color: '#fffbbc' },
@@ -265,11 +271,9 @@ export default function ProductPage() {
             <Highlight key={`hl-${i}`} {...hl} />
           ))}
 
-          {/* —— Collection (1) —— */}
+          {/* —— Collection (1) — Pic1: inline Marks + pink / orange+green / blue deco only —— */}
           <section className="product-section">
-            <img className="product-deco-svg" src={asset('ellipse290.svg')} alt="" style={{ left: 'calc(44 * var(--u))', top: 'calc(1256 * var(--u))', width: 'calc(23.435 * var(--u))', height: 'calc(23.435 * var(--u))' }} />
-            <img className="product-deco-svg" src={asset('poly79.svg')} alt="" style={{ left: 'calc(67.43 * var(--u))', top: 'calc(1256 * var(--u))', width: 'calc(29 * var(--u))', height: 'calc(29 * var(--u))' }} />
-            <Pixel x={98.43} y={1256} size={22} color="#fffbbc" />
+            <Pixel x={65} y={1308} size={21} color="#f57ccc" />
 
             <AbsText x={44} y={1324} className="product-section-title">
               Collection
@@ -278,28 +282,39 @@ export default function ProductPage() {
               (1)
             </AbsText>
 
+            {/* Orange square + green rect by (1) */}
+            <Pixel x={745.34} y={1435} size={21} color="#ffac12" />
+            <div
+              className="product-pixel"
+              aria-hidden
+              style={{
+                left: 'calc(766.34 * var(--u))',
+                top: 'calc(1414 * var(--u))',
+                width: 'calc(42 * var(--u))',
+                height: 'calc(21 * var(--u))',
+                background: '#41f89a',
+              }}
+            />
+
             <AbsText x={186} y={1553} w={916} className="product-copy product-copy--en">
               <strong>The ASYNC Collection </strong>
               <span className="product-copy-muted">
-                brings together the Sound Board, Object Note, and Ornament, each inspired by the forms and textures of
-                nature. From the modular structure of the board to the sculptural details of the note and the delicate
-                colors of the ornaments, each object reflects ASYNC&apos;s visual identity. Together, they extend the
-                experience of nature and sound into everyday life.
+                brings together <Mark color="#f1e1ff">the Sound Board, Object Note, and Ornament,</Mark> each inspired by
+                the forms and textures of nature. From the modular structure of the board to the sculptural details of
+                the note and the delicate colors of the ornaments, each object reflects ASYNC&apos;s visual identity.
+                Together, they extend <Mark color="#daecff">the experience of nature and sound</Mark> into everyday life.
               </span>
             </AbsText>
             <AbsText x={44} y={1763} w={869.72} className="product-copy">
               <strong>ASYNC 컬렉션</strong>
               <span className="product-copy-muted">
-                은 자연의 형태와 질감에서 영감을 받은 사운드 보드, 오브제 노트, 오너먼트로 구성됩니다. 사운드 보드의
-                모듈형 구조부터 오브제 노트의 조형적 디테일, 오너먼트의 섬세한 색채까지 각 제품에는 ASYNC만의 시각적
-                언어가 담겨 있습니다. 이를 통해 자연과 소리의 감각을 일상 속 다양한 오브제로 확장합니다.
+                은 자연의 형태와 질감에서 영감을 받은 <Mark color="#f1e1ff">사운드 보드, 오브제 노트, 오너먼트</Mark>로
+                구성됩니다. 사운드 보드의 모듈형 구조부터 오브제 노트의 조형적 디테일, 오너먼트의 섬세한 색채까지 각
+                제품에는 ASYNC만의 시각적 언어가 담겨 있습니다. 이를 통해{' '}
+                <Mark color="#daecff">자연과 소리의 감각</Mark>을 일상 속 다양한 오브제로 확장합니다.
               </span>
             </AbsText>
 
-            <Pixel x={65} y={1308} size={21} color="#f57ccc" />
-            <Pixel x={745.34} y={1435} size={21} color="#ffac12" />
-            <Pixel x={766.34} y={1414} size={21} color="#41f89a" />
-            <Pixel x={787.34} y={1414} size={21} color="#41f89a" />
             <Pixel x={914} y={1910} size={21} color="#27baf8" round />
 
             {/* Dashed Collection frames — Figma exports include border + labels */}

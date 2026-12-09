@@ -326,7 +326,22 @@
   font-style: normal;
 }
 
-/* Figma absolute highlighter bars under body copy (below .product-abs-text) */
+/* Inline Mark under glyphs — Collection copy (tracks wrap) */
+.product-mark {
+  display: inline;
+  padding: 0.06em 0.08em;
+  margin: 0;
+  line-height: inherit;
+  color: inherit;
+  font: inherit;
+  border-radius: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* Absolute highlighter bars under non-Collection body/callouts */
 .product-highlight {
   z-index: 1;
   border: 0;
