@@ -455,9 +455,9 @@ export default function ProductPage() {
                 reflects the organic forms of nature.
               </span>
             </AbsText>
-            {/* Pink » = two poly84 triangles left of KO */}
-            <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(336.48 * var(--u))', top: 'calc(7447.39 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
-            <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(355.5 * var(--u))', top: 'calc(7447.39 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
+            {/* Pink » = two right-pointing poly84 triangles (Figma 2234:117/118 rot 90°, visual AABB) */}
+            <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(317.47 * var(--u))', top: 'calc(7425.5 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
+            <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(336.48 * var(--u))', top: 'calc(7425.5 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
             <AbsText x={359} y={7465.5} w={1025.8} className="product-copy product-copy--25">
               <strong>사운드 보드 패키지는</strong>
               <span className="product-copy-muted">
