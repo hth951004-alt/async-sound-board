@@ -204,7 +204,12 @@ html.about-route #root {
 .stack-card {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  /* clip (not only hidden): keep peek media from painting into the hero
+     above the card’s top edge — backdrop-filter on __bg can otherwise
+     let transformed descendants escape overflow:hidden. */
+  overflow: clip;
+  contain: paint;
+  clip-path: inset(0);
 }
 
 /* Must carry the exact same --rise transform as .stack-card__inner (not
@@ -258,27 +263,28 @@ html.about-route #root {
   left: -1px;
   z-index: 0;
   pointer-events: none;
-  /* Layer opacity (not only rgba) so lower-card photos reliably composite
-     through peeks — rgba alone was reading as flat tint slabs. */
-  opacity: 0.8;
+  /* Real glass: rgba alpha + backdrop-filter. Do NOT set element
+     `opacity` here — it flattens the layer and kills backdrop blur. */
+  --bg-alpha: 0.8;
   background: linear-gradient(
     180deg,
-    rgb(var(--tint)) 0%,
-    rgb(255, 255, 255) 100%
+    rgba(var(--tint), var(--bg-alpha)) 0%,
+    rgba(255, 255, 255, var(--bg-alpha)) 100%
   );
-  box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.0875); /* /0.8 so pre-opacity matches */
+  box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.07);
   transform: translate3d(0, var(--rise, 0), 0);
-  -webkit-backdrop-filter: blur(48px);
-  backdrop-filter: blur(48px);
+  -webkit-backdrop-filter: blur(48px) saturate(1.1);
+  backdrop-filter: blur(48px) saturate(1.1);
   transition:
     transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
-    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
+    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    --bg-alpha 0.3s ease;
 }
 
 .stack-card__bg--visible {
-  opacity: 0.8;
-  -webkit-backdrop-filter: blur(48px);
-  backdrop-filter: blur(48px);
+  --bg-alpha: 0.8;
+  -webkit-backdrop-filter: blur(48px) saturate(1.1);
+  backdrop-filter: blur(48px) saturate(1.1);
 }
 
 /* Hero is outside the useCardRise rise/retire cycle entirely (it's not a
@@ -312,12 +318,36 @@ html.about-route #root {
      content taller than this card's own height (an oversized image, say)
      is cut off here instead of bleeding past this card's edges into a
      peeking band above or below it. */
-  overflow: hidden;
+  overflow: clip;
+  contain: paint;
   transform: translate3d(0, var(--rise, 0), 0);
   transition:
     transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     height 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+/* Peeking only: frost sheet over media so photos can't sit raw on the
+   band’s top edge (into the hero). Headings stay above via z-index. */
+.stack-card:not(.stack-card--risen) .stack-card__inner {
+  isolation: isolate;
+}
+.stack-card:not(.stack-card--risen) .stack-card__inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tint), 0.8) 0%,
+    rgba(255, 255, 255, 0.8) 100%
+  );
+  -webkit-backdrop-filter: blur(48px) saturate(1.1);
+  backdrop-filter: blur(48px) saturate(1.1);
+}
+.stack-card:not(.stack-card--risen) .band-heading {
+  z-index: 5;
 }
 
 
@@ -719,8 +749,8 @@ html.about-route #root {
   z-index: 1;
 }
 
-/* While peeking, pull media into the upper band so overlying glass
-   strips read photo texture (risen layout keeps Figma tops above). */
+/* While peeking, pull media into the upper band for glass bleed — keep
+   top >= 0 so nothing can rise above the card’s clipped top edge. */
 .stack-card:not(.stack-card--risen) .sec01-bucket {
   top: 8%;
   height: 55%;
@@ -728,6 +758,7 @@ html.about-route #root {
 .stack-card:not(.stack-card--risen) .sec01-portrait {
   top: 0;
   height: 100%;
+  max-height: 100%;
 }
 
 /* white-space:nowrap (see .name-heading) does the actual single-line
