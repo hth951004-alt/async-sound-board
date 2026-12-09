@@ -4,6 +4,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import CursorTrail from './CursorTrail.jsx'
 import HomePage from './landing/HomePage.jsx'
 import { PageTransitionProvider } from './loading/PageTransition.jsx'
+import AboutPage from './about/AboutPage.jsx'
 import ProductPage from './product/ProductPage.jsx'
 import ShopPage from './shop/ShopPage.jsx'
 import './styles.css'
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')).render(
       <PageTransitionProvider>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/product" element={<ProductPage />} />
           <Route path="/shop" element={<ShopPage />} />
           <Route

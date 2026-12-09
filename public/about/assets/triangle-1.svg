@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="331.08" height="333.799" viewBox="0 0 331.08 333.799" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 367">
+<mask id="stroke0_0_22" fill="white">
+<path d="M165.54 2.71875L308.902 251.029H22.1782L165.54 2.71875Z"/>
+</mask>
+<path id="Polygon 29" d="M165.54 2.71875L308.902 251.029H22.1782L165.54 2.71875Z" stroke-width="1.36635" stroke="black" mask="url(#stroke0_0_22)"/>
+<mask id="stroke1_0_22" fill="white">
+<path d="M165.314 37.5586L278.896 234.289H51.7314L165.314 37.5586Z"/>
+</mask>
+<path id="Polygon 30" d="M165.314 37.5586L278.896 234.289H51.7314L165.314 37.5586Z" stroke-width="1.36635" stroke="black" mask="url(#stroke1_0_22)"/>
+<mask id="stroke2_0_22" fill="white">
+<path d="M165.299 73.7656L247.513 216.164H83.0857L165.299 73.7656Z"/>
+</mask>
+<path id="Polygon 31" d="M165.299 73.7656L247.513 216.164H83.0857L165.299 73.7656Z" stroke-width="1.36635" stroke="black" mask="url(#stroke2_0_22)"/>
+<mask id="stroke3_0_22" fill="white">
+<path d="M165.229 105.875L219.575 200.004H110.884L165.229 105.875Z"/>
+</mask>
+<path id="Polygon 32" d="M165.229 105.875L219.575 200.004H110.884L165.229 105.875Z" stroke-width="1.36635" stroke="black" mask="url(#stroke3_0_22)"/>
+<rect id="Rectangle 431" x="162.461" width="5.7496" height="5.7496" fill="black"/>
+<rect id="Rectangle 432" x="19.6523" y="248.152" width="5.7496" height="5.7496" fill="black"/>
+<rect id="Rectangle 433" x="304.957" y="248.152" width="5.7496" height="5.7496" fill="black"/>
+</g>
+</svg>

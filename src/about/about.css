@@ -1,0 +1,1450 @@
+/* Tailwind theme + utilities only — skip preflight so Home/Product stay intact */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+.about-page {
+  --background: #fafaf8;
+  --foreground: #111111;
+  --muted: #868686;
+  --muted-2: #5b5a57;
+  --font-display: "Manrope", sans-serif;
+  --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
+  --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  hyphens: none;
+  white-space: normal;
+  min-height: 100%;
+}
+
+@theme inline {
+  --color-background: #fafaf8;
+  --color-foreground: #111111;
+  --color-muted: #868686;
+  --color-muted-2: #5b5a57;
+  --font-sans: "Manrope", "Pretendard", Pretendard, sans-serif;
+  --font-kr: "Pretendard", Pretendard, "Manrope", sans-serif;
+}
+
+/* Document scroll + snap only while About is mounted (see AboutPage). */
+html.about-route {
+  scroll-behavior: auto;
+  scroll-snap-type: y proximity;
+  height: auto;
+}
+html.about-route,
+html.about-route body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+}
+html.about-route body {
+  background: #fafaf8;
+  color: #111111;
+}
+html.about-route #root {
+  height: auto;
+  min-height: 100%;
+}
+
+::selection {
+  background: #111111;
+  color: #ffffff;
+}
+
+.font-kr {
+  font-family: var(--font-kr);
+}
+
+/* One manually-placed line break per <span class="line"> — used instead
+   of relying on the browser's own auto-wrap wherever a paragraph's line
+   breaks must land exactly where Figma's own text node put them, not
+   just wherever this box's width happens to wrap it. */
+.line {
+  display: block;
+}
+
+.display-heading {
+  font-size: clamp(2.4rem, 6.4vw, 6rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+/* "Ryuichi Sakamoto." — 60px at the 1920px reference. */
+.name-heading {
+  font-size: clamp(1.4rem, 3.13vw, 3.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Footer's "Get in Touch" / "©26" — 160px at the 1920px reference. */
+.giant-heading {
+  font-size: clamp(2.4rem, 8.33vw, 10rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.card-heading {
+  font-size: clamp(1.1rem, 2.6vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Card stage — one shared sticky viewport, every layer stacked inside it */
+/* ---------------------------------------------------------------------- */
+
+/* Fixed scroll length for the whole stage: hero + cards 01–03 rising in
+   turn is 4 states (0 nothing risen .. 3 all risen), each given its own
+   clean 100svh slot (400svh total), plus a further 420svh once card 04
+   has risen — its own scroll-through runway for its 3 sub-cards, revealed
+   in sequence then held complete (the last 46% of that 420svh) before the
+   stage releases (see OurValues.tsx's ENTRANCE_STEPS/PIN_STEPS/
+   STEP_BOUNDARIES, which this number must stay in sync with, and
+   page.tsx's snap-point offsets).
+   Card 04 stays inside this SAME shared stage as 01–03 (not a separate
+   sticky region of its own) specifically so cards 01–03's own peeking
+   top strips stay physically on screen underneath it the whole time —
+   see the comment on .stack-card__bg's --peek-idx below. Never changed
+   at runtime — that would shift every scroll-position calculation
+   reading against it. */
+.cards-stage-wrap {
+  position: relative;
+  height: 820vh;
+  height: 820svh;
+}
+
+/* The one sticky, viewport-sized box every layer below lives inside, as
+   position:absolute siblings stacked by z-index (not individually sticky
+   — that sequencing problem is exactly what put cards at the wrong
+   document offsets and made their backgrounds swallow the whole screen).
+   Because every layer shares this SAME box from frame one, they are all
+   already "in place" at scrollY=0 — there is no separate preview DOM for
+   the bands on the first screen; it is this box's own content, before any
+   card has risen. isolation:isolate gives .stack-card__bg's backdrop-filter
+   a clean, shared compositing root to read the other layers from. */
+.cards-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  /* How much of a passed card's top edge stays visible, stacked under the
+     current front card — see --peek-idx (set per card, 0-based by card
+     number) on .stack-card__bg/__inner below. Card 01 itself still
+     sits flush at the very top (top:0) once risen. Card 04's own
+     available height is 100svh minus 3x this value (see --peek-idx=3 on
+     .stack-card__inner) — kept at 40px (120px total), not larger, so 04
+     gives up as little height as possible to 01-03's stacked strips. */
+  --peek: 40px;
+  /* First-screen (step 0) layout: hero height + one shared peeking-band
+     height, both read by .hero-layer/.band-heading below and mirrored in
+     useCardRise.ts's own restLayoutMetrics (which drives the matching
+     --rise translateY in JS — a plain CSS var here can't reach that).
+     42 + 4*14.5 = 100svh exactly, so card 04's own band ends flush with
+     the viewport's bottom edge, not clipped. --peek-h shrinks at short
+     viewports (see the max-height queries below) so all four bands
+     stay legible; must stay in lockstep with useCardRise.ts's own
+     breakpoints. --hero-h never changes by viewport height — only its
+     split with --peek-h does — so it must also mirror exactly whatever
+     useCardRise.ts's restLayoutMetrics returns for heroH. */
+  --hero-h: 42svh;
+  --peek-h: 14.5svh;
+}
+
+@media (max-height: 800px) {
+  .cards-stage {
+    --peek-h: 12.5svh;
+  }
+}
+
+@media (max-height: 700px) {
+  .cards-stage {
+    --peek-h: 11svh;
+  }
+}
+
+@media (max-width: 1280px) {
+  .cards-stage {
+    --peek: 32px;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Hero layer — the base, always at rest; cards rise over it by z-index   */
+/* ---------------------------------------------------------------------- */
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  /* Overrides inset's implied bottom:0 — see --hero-h on .cards-stage.
+     Hero's own content (title/paragraphs) is laid out against THIS
+     height, not the full 100svh stage, so it never reaches down into
+     where the four peeking bands start. */
+  height: var(--hero-h, 42svh);
+  z-index: 0;
+  /* Very light dot grid, 48px apart — decorative, meant to be barely
+     noticeable against the near-white background. */
+  background-image: radial-gradient(
+    rgba(17, 17, 17, 0.07) 1px,
+    transparent 1.5px
+  );
+  background-size: 48px 48px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Card layers (01–04) — absolute, stacked by z-index inside .cards-stage */
+/* ---------------------------------------------------------------------- */
+
+/* Each card is position:absolute;inset:0 — a plain layer inside the one
+   shared sticky .cards-stage box, not individually sticky. All four sit
+   at the exact same screen position from the first frame; useCardRise's
+   --rise transform (below, on __bg/__inner) is what staggers them into
+   their resting, peeking bands and later brings each to the front. */
+.stack-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Must carry the exact same --rise transform as .stack-card__inner (not
+   left untransformed) — otherwise this tint fills the WHOLE 100svh sticky
+   box regardless of whether the card has risen yet, so a later (higher
+   z-index) card's background paints over the entire screen permanently
+   and hides everything beneath it, including that card's own content
+   (which is still off-screen, translated down, waiting its turn). Moving
+   together with __inner is what makes only the actual peeking sliver of
+   this card's background show before its turn comes.
+   box-shadow lives HERE, not on the untransformed .stack-card box: this is
+   the element that actually moves with --rise, so the shadow stays glued
+   to the card's real, currently-visible top edge in every rise state
+   instead of staying stuck at the sticky box's static y=0 top while the
+   visible card edge is somewhere else — which is what "shadow floating a
+   few px off the card" actually was.
+   top is offset by --peek * --peek-idx (set per card, 0 for card 01, 1 for
+   02, 2 for 03, 3 for 04 — see StackSection/OurValues) instead of
+   starting flush at 0: that's what leaves every earlier card's own top
+   edge showing as a thin strip, stacking into steps, underneath whichever
+   card is currently in front — the later (higher z-index, larger
+   --peek-idx) a card is, the more of its own top it gives up, so each
+   earlier card's strip peeks through in turn, all the way up to card 04,
+   which keeps 01–03's three strips stacked underneath it for as long as
+   it stays the front card (including through its own extra 420svh of
+   scroll-through — see .cards-stage-wrap above). That strip-stacking is
+   exactly why card 04 lives in this same shared .cards-stage rather than
+   a separate sticky region of its own: position:sticky only ever stays
+   "stuck" within its own containing block, so a later, separate sticky
+   element further down the page cannot bring 01–03 back once their own
+   containing block has already scrolled past — only staying inside this
+   one shared box keeps all four bands physically on screen together. The
+   other three sides still overlap by 1px to swallow any sub-pixel
+   rounding gap from the 100svh height, instead of leaving a hairline
+   seam. */
+/* Registered so --bg-alpha can actually be transitioned below — a plain
+   custom property has no defined interpolation and would otherwise just
+   snap instantly, same as trying to transition between two different
+   gradient images directly (which the browser can never cross-fade). */
+@property --bg-alpha {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.9;
+}
+
+.stack-card__bg {
+  position: absolute;
+  top: calc(var(--peek, 0px) * var(--peek-idx, 0) - 1px);
+  right: -1px;
+  bottom: -1px;
+  left: -1px;
+  z-index: 0;
+  pointer-events: none;
+  --bg-alpha: 0.9;
+  /* Figma fills every section's background with a 180deg tint-to-white
+     gradient (read straight off Frame 277's own background rectangles),
+     not a flat color — --tint only ever carries the top stop now, the
+     bottom stop is always plain white. Both stops share one alpha
+     (--bg-alpha, animated below) rather than each being written as a
+     flat rgba() literal, so toggling .stack-card__bg--visible can still
+     cross-fade smoothly — animating between two different gradient
+     *images* directly is not something a plain `transition` can ever do. */
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tint), var(--bg-alpha)) 0%,
+    rgba(255, 255, 255, var(--bg-alpha)) 100%
+  );
+  box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.07);
+  transform: translate3d(0, var(--rise, 0), 0);
+  /* Soft, not strong — 4px plus a higher .90 tint alpha is enough to
+     break up any shape behind a translucent (non-active) card into an
+     unreadable blur without the extra repaint cost of a stronger blur.
+     No saturate() alongside it — it muddies the tint color underneath.
+     -webkit- is required alongside the unprefixed property for Safari. */
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  /* backdrop-filter itself is never transitioned (toggling it is already
+     a hard, instant swap — animating it is expensive for no visible
+     gain); only the transform (rise) and --bg-alpha ever need to move
+     smoothly. */
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    --bg-alpha 0.3s ease;
+}
+
+/* The front-most (is-active) card's bg: opaque, blur turned back off.
+   blur() alone never fully erases whatever sits behind it, only softens
+   it — a translucent, merely-blurred front card would still let the
+   card behind it show through, faintly, forever. Full opacity is the
+   only thing that actually blocks what's underneath; once it's doing
+   that job, the blur is redundant (and backdrop-filter is one of the
+   more expensive properties to keep painted, so turning it off here
+   also caps how many blurred layers can ever be on screen at once —
+   never more than the few non-active peeking cards, never the front
+   one). Non-active (peeking) cards keep the translucent + blurred
+   .stack-card__bg above — they're only ever a thin strip, and the
+   layer in front of THEM covers the rest. */
+.stack-card__bg--visible {
+  --bg-alpha: 1;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Hero is outside the useCardRise rise/retire cycle entirely (it's not a
+   .stack-card), so it needs its own, independent cutoff once card 01 has
+   risen in front of it — otherwise Hero's own text stays laid out behind
+   01 forever, with nothing to ever hide it. */
+.hero-layer--hidden {
+  visibility: hidden;
+}
+
+/* The card you see peeking at the bottom of the screen before its turn is
+   this exact element, translated down by --rise (set per card, flipped to
+   0 by useCardRise once scroll has passed it — a binary step, not a
+   continuous drag). One transform, on this one inner wrapper, moving the
+   whole card as a single piece — nothing inside gets its own separate
+   translate/scale.
+   position:relative (not absolute), so top here is a relative offset, not
+   a box edge — shifting the element down by --peek * --peek-idx while
+   shrinking height by the same amount keeps its bottom edge glued to the
+   card's own bottom. That reserved top strip is exactly what an earlier,
+   lower-z-index card's own top shows through as once this card is in
+   front (see .stack-card__bg above). */
+.stack-card__inner {
+  position: relative;
+  z-index: 1;
+  top: calc(var(--peek, 0px) * var(--peek-idx, 0));
+  height: calc(100svh - var(--peek, 0px) * var(--peek-idx, 0));
+  width: 100%;
+  /* Clips this card's own box — not the sticky ancestor above it, which
+     must stay unclipped for position:sticky to keep working. Any body
+     content taller than this card's own height (an oversized image, say)
+     is cut off here instead of bleeding past this card's edges into a
+     peeking band above or below it. */
+  overflow: hidden;
+  transform: translate3d(0, var(--rise, 0), 0);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    height 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+
+/* ---------------------------------------------------------------------- */
+/* Scroll-snap stops — one per step, across the whole 820svh stage        */
+/* ---------------------------------------------------------------------- */
+
+/* Zero-height markers, one per logical step across the stage's 820svh
+   (hero + cards 01–03 rising in turn at 100svh each, then card 04's own
+   pin stops — its 3 reveal thresholds plus the final release — spaced to
+   match OurValues.tsx's STEP_BOUNDARIES, not evenly): real DOM elements
+   so native scroll-snap can stop a fast trackpad flick at EVERY one of
+   them (scroll-snap-stop:always), not just the nearest — which is what
+   used to let one gesture skip two steps at once. They scroll normally
+   (not sticky), so snapping their top edge to the viewport top reproduces
+   exactly the scrollY the step-rounding math in useCardRise/OurValues
+   reads. See page.tsx's SNAP_OFFSETS_SVH for the exact list. */
+.snap-point-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.snap-point {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+/* Catches the one swipe right after Section 04's "all done" stop finishes
+   releasing the pin, so that gesture lands cleanly on the footer instead
+   of stopping mid-release. */
+.snap-footer {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: 0;
+}
+
+/* No stroke-dasharray/dashoffset here by default — OurValues.tsx's own
+   scroll effect measures each path's length and sets both once it
+   mounts (skipped outright under prefers-reduced-motion or the
+   <900px fallback), progressively un-hiding each path as the user
+   scrolls through this card's own slice of the pin (outer path first,
+   see OurValues.tsx's DRAW_WINDOWS). Leaving no dasharray in the base
+   CSS means a path shows fully drawn, immediately, if that JS effect
+   is ever skipped or fails for any reason — never silently blank. */
+.tri-path {
+  fill: none;
+  stroke: #111111;
+  stroke-width: 1.4px;
+}
+
+/* Visible (opacity 1) by default, same safety-net reasoning as
+   .tri-path above — OurValues.tsx's own scroll effect is what hides
+   each dot (opacity 0) once it mounts, then brings it back once its
+   triangle's lines are fully drawn. If that effect is ever skipped
+   (reduced motion / the <900px fallback, which never run it) or fails
+   outright, dots simply stay at this default instead of vanishing. */
+.tri-dot {
+  fill: #111111;
+  transition: opacity 0.3s ease;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Figma-measured absolute layout                                        */
+/* ---------------------------------------------------------------------- */
+
+/* Every section is its own coordinate plane: .band fills the card's own
+   content box (position:relative, 100% x 100%) and every piece of
+   content inside it is position:absolute with a literal left/top/width
+   (/height) percentage lifted straight from the 1920x1080 Figma
+   measurements — never a CSS grid track, never a percentage margin
+   (which, on a block box, resolves against WIDTH even for margin-top,
+   so it can never express a correct vertical offset).
+   overflow:hidden here belongs to the section's OWN content box, on top
+   of (never instead of) .stack-card/.stack-card__inner's own
+   overflow:hidden above — so a card's content still can't bleed into
+   the next card even if the card shell itself ever changes. It is never
+   added to an ancestor like .cards-stage-wrap, which position:sticky
+   depends on staying unclipped. */
+.band {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 776px-tall footer, not the 100svh every stacked card gets — its own
+   percentages (left/top below) are measured against THIS height. */
+.band--footer {
+  height: 71.9svh;
+  /* Defensive margin on top of the .footer-bottom fix above: nothing
+     here should ever need to overflow this box now that "Get in
+     Touch"/"©26" can't wrap or exceed their own natural width, but
+     .band's shared overflow:hidden exists for the stacked cards'
+     clipping needs, not this normal-flow footer — loosening it here
+     costs nothing and means a future content change can't silently
+     reintroduce the same clipped-text bug. (No padding-bottom added
+     alongside it — box-sizing:border-box means padding here would
+     eat into this height rather than extend past it, the opposite of
+     a safety margin.) */
+  overflow: visible;
+  /* Figma's own footer text runs -0.03em tracking throughout (measured
+     off the real frame: -0.48px at its 16px body size) — set once here
+     so every footer text block inherits it, rather than repeating it on
+     each one individually. .giant-heading already carries its own
+     -0.03em (same value, just redundant here, not overridden). */
+  letter-spacing: -0.03em;
+}
+
+.band__el {
+  position: absolute;
+}
+
+/* One absolutely-positioned block per EN/KR paragraph pair (hero, 01, 02,
+   03, 04's intro) instead of two separate absolute siblings each pinned
+   to its own literal top%. Two independent absolutely-positioned
+   siblings can never push each other apart — if the EN paragraph wraps
+   onto more lines than the Figma mockup had (a shorter viewport, a
+   translated string, a font substitution), its box only grows taller
+   inside its own space; the KR sibling's top% stays exactly where it
+   was and the two overlap. Collapsing both into one flex column fixes
+   that structurally: only the pair's shared top-left corner is
+   positioned at all, and `gap` — not a second top% — is the only thing
+   that ever separates them, so EN growing taller simply pushes KR down
+   with it. */
+.copy {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+}
+
+.copy .en,
+.copy .kr {
+  position: static;
+  margin: 0;
+  width: 100%;
+}
+
+/* Everything in a card except its number/title header — see
+   Section01/02/03/OurValues.tsx. display:contents means this wrapper
+   generates no box of its own, so its children's own position:absolute
+   still resolves against .band exactly as if this div weren't there;
+   the only thing it exists for is to give "hide everything but the
+   header" one shared element to target below. visibility is inherited
+   even through a display:contents box, so setting it here reaches every
+   child regardless of their own box type. */
+.band-body {
+  display: contents;
+}
+
+/* Before a card has risen even once (the first-screen peeking state),
+   its body is invisible outright — not just covered by a translucent,
+   blurred background. Blur alone softens whatever is behind the active
+   card's own background but never fully erases it (see .stack-card__bg
+   above); the only sure fix is to never let the body exist on screen in
+   that state at all. Once risen (.stack-card--risen, set in
+   StackSection/OurValues from the same step the rise transform itself
+   uses), the body shows normally and stays shown even while a later
+   card is in front of it — only z-index, not this rule, hides it then. */
+.stack-card:not(.stack-card--risen) .band-body {
+  visibility: hidden;
+}
+
+/* Section number/title size, converted off the real Figma measurement
+   (96px at the 1920px reference) into vw so it scales with viewport
+   width, clamped so it never drops below a readable floor or climbs past
+   its literal 1920px value. */
+/* 110px at the 1920px reference — the one size every section's own
+   number/title shares (see .sec01-num/.sec01-ttl etc. for literal left/
+   right/top only; this is the only font-size rule they get). */
+.band-heading {
+  font-size: clamp(1.75rem, 5.73vw, 6.875rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 300;
+}
+
+/* Wraps each section's number+title pair (see SectionHeading.tsx).
+   display:contents by default — generates no box of its own at all, so
+   in the active, full-page layout the two children's own
+   position:absolute left/right/top (.sec0N-num/.sec0N-ttl) resolve
+   against .band exactly as if this wrapper weren't there, and below
+   1100px (see .band__el's own grid fallback further down) its children
+   still become direct grid items of .band instead of being trapped
+   inside one extra grid cell of their own. */
+.band__head {
+  display: contents;
+}
+
+/* Pre-rise (still only peeking), each section's own top% was measured
+   for the ACTIVE full-height layout, not for the much shorter peek-h
+   sliver that's actually on screen before the card rises — top:1.1% of
+   a ~100vh box sits almost flush with the sliver's own top edge, while
+   top:4.3% (01's own value) happens to land closer to that sliver's
+   middle, which is why only 01 ever looked vertically centered. Fixing
+   that by hand per section would mean picking a different magic top%
+   for each one; flexbox centering inside a box sized to exactly one
+   peek-h band gets every section's header to the same true center
+   instead, no matter what its own active-state top% is.
+   The title's own font-size never shrinks to fit this shorter band (see
+   .band-heading above — one fixed, scroll-invariant size everywhere);
+   overflow:hidden here is what keeps a title taller than --peek-h from
+   bleeding out above/below this collapsed strip instead, clipping it
+   top and bottom in exchange for never changing size. */
+.stack-card:not(.stack-card--risen) .band__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--peek-h);
+  padding: 0 2.3%;
+  overflow: hidden;
+}
+
+/* Escapes the left/right/top this child carries for the ACTIVE state
+   (.sec0N-num/.sec0N-ttl) so flexbox, not a literal percentage, places
+   it — position:absolute children are never flex items, so without
+   this override they'd just fall back to .band__head's own nearest
+   positioned ancestor (.band) and the old top% bug would persist. */
+.stack-card:not(.stack-card--risen) .band__head .band-heading {
+  position: static;
+  margin: 0;
+  line-height: 1;
+  /* Fonts with descenders (y, p, g — "Inspired by", "Natural Rhythms",
+     "Soundscape") sit visually high of true center even at
+     line-height:1, because a line box's center is the EM box's center,
+     not the glyphs'; nudging down a hair compensates. */
+  transform: translateY(0.04em);
+}
+
+/* 02 and 04 put their title on the LEFT and number on the RIGHT in the
+   active, full-page layout (see .sec02-ttl/.sec04-ttl's own left% vs
+   .sec02-num/.sec04-num's right%) — the opposite of 01/03. SectionHeading
+   always renders the number first in markup, so without this, flexbox's
+   default source order would put the number on the left for every
+   section regardless, flipping 02/04's peeking band left-right from
+   their own active layout. order:-1 only ever applies inside a flex
+   container, so it's silently inert in every other state. */
+.stack-card:not(.stack-card--risen) .sec02-ttl,
+.stack-card:not(.stack-card--risen) .sec04-ttl {
+  order: -1;
+}
+
+/* The small print inside each of 04's three triangle cards
+   (Observe/Translate/Compose) — not used anywhere else, so left at its
+   own distinct size rather than the unified body copy below. */
+.band-en {
+  font-size: clamp(0.8rem, 0.83vw, 1rem);
+  line-height: 1.5;
+}
+
+.band-kr {
+  font-size: clamp(0.75rem, 0.73vw, 0.875rem);
+  line-height: 1.55;
+  opacity: 0.72;
+}
+
+/* Main-section body copy (hero, 01–04's intro) — one unified size for
+   EN and KR alike, 16px at the 1920px reference, same 1.75 line-height
+   both: no section, and no language within a section, gets its own
+   value. Full-opacity (Figma has no dimming on these; color comes from
+   whatever text-color class the element itself carries). */
+.band-body-en,
+.band-body-kr {
+  font-size: clamp(0.8rem, 0.83vw, 1rem);
+  line-height: 1.75;
+}
+
+/* "It All Begins with Sound" / "Three stages of creation" — light, not
+   bold/uppercase as these were before; 20px at the 1920px reference. */
+.band-caption {
+  font-size: clamp(0.85rem, 1.04vw, 1.25rem);
+  font-weight: 300;
+  letter-spacing: 0;
+  color: #5b5a57;
+}
+
+/* Section 03's pull-quote — 32px at the 1920px reference. line-height
+   1.3 (not the body copy's 1.75 — a pull-quote, not body text) keeps
+   its two lines inside the section's own bottom margin. */
+.band-quote {
+  font-size: clamp(1.1rem, 1.67vw, 2rem);
+  line-height: 1.3;
+}
+
+/* Footer's own two right-column paragraphs — distinct from every other
+   section's body copy, 14px at the 1920px reference. line-height 1.4,
+   not the 1.75 every other section's body copy uses — the real Figma
+   footer frame (node 2044:7269) measures leading-1.4 on this text, and
+   at that ratio the two paragraphs' own top% already clear the required
+   24px gap between them with room to spare. */
+.footer-body {
+  font-size: clamp(0.75rem, 0.73vw, 0.875rem);
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Section number/title headers — every section's own left/right/top     */
+/* ---------------------------------------------------------------------- */
+
+.sec01-num { left: 2.3%; top: 4.3%; }
+.sec01-ttl { right: 2.6%; top: 4.3%; }
+.sec02-ttl { left: 2.3%; top: 1.1%; }
+.sec02-num { right: 2.4%; top: 1.1%; }
+.sec03-num { left: 2.3%; top: 1.3%; }
+.sec03-ttl { right: 2.3%; top: 1.3%; }
+.sec04-ttl { left: 2.3%; top: 1.5%; }
+.sec04-num { right: 2.3%; top: 1.5%; }
+
+/* ---------------------------------------------------------------------- */
+/* Hero */
+/* ---------------------------------------------------------------------- */
+
+.hero-title {
+  left: 2.3%;
+  top: 12.5%;
+  width: 45.7%;
+  color: #9b9b99;
+  /* Sized to fit "From Nature To Sound" on one line within this box's
+     own 45.7% width, not forced there with white-space:nowrap (which
+     would just let it overflow the box instead of actually fitting). */
+  font-size: clamp(1.4rem, 3.6vw, 4.2rem);
+  line-height: 1.05;
+}
+
+.hero-copy {
+  left: 66.6%;
+  top: 15.1%;
+  width: 31.6%;
+}
+
+/* EN's own width matches the container (31.6%, 3 lines); KR's Figma
+   target (29.6%) is narrower, expressed as a share of the container
+   so font-size never has to move to hit the line count. */
+.hero-copy .kr {
+  width: 93.7%;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 01 Inspired by — portrait runs all the way to the section's own bottom
+   edge, the longest element in the section; the name/body sit to its
+   left but both numerically cross into its column range at their right
+   edge (67.2%/71.1% past the portrait's own 64.1% left edge) — the
+   deliberate overlap the spec calls for, text on top via z-index. */
+/* ---------------------------------------------------------------------- */
+
+.sec01-bucket {
+  left: 2.3%;
+  top: 28.0%;
+  width: 34.2%;
+  height: 34.2%;
+}
+
+.sec01-portrait {
+  left: 64.1%;
+  top: 20.8%;
+  width: 33.4%;
+  height: 79.2%;
+  z-index: 1;
+}
+
+/* white-space:nowrap (see .name-heading) does the actual single-line
+   work; width here only needs to roughly bound the box, never to force
+   a wrap. */
+.sec01-name {
+  left: 44.2%;
+  top: 56.8%;
+  width: 26.5%;
+  z-index: 2;
+}
+
+/* EN and KR are two INDEPENDENT blocks, not one shared .copy column —
+   Figma starts KR further right AND lower than EN (not stacked flush
+   under it with a fixed gap), so each needs its own literal left/top/
+   width instead of a shared top-left corner + gap.
+   z-index:2 on both — the portrait photo (.sec01-portrait, z-index:1)
+   runs from left:64.1%, and both of these blocks' own right edges
+   (25.9+41.4=67.3%, 29.7+38.0=67.7%) cross into it; without this the
+   photo would paint over, not under, this text. */
+.sec01-en {
+  left: 25.9%;
+  top: 68.9%;
+  width: 41.4%;
+  z-index: 2;
+}
+
+.sec01-kr {
+  left: 29.7%;
+  top: 81.5%;
+  width: 38.0%;
+  z-index: 2;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 02 Natural Rhythms — the two small images share the whale's own top
+   edge (20.8%), only their heights differ; the caption sits at 88.4%,
+   well clear of the whale, so it reads as glued to the section's very
+   bottom rather than following directly under it. */
+/* ---------------------------------------------------------------------- */
+
+.sec02-whale {
+  left: 2.3%;
+  top: 20.8%;
+  width: 42.5%;
+  height: 50.3%;
+}
+
+.sec02-wave {
+  left: 63.2%;
+  top: 20.8%;
+  width: 14.3%;
+  height: 17.0%;
+}
+
+.sec02-leaf {
+  left: 79.1%;
+  top: 20.8%;
+  width: 18.3%;
+  height: 35.3%;
+}
+
+.sec02-copy {
+  left: 56.5%;
+  top: 62.6%;
+  width: 40.9%;
+}
+
+.sec02-caption {
+  left: 2.3%;
+  top: 88.4%;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 03 Soundscape — water sits at 62.1%, well below the body's own 20.7%/
+   32.1%, reading as dropped far down the section's bottom-left corner. */
+/* ---------------------------------------------------------------------- */
+
+.sec03-copy {
+  left: 2.3%;
+  top: 20.7%;
+  width: 32.9%;
+}
+
+.sec03-recording {
+  left: 50.5%;
+  top: 35.0%;
+  width: 47.2%;
+  height: 46.0%;
+}
+
+.sec03-water {
+  left: 2.3%;
+  top: 62.1%;
+  width: 13.4%;
+  height: 29.3%;
+}
+
+.sec03-quote {
+  left: 50.5%;
+  top: 82%;
+  width: 46.9%;
+}
+
+/* ---------------------------------------------------------------------- */
+/* 03's color squares (and circles — a mix, see SQUARES in
+   Section03.tsx) — collapsed to the image's own center point until
+   card 03 is the actual front (active, un-blurred) card, then scatter
+   out to their own literal Figma positions around the headphones; a
+   cursor magnetic nudge rides on top as a second, independently-timed
+   transform so it never fights (or gets fought by) the scatter's own
+   0.5s/staggered transition. Two nested elements, not one, is what
+   makes that possible: a single element's `transform` can only ever
+   have ONE active transition duration at a time, so the scatter
+   (outer, left/top/scale/opacity, 0.5s + per-square delay) and the
+   magnetic push (inner, --px/--py, 0.35s, no delay) each get their own
+   element and their own transition instead of fighting over one. No
+   drift/float keyframes once scattered — it holds still at --fx/--fy
+   until the cursor (or leaving the card) moves it again. */
+/* ---------------------------------------------------------------------- */
+
+.sec03-squares {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Each square's own final left/top (--fx/--fy, set inline per item —
+   see SQUARES in Section03.tsx) is a literal Figma-measured point on
+   the recording image's own box, distributed around the headphones,
+   not an offset from one shared mic-side anchor like the old design.
+   translate(-50%,-50%) centers the box on that point regardless of its
+   own width/height (which vary 16–22px per square, unlike the old
+   design's fixed 22px), so no per-item margin math is needed.
+   Collapsed at the image's own center (left/top:50%, the "중앙 한 점")
+   until card 03 is the front card, then every square's left/top
+   transitions out to its own --fx/--fy together — left/top, not
+   transform, carry the scatter itself here (transform only ever holds
+   the constant centering translate + the 0.85→1 scale) specifically so
+   each square can animate toward a DIFFERENT final point expressed as
+   a plain percentage of this box, instead of a transform-only pixel
+   offset that would need to be computed from a live element
+   measurement. --i staggers the burst. */
+.sec03-square {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition:
+    left 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    top 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 0.03s);
+}
+
+/* Card 03 is the front card: scatter out to each square's own --fx/--fy,
+   full size and opacity. Leaving this state re-triggers the same
+   transition in reverse — the "다시 한 점으로 모인다" un-burst — no
+   separate exit keyframes needed. */
+.sec03-recording.is-active .sec03-square {
+  left: var(--fx);
+  top: var(--fy);
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* The actual visible, colored box — JS only ever writes --px/--py here
+   (never --fx/--fy on the parent above), nudging it off the scattered
+   position toward/away from the cursor within its own, fast,
+   un-staggered 0.35s transition. --sq-radius (0 for a square, 50% for a
+   circle — see SQUARES) is the only thing that varies the shape. */
+.sec03-square__dot {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--sq-radius, 0);
+  background: var(--sq-color, #bfff00);
+  transform: translate(var(--px, 0px), var(--py, 0px));
+  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+/* ---------------------------------------------------------------------- */
+/* 04 Our Values — intro sits alone at the top; the caption and all three
+   cards share the same 44.7% top so they start level with each other.
+   Outside the three white cards, the card's own --tint (lime green) is
+   the only thing visible — see .stack-card__bg above. */
+/* ---------------------------------------------------------------------- */
+
+.sec04-copy {
+  left: 26.9%;
+  top: 19.5%;
+  width: 43.6%;
+}
+
+/* Here the container matches EN's own target (43.6%, 3 lines) but
+   KR's target (44.7%, 2 lines) is slightly WIDER than the container —
+   a plain child % can exceed 100% of its parent without being
+   clipped (nothing here sets overflow:hidden), so this still reaches
+   the exact Figma width without widening .sec04-copy itself and
+   without touching font-size. */
+.sec04-copy .kr {
+  width: 102.5%;
+}
+
+.sec04-caption {
+  left: 2.3%;
+  top: 44.7%;
+}
+
+/* Same height as .values-card-2/3 — the three white cards must read as
+   one even row of three, not one taller than the other two. */
+.values-card-1 {
+  left: 26.4%;
+  top: 44.7%;
+  width: 23.1%;
+  height: 49.3%;
+}
+
+.values-card-2 {
+  left: 50.5%;
+  top: 44.7%;
+  width: 23.1%;
+  height: 49.3%;
+}
+
+.values-card-3 {
+  left: 74.6%;
+  top: 44.7%;
+  width: 23.1%;
+  height: 49.3%;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Footer — 71.9svh tall (see .band--footer), its own coordinate plane   */
+/* ---------------------------------------------------------------------- */
+
+.footer-brand {
+  left: 2.3%;
+  top: 8.8%;
+  /* auto, not a fixed %-width box — 10.1% was narrow enough to wrap
+     "MODULAR SOUND SYSTEM" onto its own second line (3 lines total
+     instead of 2). Sizing to content plus white-space:nowrap per line
+     below is what actually guarantees exactly 2 lines, at any
+     viewport. */
+  width: auto;
+  max-width: none;
+}
+
+.footer-brand p {
+  white-space: nowrap;
+  /* 1.45, not the ~1.4 the rest of the footer uses — this is the gap
+     between these specific two lines, not a general footer line-height
+     (see .footer-body/.footer-contact-links for those). */
+  line-height: 1.45;
+}
+
+.footer-brand,
+.footer-contact-title,
+.footer-contact-links,
+.footer-p1,
+.footer-p2 {
+  /* Explicit, not relying on default stacking order: text must never be
+     the thing that ends up underneath a decorative shape (see
+     .footer-tri-yellow/.footer-sq-green/.footer-sq-blue/.footer-sq-pink
+     below, all explicitly z-index:0). */
+  z-index: 1;
+}
+
+.footer-contact-title {
+  left: 26.4%;
+  top: 8.8%;
+}
+
+.footer-contact-links {
+  left: 26.4%;
+  top: 15.1%;
+  /* auto, not a fixed %-width box — nowrap below on every line already
+     guarantees none of them ever breaks, so a width constraint here can
+     only ever clip, never help. keep-all/normal/hyphens:none kept as
+     belt-and-suspenders regardless. */
+  width: auto;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  hyphens: none;
+  /* Was only ever inheriting .band--footer's flat text-sm (14px, fixed)
+     — never actually the same 14px/0.73vw responsive size every other
+     footer text block uses (see .footer-body). Matching that here too. */
+  font-size: clamp(0.75rem, 0.73vw, 0.875rem);
+}
+
+/* Email / hello@async.studio / Insta / @async.sound as four plain,
+   evenly-spaced lines — no extra gap between the Email pair and the
+   Insta pair, matching the real Figma frame (node 2044:7269), which
+   renders this whole block as one continuous run of lines at a single
+   shared line-height, not two visually separated groups. */
+.footer-contact-links span,
+.footer-contact-links a {
+  display: block;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+
+.footer-p1 {
+  left: 66.6%;
+  top: 8.8%;
+  width: 29.0%;
+}
+
+.footer-p2 {
+  left: 66.6%;
+  top: 20.7%;
+  width: 24.4%;
+}
+
+.footer-sq-blue,
+.footer-sq-pink {
+  /* Explicit, matching .footer-tri-yellow/.footer-sq-green below — see
+     the text blocks' own z-index:1 above for why this is spelled out on
+     both sides rather than left to default stacking order. */
+  z-index: 0;
+}
+
+.footer-sq-blue {
+  left: 64.4%;
+  top: 8.8%;
+  width: 22px;
+  height: 22px;
+}
+
+.footer-sq-pink {
+  left: 63.3%;
+  top: 11.7%;
+  width: 22px;
+  height: 22px;
+}
+
+/* "Get in Touch" and "©26" as one flex row instead of two independently
+   positioned headings — the max-w-[1600px] cap on the footer's own
+   outer element doesn't shrink giant-heading's font-size along with
+   it (that clamp's middle term is 8.33vw, read off the TRUE viewport
+   width, not this capped container), so at a wide-enough viewport the
+   rendered text was bigger than the fixed-width boxes these headings
+   used to sit in — wrapping (or, right up against .band's own
+   overflow:hidden, getting clipped) is exactly "Get in" / "Touch"
+   splitting apart and "©26" losing its "6". white-space:nowrap below
+   makes a second line impossible outright; sizing each heading to its
+   own content (no width here at all) rather than a fixed-width box is
+   what actually fixes the overflow, not the font-size cap alone (the
+   clamp already had a 10rem/160px ceiling — that was never the real
+   problem on its own). */
+.footer-bottom {
+  left: 2.3%;
+  right: 2.3%;
+  /* top:75.1%, not bottom — the real Figma frame (node 2044:7269) has
+     this row's own text starting at 583px of a 776px-tall footer
+     (75.1%), not glued to the footer's bottom edge with a flat margin.
+     Safe to switch from bottom to top here (unlike width, which still
+     needs the flex row below) because this box's height is always just
+     one line at a deterministic clamped font-size, never variable
+     content that could grow unpredictably. */
+  top: 75.1%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 1;
+}
+
+.footer-bottom .giant-heading {
+  white-space: nowrap;
+}
+
+/* An SVG <polygon>, not a CSS clip-path square — a clip-path triangle is
+   always clipped from a square box, which forced this to be a 16px-
+   capped square when the real Figma asset (node 2057:7291) is 22x18px,
+   not square, and a clip-path's own polygon() coordinates are easy to
+   get backwards (this one did: apex-up, when Figma's own asset points
+   down) with nothing to visually check it against except a running
+   dev server. An inline SVG with its own viewBox="0 0 22 18" reproduces
+   Figma's exact 22:18 aspect ratio and literal downward-pointing
+   vertices, scaling as one shape via width/height instead. */
+.footer-tri-yellow {
+  left: 42.7%;
+  top: 77.0%;
+  width: clamp(12px, 1.15vw, 22px);
+  height: clamp(10px, 0.94vw, 18px);
+  z-index: 0;
+}
+
+.footer-sq-green {
+  left: 80.5%;
+  top: 91.8%;
+  width: 22px;
+  height: 22px;
+  background: #bfff00;
+  z-index: 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Floating color chips — decorative, behind content, never intercept clicks */
+/* ---------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------- */
+/* Section 04's own content — same .stack-card shell as 01–03, see above  */
+/* ---------------------------------------------------------------------- */
+
+/* Card 04 uses .stack-card/.stack-card__bg/.stack-card__inner verbatim
+   (--tint and --rise set inline in OurValues.tsx, same as StackSection;
+   --peek-idx defaults to 0 inline and is only ever raised to 3 by
+   useCardRise.ts itself, once this card has fully risen — see the
+   comment on .stack-card__bg's --peek-idx above) — no separate wrapper
+   or sticky element of its own.
+   Inside it, one .band holds the header, intro, caption and the three
+   .values-card-N boxes (see above) at their literal Figma positions.
+   Only the step-reveal mechanics below stay as dedicated classes —
+   title/triangle/copy opacity still crossfades on --step exactly as
+   before (same class names, same 0.4s timing); only their own position,
+   now relative to their own values-card-N box instead of a flex column,
+   has changed. */
+
+/* .step IS .values-card-N (both classes on the same element — see
+   OurValues.tsx): that class's own position:absolute already makes it a
+   valid containing block for the three children below, so their own
+   left/top percentages resolve against THIS card's box, never the whole
+   section's. */
+.step {
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.step__title {
+  left: 0;
+  top: 5.0%;
+  width: 100%;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+/* Always visible, even before its step is active — dim (a faint gray
+   line against the white card) until then, full black-on-white once
+   this card's own step turns on. 75% of the card's own width, centered
+   both ways. height is a definite 48% (not auto) — title sits above
+   (top:5%) and copy below (top:76%), leaving roughly a 26%-74% middle
+   band; a definite height here, rather than sizing to the SVG's own
+   content, is what lets .fig's max-height below actually resolve
+   against something (a percentage height against an auto-sized parent
+   computes to none, per spec) instead of being a no-op. */
+.step__triangle {
+  left: 50%;
+  top: 50%;
+  width: 75%;
+  height: 48%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.18;
+  transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+/* The triangle SVG itself, at 75% of this already-75%-of-the-card
+   container — width only, not transform:scale(.75), which would also
+   thin out the stroke width (and this card's title/description keep
+   their own, unrelated positions regardless of how much empty margin
+   this leaves around the smaller triangle). The SVG's rendered size is
+   otherwise driven purely by width (viewport-width-relative, via the
+   75% chain above) and its own fixed aspect ratio — never by this
+   card's own height, which shrinks as --peek grows (see .cards-stage).
+   max-height:100% (of .step__triangle's new definite height above)
+   catches that case: whichever of width:75% or max-height:100% is the
+   tighter constraint wins, so the triangle shrinks by height instead of
+   overflowing whenever this card gets too short for its own width-sized
+   size. margin:0 auto is redundant with the container's own flex
+   centering but kept for a non-flex fallback. */
+.fig {
+  width: 75%;
+  max-height: 100%;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+
+.step__copy {
+  left: 0;
+  top: 76%;
+  width: 100%;
+  padding: 0 clamp(8px, 1.5vw, 16px);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+/* --draw (0–1, set per-frame by OurValues.tsx's scroll tick, straight
+   off this card's own slice of the pin's scroll progress — never
+   accumulated) is what actually drives this fade while the card is on,
+   so it rises and falls exactly in step with the triangle's own line-
+   draw below, not on a fixed timer. Falls back to 1 so nothing but
+   .is-on itself gates the opacity if the JS effect is ever skipped
+   (reduced motion / mobile — see the fallback blocks, which already
+   force these to 1 outright). */
+.step.is-on .step__title,
+.step.is-on .step__copy {
+  opacity: var(--draw, 1);
+}
+
+.step.is-on .step__triangle {
+  opacity: 1;
+}
+
+/* Below 1100px every section drops absolute positioning for normal
+   flow: .band becomes a 2-column grid and every .band__el (the three
+   .values-card-N / .step boxes are also .band__el) becomes a static
+   grid item sized by its own content instead of a literal percentage
+   box — a box as narrow as 23% of a sub-1100px viewport is too narrow
+   for readable text. Column assignment mirrors each element's original
+   left/right side: .band__el--r (added only to the elements that sat on
+   the right half above) becomes column 2; every other .band__el
+   defaults to column 1.
+   Because a `fill` image carries no intrinsic size of its own (no
+   aspect-ratio by design above — its literal width%/height% box
+   supplies it instead), a static, auto-height box around one would
+   collapse to 0 the moment that box is dropped; giving each image an
+   aspect-ratio (its own width%/height% ratio, converted to a plain
+   number) ONLY inside this fallback is what keeps it visible. */
+@media (max-width: 1100px) {
+  .band {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(14px, 2vw, 28px);
+    height: auto;
+    overflow: visible;
+    padding: 24px 2.3%;
+  }
+
+  .band--footer {
+    height: auto;
+  }
+
+  .band__el {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    grid-column: 1;
+  }
+
+  .band__el--r {
+    grid-column: 2;
+  }
+
+  /* Side-by-side (the desktop row) is too tight for two giant-heading-
+     sized headings once this column narrows to a single mobile track —
+     stack them instead, each full width like every other .band__el
+     here. */
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .sec01-bucket {
+    aspect-ratio: 1.78;
+  }
+
+  .sec01-portrait {
+    aspect-ratio: 0.75;
+  }
+
+  .sec02-whale {
+    aspect-ratio: 1.5;
+  }
+
+  .sec02-wave {
+    aspect-ratio: 1.5;
+  }
+
+  .sec02-leaf {
+    aspect-ratio: 0.92;
+  }
+
+  .sec03-recording {
+    aspect-ratio: 1.82;
+  }
+
+  .sec03-water {
+    aspect-ratio: 0.81;
+  }
+
+  .values-card-1,
+  .values-card-2,
+  .values-card-3 {
+    grid-column: 1 / 3;
+  }
+
+  .step__title,
+  .step__triangle,
+  .step__copy {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+  }
+
+  .step__triangle {
+    aspect-ratio: 1;
+    margin: 8px auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .cards-stage-wrap {
+    height: auto;
+  }
+
+  .cards-stage {
+    position: static;
+    height: auto;
+  }
+
+  .hero-layer {
+    position: static;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .stack-card {
+    position: static;
+    height: auto;
+    min-height: 70vh;
+  }
+
+  .stack-card__bg,
+  .stack-card__inner {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .stack-card:not(.stack-card--first) {
+    margin-top: -40px;
+  }
+
+  .step__title,
+  .step__copy,
+  .step__triangle,
+  .tri-dot {
+    opacity: 1 !important;
+  }
+}
+
+/* Blur is expensive on mobile GPUs: swap it for an opaque gradient. */
+@media (max-width: 860px) {
+  /* Address-bar height changes shift the viewport under mobile browsers
+     enough to make snap points unreliable, and long single-column body
+     text reads better without a forced stop per section. */
+  html {
+    scroll-snap-type: none;
+  }
+
+  .stack-card__bg,
+  .stack-card__bg--visible {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(
+      180deg,
+      rgba(var(--tint), 0.95) 0%,
+      rgba(255, 255, 255, 0.95) 100%
+    );
+  }
+
+  /* Everything — every section's 2-column fallback from 1100px,
+     including 04's 3 cards — collapses into one vertical column: the
+     .band grid itself drops to a single track, and .band__el--r's
+     column-2 override (set above 1100px) is forced back to column 1 so
+     nothing tries to claim a second column that no longer exists. */
+  .band {
+    grid-template-columns: 1fr;
+  }
+
+  .band__el--r {
+    grid-column: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-snap-type: none;
+  }
+
+  .cards-stage-wrap {
+    height: auto;
+  }
+
+  .cards-stage {
+    position: static;
+    height: auto;
+  }
+
+  .hero-layer {
+    position: static;
+    height: auto;
+  }
+
+  .stack-card {
+    position: static;
+    height: auto;
+  }
+
+  .stack-card__bg,
+  .stack-card__inner {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .step__title,
+  .step__copy,
+  .step__triangle,
+  .tri-dot {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+}

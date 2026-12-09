@@ -99,9 +99,12 @@ export default function SiteNav({ active = 'home', style, className = '', fit = 
         >
           <img src={NAV_ASYNC} alt="" draggable={false} />
         </TransitionLink>
-        <a className={`site-pill site-pill--about${active === 'about' ? ' is-active' : ''}`} href="#about">
+        <TransitionLink
+          className={`site-pill site-pill--about${active === 'about' ? ' is-active' : ''}`}
+          to="/about"
+        >
           about
-        </a>
+        </TransitionLink>
         <TransitionLink
           className={`site-pill site-pill--product${active === 'product' ? ' is-active' : ''}`}
           to="/product"
