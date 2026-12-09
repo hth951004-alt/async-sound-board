@@ -107,14 +107,8 @@ function Highlight({ x, y, w, h, color }) {
   )
 }
 
-/** Absolute bars for Note Package (Board Package uses inline Mark like How to use). */
-const BODY_HIGHLIGHTS = [
-  // Note Package EN / KO
-  { x: 1344, y: 9611.64453125, w: 686, h: 34, color: '#ffeaea' },
-  { x: 928, y: 9717.64453125, w: 375, h: 34, color: '#ddecff' },
-  { x: 848.5390625, y: 9791.64453125, w: 376, h: 34, color: '#ffeaea' },
-  { x: 388.65625, y: 9862.64453125, w: 217.79296875, h: 34, color: '#ddecff' },
-]
+/** Absolute bars retired — Note/Board/How-to use inline Mark. */
+const BODY_HIGHLIGHTS = []
 
 /** One period of hero product cards. Loop width = content span + gap for seamless duplicate. */
 const HERO_MARQUEE_LOOP_W = 2295
@@ -478,34 +472,37 @@ export default function ProductPage() {
             <AbsText x={955} y={9383} className="product-section-title product-section-title--right" align="right" style={{ width: 'calc(827 * var(--u))' }}>
               Note Package
             </AbsText>
-            <AbsText x={1797} y={9388} className="product-section-num">
+            {/* Tighten (5) toward title e; pink deco sits in the gap (Figma rot -90 AABB) */}
+            <AbsText x={1785} y={9388} className="product-section-num">
               (5)
             </AbsText>
-            <Pixel x={1782} y={9383} size={21} color="#ed84ff" round />
-            <Pixel x={856.78} y={9524.2} size={21} color="#bfff00" />
+            {/* Deco visual AABBs (Figma nodes rotated -90 / -180) */}
+            <Pixel x={1761} y={9368} size={21} color="#ed84ff" round />
+            <Pixel x={835.78} y={9524.2} size={21} color="#bfff00" />
+            <Pixel x={865.78} y={9494} size={21} color="#ff6060" />
             <Pixel x={886.78} y={9494} size={21} color="#ff6060" />
-            <Pixel x={907.78} y={9494} size={21} color="#ff6060" />
-            <Pixel x={300.76} y={9730.64} size={21} color="#8285fc" round />
-            <Pixel x={1248} y={9915} size={21} color="#ff79c5" round />
-            <img className="product-deco-svg" src={asset('poly83.svg')} alt="" style={{ left: 'calc(1216 * var(--u))', top: 'calc(9902 * var(--u))', width: 'calc(30 * var(--u))', height: 'calc(30 * var(--u))' }} />
+            <Pixel x={279.76} y={9730.64} size={21} color="#8285fc" round />
+            <Pixel x={1227} y={9915} size={21} color="#ff79c5" round />
+            <img className="product-deco-svg" src={asset('poly83.svg')} alt="" style={{ left: 'calc(1186 * var(--u))', top: 'calc(9902 * var(--u))', width: 'calc(30 * var(--u))', height: 'calc(30 * var(--u))' }} />
 
             <AbsText x={353} y={9611.64} w={1048} className="product-copy product-copy--en product-copy--25">
               <strong>The Note Package</strong>
               <span className="product-copy-muted">
                 {' '}
-                extends ASYNC’s signature triangular form into its packaging design, creating visual consistency with the
-                sound board. Individual compartments organize various note modules, while the unfolding cover reveals
-                their shapes and colors. Layered colors visually represent different sounds coming together to create a
-                harmonious soundscape.
+                <Mark color="#ffeaea">extends ASYNC’s signature triangular form into its packaging design</Mark>, creating
+                visual consistency with the sound board. Individual compartments organize various note modules, while the
+                unfolding cover reveals their shapes and colors. Layered colors visually represent{' '}
+                <Mark color="#ddecff">different sounds coming together</Mark> to create a harmonious soundscape.
               </span>
             </AbsText>
             <AbsText x={53.54} y={9791.64} w={1132.4} className="product-copy product-copy--25">
-              <strong>노트 패키지</strong>
+              <strong>노트 패키지는</strong>
               <span className="product-copy-muted">
-                는 ASYNC의 핵심 조형 요소인 삼각형 구조를 패키지 디자인으로 확장하여 사운드 보드와의 시각적 일관성을
-                강조했습니다. 내부에는 다양한 노트를 개별적으로 수납하고, 펼쳐지는 덮개를 통해 각 모듈의 형태와 색상을
-                보여줍니다. 서로 다른 색상의 조화를 통해 개별적인 소리가 하나의 사운드스케이프로 완성되는 과정을
-                표현합니다.
+                {' '}
+                ASYNC의 핵심 조형 요소인 <Mark color="#ffeaea">삼각형 구조를 패키지 디자인으로 확장하여</Mark> 사운드
+                보드와의 시각적 일관성을 강조했습니다. 내부에는 다양한 노트를 개별적으로 수납하고, 펼쳐지는 덮개를 통해
+                각 모듈의 형태와 색상을 보여줍니다. <Mark color="#ddecff">서로 다른 색상의 조화를</Mark> 통해 개별적인
+                소리가 하나의 사운드스케이프로 완성되는 과정을 표현합니다.
               </span>
             </AbsText>
 
