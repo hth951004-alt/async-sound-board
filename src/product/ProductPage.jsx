@@ -1,514 +1,441 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import '../site-nav.css'
 import './product.css'
 
-/** Figma 2211:297 — Slide 16:9 - 456 */
-const FRAME_W = 1920
-const FRAME_H = 11918
+/** Assets from Figma 2211:297 */
 const A = `${import.meta.env.BASE_URL}product/figma2211`
 
 function asset(name) {
   return `${A}/${name}`
 }
 
-const MARK_COLORS = ['#ffecf4', '#daecff', '#fffbbc', '#f1e1ff', '#d5ffdd', '#ffd1d1', '#f3ffcd', '#fddfd6']
+const MARK_COLORS = [
+  '#ffecf4',
+  '#daecff',
+  '#fffbbc',
+  '#f1e1ff',
+  '#d5ffdd',
+  '#ffd1d1',
+  '#f3ffcd',
+  '#fddfd6',
+  '#ffeaea',
+  '#ddecff',
+]
 
 function nextIn(list, current) {
   const i = list.findIndex((c) => String(c).toLowerCase() === String(current).toLowerCase())
   return list[((i < 0 ? 0 : i) + 1) % list.length]
 }
 
-function Pixel({ x, y, size = 21, color, round = false, className = '' }) {
+/** Inline highlighter — background sits under the glyphs (box-decoration-break). */
+function Mark({ children, color = '#ffecf4' }) {
+  const [bg, setBg] = useState(color)
+  return (
+    <span
+      className="product-mark"
+      style={{ background: bg }}
+      onMouseEnter={() => setBg((c) => nextIn(MARK_COLORS, c))}
+    >
+      {children}
+    </span>
+  )
+}
+
+function Pixel({ color, round = false, className = '' }) {
   const [fill, setFill] = useState(color)
   return (
     <button
       type="button"
       aria-hidden
-      className={`product-pixel${round ? ' product-pixel--round' : ''} ${className}`.trim()}
-      style={{
-        left: `calc(${x} * var(--u))`,
-        top: `calc(${y} * var(--u))`,
-        width: `calc(${size} * var(--u))`,
-        height: `calc(${size} * var(--u))`,
-        background: fill,
-      }}
-      onMouseEnter={() => setFill((c) => nextIn(MARK_COLORS.concat(['#41f89a', '#ffac12', '#8285fc', '#ed84ff', '#bfff00', '#27baf8', '#ff6060', '#7a99ff', '#ff79c5', '#ff6161', '#c6ffd0', '#f57ccc']), c))}
+      className={`product-pixel${round ? ' is-round' : ''}${className ? ` ${className}` : ''}`}
+      style={{ background: fill }}
+      onMouseEnter={() =>
+        setFill((c) =>
+          nextIn(
+            [
+              ...MARK_COLORS,
+              '#41f89a',
+              '#ffac12',
+              '#8285fc',
+              '#ed84ff',
+              '#bfff00',
+              '#27baf8',
+              '#ff6060',
+              '#7a99ff',
+              '#ff79c5',
+              '#ff6161',
+              '#c6ffd0',
+              '#f57ccc',
+            ],
+            c,
+          ),
+        )
+      }
     />
   )
 }
 
-function AbsImg({ src, x, y, w, h, className = '', alt = '', style, objectFit = 'cover' }) {
+const CALLOUTS = [
+  { side: 'left', label: '전체 볼륨\n조절 다이얼', color: '#daecff' },
+  { side: 'left', label: '정지/재생\n버튼', color: '#ffd1d1' },
+  { side: 'left', label: '전원\n버튼', color: '#d5ffdd' },
+  { side: 'right', label: '각 층별 볼륨\n조절 다이얼', color: '#f1e1ff' },
+  { side: 'right', label: '울림 조절\n슬라이더 바', color: '#fffbbc' },
+  { side: 'right', label: '스피커', color: '#fddfd6' },
+]
+
+function Callout({ label, color, side }) {
+  const [first, ...rest] = label.split('\n')
   return (
-    <div
-      className={`product-abs-img ${className}`.trim()}
-      style={{
-        left: `calc(${x} * var(--u))`,
-        top: `calc(${y} * var(--u))`,
-        width: `calc(${w} * var(--u))`,
-        height: `calc(${h} * var(--u))`,
-        ...style,
-      }}
-    >
-      <img src={src} alt={alt} draggable={false} style={{ objectFit }} />
+    <div className={`product-callout product-callout--${side}`}>
+      <p className="product-callout-text">
+        <Mark color={color}>{first}</Mark>
+        {rest.length ? (
+          <>
+            <br />
+            {rest.join('\n')}
+          </>
+        ) : null}
+      </p>
     </div>
-  )
-}
-
-function AbsText({ x, y, w, className = '', children, style, align }) {
-  return (
-    <div
-      className={`product-abs-text ${className}`.trim()}
-      style={{
-        left: `calc(${x} * var(--u))`,
-        top: `calc(${y} * var(--u))`,
-        width: w != null ? `calc(${w} * var(--u))` : undefined,
-        textAlign: align,
-        ...style,
-      }}
-    >
-      {children}
-    </div>
-  )
-}
-
-function Hl({ x, y, w, h = 29, color }) {
-  const [bg, setBg] = useState(color)
-  return (
-    <button
-      type="button"
-      aria-hidden
-      className="product-hl"
-      style={{
-        left: `calc(${x} * var(--u))`,
-        top: `calc(${y} * var(--u))`,
-        width: `calc(${w} * var(--u))`,
-        height: `calc(${h} * var(--u))`,
-        background: bg,
-      }}
-      onMouseEnter={() => setBg((c) => nextIn(MARK_COLORS, c))}
-    />
-  )
-}
-
-function FrameBox({ x, y, size, stroke = 1 }) {
-  return (
-    <div
-      className="product-frame-box"
-      style={{
-        left: `calc(${x} * var(--u))`,
-        top: `calc(${y} * var(--u))`,
-        width: `calc(${size} * var(--u))`,
-        height: `calc(${size} * var(--u))`,
-        borderWidth: `calc(${stroke} * var(--u))`,
-      }}
-      aria-hidden
-    />
   )
 }
 
 export default function ProductPage() {
-  const pageRef = useRef(null)
-  const [scale, setScale] = useState(1)
-
-  useEffect(() => {
-    const update = () => setScale(Math.min(1, window.innerWidth / FRAME_W))
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [])
+  const leftCallouts = CALLOUTS.filter((c) => c.side === 'left')
+  const rightCallouts = CALLOUTS.filter((c) => c.side === 'right')
 
   return (
-    <div className="product-page" ref={pageRef}>
+    <div className="product-page">
       <SiteNav active="product" />
 
-      <div className="product-scroll">
-        <div
-          className="product-artboard"
-          style={{
-            ['--u']: `${scale}px`,
-            width: FRAME_W * scale,
-            height: FRAME_H * scale,
-          }}
-        >
-          {/* —— Hero (1080) —— */}
-          <section className="product-hero-block">
-            <AbsImg src={asset('hero-bg.png')} x={-116} y={-41} w={2036} h={1257} alt="" className="product-hero-bg" />
-            <AbsText x={34} y={437} w={1842} className="product-hero-title" align="right">
-              Product
-            </AbsText>
+      {/* —— Hero —— */}
+      <header className="product-hero">
+        <img className="product-hero-bg" src={asset('hero-bg.png')} alt="" draggable={false} />
+        <h1 className="product-hero-title">Product</h1>
 
-            {/* Board frame — Figma 2223:80 / image 2174 */}
-            <div
-              className="product-hero-card product-hero-card--board"
-              style={{ left: 'calc(-116 * var(--u))', top: 0, width: 'calc(629 * var(--u))', height: 'calc(409 * var(--u))' }}
-            />
-            <AbsImg src={asset('hero-board.png')} x={-159} y={-116} w={638} h={525} alt="The Board" className="product-hero-photo" />
-
-            {/* Note package frame */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(531 * var(--u))', top: 'calc(-13 * var(--u))', width: 'calc(321 * var(--u))', height: 'calc(290 * var(--u))' }}
-            />
-            <AbsImg src={asset('note-pack-closed.png')} x={535} y={9} w={313} h={189} alt="The Note Package" className="product-hero-photo" />
-
-            {/* Note chip frame */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(1243 * var(--u))', top: 'calc(86 * var(--u))', width: 'calc(269 * var(--u))', height: 'calc(290 * var(--u))' }}
-            />
-            <AbsImg src={asset('hero-note.png')} x={1275} y={130} w={205} h={172} alt="The Note" className="product-hero-photo" />
-
-            {/* Birds note frame */}
-            <div
-              className="product-hero-card"
-              style={{ left: 'calc(1715 * var(--u))', top: 'calc(-41 * var(--u))', width: 'calc(321 * var(--u))', height: 'calc(290 * var(--u))' }}
-            />
-            <AbsImg src={asset('birds-chip.png')} x={1773} y={3} w={202.34} h={166.69} alt="The Note" objectFit="contain" className="product-hero-photo" />
-            <div
-              className="product-birds-label"
-              style={{ left: 'calc(1844.44 * var(--u))', top: 'calc(168.71 * var(--u))' }}
-            >
+        <div className="product-hero-cards">
+          <figure className="product-hero-card product-hero-card--board">
+            <img src={asset('hero-board.png')} alt="The Board" draggable={false} />
+            <figcaption>The Board</figcaption>
+          </figure>
+          <figure className="product-hero-card product-hero-card--pack">
+            <img src={asset('note-pack-closed.png')} alt="The Note Package" draggable={false} />
+            <figcaption>The Note Package</figcaption>
+          </figure>
+          <figure className="product-hero-card product-hero-card--note">
+            <img src={asset('hero-note.png')} alt="The Note" draggable={false} />
+            <figcaption>The Note</figcaption>
+          </figure>
+          <figure className="product-hero-card product-hero-card--birds">
+            <img src={asset('birds-chip.png')} alt="The Note" draggable={false} />
+            <div className="product-chip-label">
               <img src={asset('reed-label.png')} alt="" draggable={false} />
               <span>Birds 001</span>
             </div>
+            <figcaption>The Note</figcaption>
+          </figure>
+        </div>
+      </header>
 
-            <AbsText x={544} y={241} className="product-hero-caption">
-              The Note Package
-            </AbsText>
-            <AbsText x={417} y={370} className="product-hero-caption product-hero-caption--ink">
-              The Board
-            </AbsText>
-            <AbsText x={1256} y={341} className="product-hero-caption product-hero-caption--ink">
-              The Note
-            </AbsText>
-            <AbsText x={1723} y={216} className="product-hero-caption product-hero-caption--ink">
-              The Note
-            </AbsText>
-          </section>
+      <main className="product-main">
+        {/* —— Collection (1) —— */}
+        <section className="product-section product-collection">
+          <div className="product-section-head product-section-head--left">
+            <div className="product-deco-row">
+              <img src={asset('ellipse290.svg')} alt="" className="product-deco-svg product-deco-svg--circle" />
+              <img src={asset('poly79.svg')} alt="" className="product-deco-svg product-deco-svg--tri" />
+              <Pixel color="#fffbbc" />
+            </div>
+            <div className="product-title-row">
+              <h2 className="product-section-title">Collection</h2>
+              <span className="product-section-num">(1)</span>
+              <Pixel color="#ffecf4" className="product-pixel--title-mark" />
+            </div>
+            <div className="product-pixel-cluster">
+              <Pixel color="#ffac12" />
+              <Pixel color="#41f89a" />
+              <Pixel color="#41f89a" />
+            </div>
+          </div>
 
-          {/* —— Collection (1) —— */}
-          <section className="product-section">
-            <img className="product-deco-svg" src={asset('ellipse290.svg')} alt="" style={{ left: 'calc(44 * var(--u))', top: 'calc(1256 * var(--u))', width: 'calc(23.435 * var(--u))', height: 'calc(23.435 * var(--u))' }} />
-            <img className="product-deco-svg" src={asset('poly79.svg')} alt="" style={{ left: 'calc(67.43 * var(--u))', top: 'calc(1256 * var(--u))', width: 'calc(29 * var(--u))', height: 'calc(29 * var(--u))' }} />
-            <Pixel x={98.43} y={1256} size={22} color="#fffbbc" />
-
-            <AbsText x={44} y={1324} className="product-section-title">
-              Collection
-            </AbsText>
-            <AbsText x={645} y={1329} className="product-section-num">
-              (1)
-            </AbsText>
-
-            <Hl x={816} y={1342} w={79} h={29} color="#ffecf4" />
-            <Hl x={610.77} y={1556.53} w={381.4} h={29} color="#f1e1ff" />
-            <Hl x={186} y={1589.76} w={116.05} h={29} color="#f1e1ff" />
-            <Hl x={186} y={1692.36} w={385.58} h={29} color="#daecff" />
-            <Hl x={556.88} y={1765} w={333.22} h={29} color="#f1e1ff" />
-            <Hl x={745.34} y={1833.06} w={135.75} h={29} color="#daecff" />
-            <Hl x={44} y={1867.82} w={42.95} h={29} color="#daecff" />
-
-            <AbsText x={186} y={1553} w={916} className="product-copy product-copy--en">
+          <div className="product-copy-block">
+            <p className="product-copy product-copy--en">
               <strong>The ASYNC Collection </strong>
-              <span className="product-copy-muted">
-                brings together the Sound Board, Object Note, and Ornament, each inspired by the forms and textures of
-                nature. From the modular structure of the board to the sculptural details of the note and the delicate
-                colors of the ornaments, each object reflects ASYNC&apos;s visual identity. Together, they extend the
-                experience of nature and sound into everyday life.
-              </span>
-            </AbsText>
-            <AbsText x={44} y={1763} w={869.72} className="product-copy">
-              <strong>ASYNC 컬렉션</strong>
-              <span className="product-copy-muted">
-                은 자연의 형태와 질감에서 영감을 받은 사운드 보드, 오브제 노트, 오너먼트로 구성됩니다. 사운드 보드의
-                모듈형 구조부터 오브제 노트의 조형적 디테일, 오너먼트의 섬세한 색채까지 각 제품에는 ASYNC만의 시각적
-                언어가 담겨 있습니다. 이를 통해 자연과 소리의 감각을 일상 속 다양한 오브제로 확장합니다.
-              </span>
-            </AbsText>
+              brings together the Sound Board, <Mark color="#f1e1ff">Object Note, and Ornament</Mark>, each inspired by
+              the forms and textures of <Mark color="#f1e1ff">nature</Mark>. From the modular structure of the board to
+              the sculptural details of the note and the delicate colors of the ornaments, each object reflects ASYNC&apos;s{' '}
+              <Mark color="#daecff">visual identity</Mark>. Together, they extend the experience of nature and sound into
+              everyday life.
+            </p>
+            <p className="product-copy">
+              <strong>ASYNC 컬렉션</strong>은 자연의 형태와 질감에서 영감을 받은{' '}
+              <Mark color="#f1e1ff">사운드 보드, 오브제 노트, 오너먼트</Mark>로 구성됩니다. 사운드 보드의 모듈형 구조부터
+              오브제 노트의 조형적 디테일, 오너먼트의 섬세한 색채까지 각 제품에는 ASYNC만의{' '}
+              <Mark color="#daecff">시각적 언어</Mark>가 담겨 있습니다. 이를 통해 자연과 소리의 감각을 일상 속 다양한
+              오브제로 확장합니다.
+            </p>
+          </div>
 
-            <Pixel x={65} y={1308} size={21} color="#f57ccc" />
-            <Pixel x={745.34} y={1435} size={21} color="#ffac12" />
-            <Pixel x={766.34} y={1414} size={21} color="#41f89a" />
-            <Pixel x={787.34} y={1414} size={21} color="#41f89a" />
-            <Pixel x={914} y={1910} size={21} color="#27baf8" round />
+          <div className="product-modules">
+            <article className="product-module product-module--board">
+              <div className="product-module-frame">
+                <p className="product-module-label product-module-label--br">
+                  보드
+                  <br />
+                  Sound Board
+                </p>
+                <img src={asset('board-module.png')} alt="Sound Board" draggable={false} />
+              </div>
+            </article>
+            <article className="product-module product-module--note">
+              <div className="product-module-frame">
+                <p className="product-module-label">
+                  노트
+                  <br />
+                  Object Note
+                </p>
+                <img src={asset('note-module.png')} alt="Object Note" draggable={false} />
+                <div className="product-chip-label product-chip-label--reed">
+                  <img src={asset('reed-label.png')} alt="" draggable={false} />
+                  <img className="product-reed-icon" src={asset('reed-icon.png')} alt="" draggable={false} />
+                  <span>Reed field 001</span>
+                </div>
+              </div>
+            </article>
+            <article className="product-module product-module--ornament">
+              <div className="product-module-frame">
+                <p className="product-module-label">
+                  오너먼트
+                  <br />
+                  Ornament
+                </p>
+                <div className="product-ornament-media">
+                  <img src={asset('ornament-a.png')} alt="" draggable={false} />
+                  <img src={asset('ornament-b.png')} alt="Ornament" draggable={false} />
+                </div>
+              </div>
+            </article>
+            <Pixel color="#27baf8" round className="product-pixel--float" />
+          </div>
+        </section>
 
-            <FrameBox x={1028.08} y={1885.4} size={830} />
-            <AbsImg src={asset('board-module.png')} x={1154.46} y={2097.16} w={577.24} h={406.47} alt="Sound Board" objectFit="contain" />
-            <AbsText x={1731.7} y={2639.86} className="product-frame-label" align="right">
-              보드
-              <br />
-              Sound Board
-            </AbsText>
-
-            <FrameBox x={352} y={2444.7} size={598} stroke={0.72} />
-            <AbsText x={384.8} y={2472.02} className="product-frame-label">
-              노트
-              <br />
-              Object Note
-            </AbsText>
-            <AbsImg src={asset('note-module.png')} x={530.31} y={2620.66} w={241.37} h={182.61} alt="Object Note" objectFit="contain" />
-            <div className="product-reed-label" style={{ left: 'calc(551.95 * var(--u))', top: 'calc(2803.27 * var(--u))', width: 'calc(190.98 * var(--u))', height: 'calc(57.39 * var(--u))' }}>
-              <img src={asset('reed-label.png')} alt="" draggable={false} />
-              <img className="product-reed-icon" src={asset('reed-icon.png')} alt="" draggable={false} />
-              <span>Reed field 001</span>
+        {/* —— How to use (2) —— */}
+        <section className="product-section product-usage">
+          <div className="product-section-head product-section-head--right">
+            <div className="product-pixel-cluster product-pixel-cluster--usage">
+              <Pixel color="#ff6161" />
+              <Pixel color="#7a99ff" round />
+              <Pixel color="#ff6161" />
             </div>
-
-            <FrameBox x={1124} y={2922.24} size={434.3} stroke={0.52} />
-            <AbsText x={1148.75} y={3294.48} className="product-frame-label">
-              오너먼트
-              <br />
-              Ornament
-            </AbsText>
-            <AbsImg src={asset('ornament-a.png')} x={1163.4} y={3065.49} w={81.42} h={147.82} alt="" objectFit="contain" />
-            <AbsImg src={asset('ornament-b.png')} x={1215.77} y={3075.81} w={303.15} h={127.18} alt="Ornament" objectFit="contain" />
-          </section>
-
-          {/* —— How to use (2) —— */}
-          <section className="product-section">
-            <AbsText x={1127} y={3715} className="product-section-title product-section-title--right" align="right" style={{ width: 'calc(658 * var(--u))' }}>
-              How to use
-            </AbsText>
-            <AbsText x={1800} y={3720} className="product-section-num">
-              (2)
-            </AbsText>
-
-            <Pixel x={1062} y={3743.34} size={21} color="#ff6161" />
-            <Pixel x={1047.27} y={3764.34} size={21} color="#7a99ff" round />
-            <Pixel x={1083} y={3764.34} size={21} color="#ff6161" />
-            <Pixel x={1456} y={4054.71} size={22} color="#ffac12" round />
-            <img className="product-deco-svg" src={asset('poly81.svg')} alt="" style={{ left: 'calc(1406 * var(--u))', top: 'calc(4083.29 * var(--u))', width: 'calc(30 * var(--u))', height: 'calc(30 * var(--u))' }} />
-            <Pixel x={198} y={4260.02} size={21} color="#41f89a" />
-
-            <Hl x={1229} y={3948} w={58} h={34} color="#fffbbc" />
-            <Hl x={352} y={3980} w={154} h={34} color="#fffbbc" />
-            <Hl x={1170.75} y={4124} w={209} h={34} color="#fffbbc" />
-
-            <AbsText x={198} y={3944} w={1048} className="product-copy product-copy--en product-copy--25">
-              <strong>Users can</strong>
-              <span className="product-copy-muted">
-                {' '}
-                insert various types of notes into the slots of the sound board to create their own unique sound
-                compositions. Each combination blends different sounds from nature, while adding or replacing modules
-                allows users to create new soundscapes. With an intuitive insertion system, anyone can easily and freely
-                compose their own sounds.
-              </span>
-            </AbsText>
-            <AbsText x={351.75} y={4124} w={1063.69} className="product-copy product-copy--25">
-              <strong>사용자는</strong>
-              <span className="product-copy-muted">
-                {' '}
-                다양한 형태의 노트를 사운드 보드의 슬롯에 삽입하여 자신만의 사운드 구성을 완성할 수 있습니다. 노트의
-                조합에 따라 서로 다른 자연의 소리가 어우러지며, 모듈을 추가하거나 교체하는 방식으로 새로운 사운드 풍경을
-                만들어 낼 수 있습니다. 직관적인 삽입 방식으로 누구나 쉽고 자유롭게 소리를 구성할 수 있습니다.
-              </span>
-            </AbsText>
-
-            <div className="product-usage-left" style={{ left: 'calc(136.03 * var(--u))', top: 'calc(4377.07 * var(--u))', width: 'calc(823.97 * var(--u))', height: 'calc(626.86 * var(--u))' }}>
-              <img className="product-usage-left-base" src={asset('usage-left.png')} alt="Inserting notes" draggable={false} />
-              <img className="product-usage-chip" src={asset('usage-chip.png')} alt="" style={{ left: 'calc(211.85 * var(--u))', top: 'calc(252.68 * var(--u))' }} />
-              <img className="product-usage-chip" src={asset('usage-chip.png')} alt="" style={{ left: 'calc(432.3 * var(--u))', top: 'calc(194.99 * var(--u))' }} />
-              <img className="product-usage-chip" src={asset('usage-chip.png')} alt="" style={{ left: 'calc(641.28 * var(--u))', top: 'calc(110.81 * var(--u))' }} />
-              <img className="product-usage-pink" src={asset('usage-pink.png')} alt="" style={{ left: 'calc(273.37 * var(--u))', top: 'calc(216.89 * var(--u))', width: 'calc(98.7 * var(--u))', height: 'calc(118.36 * var(--u))' }} />
-              <img className="product-usage-vec" src={asset('usage-v27.svg')} alt="" style={{ left: 'calc(258.81 * var(--u))', top: 'calc(83.36 * var(--u))', width: 'calc(153.17 * var(--u))', height: 'calc(140.43 * var(--u))' }} />
-              <img className="product-usage-vec" src={asset('usage-v26.svg')} alt="" style={{ left: 'calc(272.17 * var(--u))', top: 'calc(348.53 * var(--u))', width: 'calc(160.88 * var(--u))', height: 'calc(142 * var(--u))' }} />
+            <div className="product-title-row product-title-row--right">
+              <h2 className="product-section-title">How to use</h2>
+              <span className="product-section-num">(2)</span>
             </div>
-            <AbsImg src={asset('usage-right.png')} x={862.73} y={4341} w={1056.8} h={936.32} alt="Notes on sound board" />
-          </section>
+          </div>
 
-          {/* —— Modular Interface (3) —— */}
-          <section className="product-section">
-            <AbsText x={768} y={5635} className="product-section-title product-section-title--right" align="right" style={{ width: 'calc(1016 * var(--u))' }}>
-              Modular Interface
-            </AbsText>
-            <AbsText x={1799} y={5640} className="product-section-num">
-              (3)
-            </AbsText>
-            <Pixel x={704} y={5635} size={21} color="#41f89a" />
-            <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
-            <Pixel x={1859} y={5767} size={21} color="#8285fc" />
+          <div className="product-copy-block product-copy-block--center">
+            <p className="product-copy product-copy--en">
+              <strong>
+                <Mark color="#fffbbc">Users can</Mark>
+              </strong>{' '}
+              insert various types of notes into the slots of the sound board to create their own unique{' '}
+              <Mark color="#fffbbc">sound compositions</Mark>. Each combination blends different sounds from nature,
+              while adding or replacing modules allows users to create new soundscapes. With an intuitive insertion
+              system, anyone can easily and freely compose their own sounds.
+            </p>
+            <p className="product-copy">
+              <strong>사용자는</strong> 다양한 형태의 노트를 사운드 보드의 슬롯에 삽입하여 자신만의{' '}
+              <Mark color="#fffbbc">사운드 구성</Mark>을 완성할 수 있습니다. 노트의 조합에 따라 서로 다른 자연의 소리가
+              어우러지며, 모듈을 추가하거나 교체하는 방식으로 새로운 사운드 풍경을 만들어 낼 수 있습니다. 직관적인 삽입
+              방식으로 누구나 쉽고 자유롭게 소리를 구성할 수 있습니다.
+            </p>
+            <div className="product-pixel-cluster">
+              <Pixel color="#ffac12" round />
+              <img src={asset('poly81.svg')} alt="" className="product-deco-svg product-deco-svg--tri" />
+              <Pixel color="#41f89a" />
+            </div>
+          </div>
 
-            <AbsImg src={asset('interface.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
+          <div className="product-usage-media">
+            <figure className="product-usage-shot product-usage-shot--left">
+              <img src={asset('usage-left.png')} alt="Inserting notes into the board" draggable={false} />
+            </figure>
+            <figure className="product-usage-shot product-usage-shot--right">
+              <img src={asset('usage-right.png')} alt="Notes seated in the sound board" draggable={false} />
+            </figure>
+          </div>
+        </section>
 
-            <Hl x={111.54} y={6097} w={123} h={26} color="#daecff" />
-            <Hl x={1657.54} y={6120} w={75} h={26} color="#f1e1ff" />
-            <Hl x={1657.54} y={6265} w={46} h={26} color="#fffbbc" />
-            <Hl x={135.54} y={6297} w={101} h={26} color="#ffd1d1" />
-            <Hl x={190.54} y={6571} w={54} h={26} color="#d5ffdd" />
-            <Hl x={1619.54} y={6605} w={72} h={25} color="#fddfd6" />
+        {/* —— Modular Interface (3) —— */}
+        <section className="product-section product-interface">
+          <div className="product-section-head product-section-head--right">
+            <div className="product-pixel-cluster">
+              <Pixel color="#41f89a" />
+              <Pixel color="#ed84ff" round />
+            </div>
+            <div className="product-title-row product-title-row--right">
+              <h2 className="product-section-title">Modular Interface</h2>
+              <span className="product-section-num">(3)</span>
+            </div>
+            <Pixel color="#8285fc" className="product-pixel--end" />
+          </div>
 
-            <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6096 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6331 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6154 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6300 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
-            <img className="product-callout-curve" src={asset('callout-power.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(268 * var(--u))', height: 'calc(70 * var(--u))' }} />
-            <img className="product-callout-curve" src={asset('callout-speaker.svg')} alt="" style={{ left: 'calc(1221.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(374 * var(--u))', height: 'calc(94 * var(--u))' }} />
+          <div className="product-interface-stage">
+            <div className="product-callouts product-callouts--left">
+              {leftCallouts.map((c) => (
+                <Callout key={c.label} {...c} />
+              ))}
+            </div>
+            <figure className="product-interface-media">
+              <img src={asset('interface.png')} alt="Sound board modular interface" draggable={false} />
+            </figure>
+            <div className="product-callouts product-callouts--right">
+              {rightCallouts.map((c) => (
+                <Callout key={c.label} {...c} />
+              ))}
+            </div>
+          </div>
+        </section>
 
-            <AbsText x={115.54} y={6058} className="product-callout-ko">
-              전체 볼륨
-              <br />
-              조절 다이얼
-            </AbsText>
-            <AbsText x={1659.54} y={6116} className="product-callout-ko">
-              각 층별 볼륨
-              <br />
-              조절 다이얼
-            </AbsText>
-            <AbsText x={137.54} y={6292} className="product-callout-ko">
-              정지/재생
-              <br />
-              버튼
-            </AbsText>
-            <AbsText x={1659.54} y={6261} className="product-callout-ko">
-              울림 조절
-              <br />
-              슬라이더 바
-            </AbsText>
-            <AbsText x={195.54} y={6567} className="product-callout-ko">
-              전원
-              <br />
-              버튼
-            </AbsText>
-            <AbsText x={1622.54} y={6600} className="product-callout-ko">
-              스피커
-            </AbsText>
-          </section>
+        {/* —— Board Package (4) —— */}
+        <section className="product-section product-pack">
+          <div className="product-section-head product-section-head--left">
+            <div className="product-title-row">
+              <h2 className="product-section-title">Board Package</h2>
+              <span className="product-section-num">(4)</span>
+            </div>
+            <div className="product-pixel-cluster">
+              <Pixel color="#c6ffd0" />
+              <Pixel color="#8285fc" />
+              <Pixel color="#ffac12" round />
+              <img src={asset('poly82.svg')} alt="" className="product-deco-svg product-deco-svg--tri" />
+            </div>
+          </div>
 
-          {/* —— Board Package (4) —— */}
-          <section className="product-section">
-            <AbsText x={44} y={7091.5} className="product-section-title">
-              Board Package
-            </AbsText>
-            <AbsText x={960} y={7096.5} className="product-section-num">
-              (4)
-            </AbsText>
-            <Pixel x={909.82} y={7081} size={21} color="#c6ffd0" />
-            <Pixel x={1053.13} y={7213} size={21} color="#8285fc" />
-            <Pixel x={1642} y={7257.5} size={22} color="#ffac12" round />
-            <img className="product-deco-svg" src={asset('poly82.svg')} alt="" style={{ left: 'calc(1654 * var(--u))', top: 'calc(7223.5 * var(--u))', width: 'calc(30 * var(--u))', height: 'calc(30 * var(--u))' }} />
+          <div className="product-copy-block product-copy-block--center">
+            <p className="product-copy product-copy--en">
+              <strong>The Sound Board Package</strong> extends ASYNC’s signature{' '}
+              <Mark color="#fffbbc">triangular form</Mark> into its packaging design. Its angled opening reveals the
+              sound board while providing secure storage, and the <Mark color="#fffbbc">wave-shaped interior</Mark>{' '}
+              reflects the organic forms of nature.
+            </p>
+            <p className="product-copy">
+              <strong>사운드 보드 패키지</strong>는 ASYNC의 핵심 조형 요소인 <Mark color="#fffbbc">삼각형 구조</Mark>를
+              바탕으로 디자인되었습니다. 사선으로 열리는 구조를 통해 내부의 사운드 보드를 직관적으로 보여주며, 제품을
+              안정적으로 보관할 수 있도록 설계했습니다. <Mark color="#fffbbc">물결 형태의 내부 구조</Mark>를 통해 자연의
+              유기적인 흐름을 패키지에 담아냈습니다.
+            </p>
+            <div className="product-pixel-cluster">
+              <img src={asset('poly84.svg')} alt="" className="product-deco-svg product-deco-svg--tri-sm" />
+              <img src={asset('poly84.svg')} alt="" className="product-deco-svg product-deco-svg--tri-sm" />
+            </div>
+          </div>
 
-            <Hl x={1448.8} y={7320.5} w={284.8} h={34} color="#fffbbc" />
-            <Hl x={968} y={7465.5} w={290} h={34} color="#fffbbc" />
+          <div className="product-pack-media product-pack-media--board">
+            <figure>
+              <img src={asset('board-pack-closed.png')} alt="Board package closed" draggable={false} />
+            </figure>
+            <figure>
+              <img src={asset('board-pack-open.png')} alt="Board package open" draggable={false} />
+            </figure>
+          </div>
+        </section>
 
-            <AbsText x={658} y={7320.5} w={940} className="product-copy product-copy--en product-copy--25">
-              <strong>The Sound Board Package</strong>
-              <span className="product-copy-muted">
-                {' '}
-                extends ASYNC’s signature triangular form into its packaging design. Its angled opening reveals the sound
-                board while providing secure storage, and the wave-shaped interior reflects the organic forms of nature.
-              </span>
-            </AbsText>
-            <AbsText x={359} y={7465.5} w={1025.8} className="product-copy product-copy--25">
-              <strong>사운드 보드 패키지</strong>
-              <span className="product-copy-muted">
-                는 ASYNC의 핵심 조형 요소인 삼각형 구조를 바탕으로 디자인되었습니다. 사선으로 열리는 구조를 통해 내부의
-                사운드 보드를 직관적으로 보여주며, 제품을 안정적으로 보관할 수 있도록 설계했습니다. 물결 형태의 내부
-                구조를 통해 자연의 유기적인 흐름을 패키지에 담아냈습니다.
-              </span>
-            </AbsText>
+        {/* —— Note Package (5) —— */}
+        <section className="product-section product-pack product-pack--note">
+          <div className="product-section-head product-section-head--right">
+            <div className="product-pixel-cluster">
+              <Pixel color="#ed84ff" round />
+              <Pixel color="#bfff00" />
+              <Pixel color="#ff6060" />
+              <Pixel color="#ff6060" />
+            </div>
+            <div className="product-title-row product-title-row--right">
+              <h2 className="product-section-title">Note Package</h2>
+              <span className="product-section-num">(5)</span>
+            </div>
+          </div>
 
-            <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(336.48 * var(--u))', top: 'calc(7447.39 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
-            <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(355.5 * var(--u))', top: 'calc(7447.39 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
+          <div className="product-copy-block product-copy-block--center">
+            <p className="product-copy product-copy--en">
+              <strong>The Note Package</strong> extends ASYNC’s signature triangular form into its packaging design,
+              creating <Mark color="#ffeaea">visual consistency</Mark> with the sound board. Individual compartments
+              organize various note modules, while the unfolding cover reveals their shapes and colors. Layered colors
+              visually represent different sounds coming together to create a{' '}
+              <Mark color="#ddecff">harmonious soundscape</Mark>.
+            </p>
+            <p className="product-copy">
+              <strong>노트 패키지</strong>는 ASYNC의 핵심 조형 요소인 삼각형 구조를 패키지 디자인으로 확장하여 사운드
+              보드와의 <Mark color="#ffeaea">시각적 일관성</Mark>을 강조했습니다. 내부에는 다양한 노트를 개별적으로
+              수납하고, 펼쳐지는 덮개를 통해 각 모듈의 형태와 색상을 보여줍니다. 서로 다른 색상의 조화를 통해 개별적인
+              소리가 하나의 <Mark color="#ddecff">사운드스케이프</Mark>로 완성되는 과정을 표현합니다.
+            </p>
+            <div className="product-pixel-cluster">
+              <Pixel color="#8285fc" round />
+              <Pixel color="#ff79c5" round />
+              <img src={asset('poly83.svg')} alt="" className="product-deco-svg product-deco-svg--tri" />
+            </div>
+          </div>
 
-            <AbsImg src={asset('board-pack-closed.png')} x={53.54} y={7563.5} w={960.24} h={1201.8} alt="Board package closed" objectFit="contain" />
-            <AbsImg src={asset('board-pack-open.png')} x={995.38} y={8147.28} w={838.81} h={897.75} alt="Board package open" objectFit="contain" />
-          </section>
+          <div className="product-pack-media product-pack-media--note">
+            <figure className="product-pack-note-closed">
+              <img src={asset('note-pack-closed.png')} alt="Note package closed" draggable={false} />
+            </figure>
+            <figure className="product-pack-note-open">
+              <img src={asset('note-pack-open.png')} alt="Note package open" draggable={false} />
+            </figure>
+          </div>
+        </section>
+      </main>
 
-          {/* —— Note Package (5) —— */}
-          <section className="product-section">
-            <AbsText x={955} y={9383} className="product-section-title product-section-title--right" align="right" style={{ width: 'calc(827 * var(--u))' }}>
-              Note Package
-            </AbsText>
-            <AbsText x={1797} y={9388} className="product-section-num">
-              (5)
-            </AbsText>
-            <Pixel x={1782} y={9383} size={21} color="#ed84ff" round />
-            <Pixel x={856.78} y={9524.2} size={21} color="#bfff00" />
-            <Pixel x={886.78} y={9494} size={21} color="#ff6060" />
-            <Pixel x={907.78} y={9494} size={21} color="#ff6060" />
-            <Pixel x={300.76} y={9730.64} size={21} color="#8285fc" round />
-            <Pixel x={1248} y={9915} size={21} color="#ff79c5" round />
-            <img className="product-deco-svg" src={asset('poly83.svg')} alt="" style={{ left: 'calc(1216 * var(--u))', top: 'calc(9902 * var(--u))', width: 'calc(30 * var(--u))', height: 'calc(30 * var(--u))' }} />
-
-            <Hl x={1344} y={9611.64} w={686} h={34} color="#ffeaea" />
-            <Hl x={928} y={9717.64} w={375} h={34} color="#ddecff" />
-            <Hl x={848.54} y={9791.64} w={376} h={34} color="#ffeaea" />
-            <Hl x={170.86} y={9862.64} w={217.79} h={34} color="#ddecff" />
-
-            <AbsText x={353} y={9611.64} w={1048} className="product-copy product-copy--en product-copy--25">
-              <strong>The Note Package</strong>
-              <span className="product-copy-muted">
-                {' '}
-                extends ASYNC’s signature triangular form into its packaging design, creating visual consistency with the
-                sound board. Individual compartments organize various note modules, while the unfolding cover reveals
-                their shapes and colors. Layered colors visually represent different sounds coming together to create a
-                harmonious soundscape.
-              </span>
-            </AbsText>
-            <AbsText x={53.54} y={9791.64} w={1132.4} className="product-copy product-copy--25">
-              <strong>노트 패키지</strong>
-              <span className="product-copy-muted">
-                는 ASYNC의 핵심 조형 요소인 삼각형 구조를 패키지 디자인으로 확장하여 사운드 보드와의 시각적 일관성을
-                강조했습니다. 내부에는 다양한 노트를 개별적으로 수납하고, 펼쳐지는 덮개를 통해 각 모듈의 형태와 색상을
-                보여줍니다. 서로 다른 색상의 조화를 통해 개별적인 소리가 하나의 사운드스케이프로 완성되는 과정을
-                표현합니다.
-              </span>
-            </AbsText>
-
-            <AbsImg src={asset('note-pack-open.png')} x={660.54} y={10038.74} w={1174} h={982.82} alt="Note package open" objectFit="contain" />
-            <AbsImg
-              src={asset('note-pack-closed.png')}
-              x={78.9}
-              y={10264.28}
-              w={649.61}
-              h={391.27}
-              alt="Note package closed"
-              objectFit="cover"
-              style={{ borderRadius: 'calc(24.78 * var(--u))', overflow: 'hidden' }}
-            />
-          </section>
-
-          {/* —— Footer —— */}
-          <footer className="product-footer-block">
-            <AbsText x={44} y={68.57} className="product-footer-meta">
+      <footer className="product-footer">
+        <div className="product-footer-inner">
+          <div className="product-footer-top">
+            <p>
               Sound Object Project
               <br />
               MODULAR SOUND SYSTEM
-            </AbsText>
-            <AbsText x={507} y={68.57} className="product-footer-meta">
-              Based in Seoul, KR
-            </AbsText>
-            <AbsText x={507} y={116.91} className="product-footer-meta">
-              Email
-              <br />
-              hello@async.studio
-              <br />
-              Insta
-              <br />
-              @async.sound
-            </AbsText>
-            <AbsText x={1279} y={68.57} w={556.13} className="product-footer-meta">
-              ASYNC is a modular sound object project that explores the relationship between nature, sound, and
-              interaction. Natural sounds are translated into forms, colors, and textures, allowing each sound chip to
-              carry its own rhythm and character.
-            </AbsText>
-            <AbsText x={1279} y={160.91} w={468.98} className="product-footer-meta">
-              Through selecting and combining different sounds, ASYNC creates new soundscapes and expands the way sound
-              can be experienced.
-            </AbsText>
-            <Pixel x={1236.77} y={68.57} size={22} color="#3da3f6" />
-            <Pixel x={1214.77} y={90.57} size={22} color="#ed3d86" round />
-
-            <AbsText x={44} y={583} className="product-footer-touch">
-              Get in Touch
-            </AbsText>
-            <AbsText x={1587.09} y={583} className="product-footer-touch">
-              ©26
-            </AbsText>
-            <img className="product-deco-svg" src={asset('footer-tri.svg')} alt="" style={{ left: 'calc(820 * var(--u))', top: 'calc(597.82 * var(--u))', width: 'calc(22 * var(--u))', height: 'calc(17.98 * var(--u))' }} />
-            <Pixel x={1545} y={712} size={22} color="#bfff00" />
-          </footer>
+            </p>
+            <div>
+              <p>Based in Seoul, KR</p>
+              <p>
+                Email
+                <br />
+                hello@async.studio
+                <br />
+                Insta
+                <br />
+                @async.sound
+              </p>
+            </div>
+            <div className="product-footer-about">
+              <p>
+                ASYNC is a modular sound object project that explores the relationship between nature, sound, and
+                interaction. Natural sounds are translated into forms, colors, and textures, allowing each sound chip to
+                carry its own rhythm and character.
+              </p>
+              <p>
+                Through selecting and combining different sounds, ASYNC creates new soundscapes and expands the way sound
+                can be experienced.
+              </p>
+              <div className="product-footer-pixels">
+                <Pixel color="#3da3f6" />
+                <Pixel color="#ed3d86" round />
+              </div>
+            </div>
+          </div>
+          <div className="product-footer-bottom">
+            <p className="product-footer-touch">Get in Touch</p>
+            <img src={asset('footer-tri.svg')} alt="" className="product-footer-tri" />
+            <div className="product-footer-year">
+              <p className="product-footer-touch">©26</p>
+              <Pixel color="#bfff00" />
+            </div>
+          </div>
         </div>
-      </div>
+      </footer>
     </div>
   )
 }
