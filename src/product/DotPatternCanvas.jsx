@@ -170,13 +170,13 @@ export const DOT_PATTERN_STATE = {
       y: 0,
       aspect: 1,
       rounding: 0,
-      speed: 1,
+      speed: 2.8,
       phase: 34.14496000000121,
       scale: 110,
       cut: 18,
       visible: true,
       mouseEnabled: true,
-      mouseStrength: 50,
+      mouseStrength: 18,
       chars: '@%#*+=-:.',
       zone: 'Full canvas',
       name: 'Layer 6',
@@ -374,7 +374,8 @@ export function mountDotPattern(art, state = DOT_PATTERN_STATE, options = {}) {
     g.textBaseline = 'middle'
     const glyph = l.shape === 'Binary' || l.shape === 'ASCII'
     const chars = Array.from(l.shape === 'Binary' ? '01' : l.chars || '@')
-    const radius = Math.min(W, H) * 0.18
+    /* Smaller pointer field (was 0.18) so mouse reaction stays local/subtle */
+    const radius = Math.min(W, H) * 0.1
     const radiusSq = radius * radius
     const strength = mouse && respondsToMouse(l) ? l.mouseStrength / 100 : 0
     const density = l.density / 100
