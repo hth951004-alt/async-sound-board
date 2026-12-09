@@ -114,15 +114,15 @@ const BODY_HIGHLIGHTS = []
 const HERO_MARQUEE_LOOP_W = 2295
 /** Marquee viewport starts above artboard 0 so upward Board nudge isn’t clipped. */
 const MARQUEE_TOP = -45
-/** The Board card nudged up from Figma top: 0 (artboard Y). */
-const BOARD_Y = -40
+/** The Board card nudged up from Figma top: 0 (artboard Y); less lift = slightly lower. */
+const BOARD_Y = -28
 /** Convert artboard Y → Y inside marquee set (set origin = MARQUEE_TOP). */
 const my = (y) => y - MARQUEE_TOP
 
 function HeroCardSet() {
   return (
     <div className="product-hero-marquee-set" style={{ width: `calc(${HERO_MARQUEE_LOOP_W} * var(--u))` }}>
-      {/* The Board — slightly upward vs other cards */}
+      {/* The Board — slight upward offset vs other cards (no caption) */}
       <div
         className="product-hero-card"
         style={{
@@ -189,9 +189,6 @@ function HeroCardSet() {
 
       <AbsText x={544} y={my(241)} className="product-hero-caption product-hero-caption--ink">
         The Note Package
-      </AbsText>
-      <AbsText x={417} y={my(378 + (BOARD_Y - 0))} className="product-hero-caption product-hero-caption--ink product-hero-caption--board">
-        The Board
       </AbsText>
       <AbsText x={1256} y={my(341)} className="product-hero-caption product-hero-caption--ink">
         The Note
