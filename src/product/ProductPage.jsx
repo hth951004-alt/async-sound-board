@@ -108,7 +108,7 @@ function HeroCardSet() {
           height: 'calc(409 * var(--u))',
         }}
       >
-        <img src={asset('hero-board-v3.png')} alt="The Board" draggable={false} className="product-hero-card-fill" />
+        <img src={asset('hero-board-v4.png')} alt="The Board" draggable={false} className="product-hero-card-fill" />
       </div>
 
       {/* The Note Package */}
