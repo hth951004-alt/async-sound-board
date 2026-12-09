@@ -397,7 +397,7 @@ export default function ProductPage() {
             <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6154 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6300 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-curve" src={asset('callout-power.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(268 * var(--u))', height: 'calc(70 * var(--u))' }} />
-            <img className="product-callout-curve" src={asset('callout-speaker.svg')} alt="" style={{ left: 'calc(1221.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(374 * var(--u))', height: 'calc(94 * var(--u))' }} />
+            <img className="product-callout-curve" src={asset('callout-speaker.svg')} alt="" style={{ left: 'calc(1360 * var(--u))', top: 'calc(6530 * var(--u))', width: 'calc(233 * var(--u))', height: 'calc(92 * var(--u))' }} />
 
             <AbsText x={115.54} y={6058} className="product-callout-ko">
               전체 볼륨
@@ -424,7 +424,7 @@ export default function ProductPage() {
               <br />
               버튼
             </AbsText>
-            <AbsText x={1622.54} y={6600} className="product-callout-ko">
+            <AbsText x={1621} y={6600} className="product-callout-ko">
               <Mark color="#fddfd6">스피커</Mark>
             </AbsText>
           </section>
