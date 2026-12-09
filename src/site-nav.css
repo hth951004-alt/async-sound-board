@@ -58,7 +58,7 @@
   width: 55.717px;
   height: 13.207px;
   display: block;
-  /* Figma SVG is black — show as-is on light pill */
+  /* Logo SVG stroke bumped +0.14pt (0.15→0.29) — subtle, not a bold jump */
   filter: none;
 }
 

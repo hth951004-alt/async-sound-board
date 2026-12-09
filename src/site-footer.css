@@ -1,0 +1,68 @@
+/* Shared footer — Product Figma 2211 block */
+.site-footer {
+  box-sizing: border-box;
+  color: #111;
+  font-family: 'Google Sans Flex', 'Instrument Sans', 'Pretendard', sans-serif;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+/* About / non-artboard: own scale + block layout */
+.site-footer--page {
+  --u: calc(100vw / 1920);
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  height: calc(776 * var(--u));
+}
+
+.site-footer-abs,
+.site-footer-pixel,
+.site-footer-tri {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.site-footer-meta {
+  margin: 0;
+  font-family: 'Google Sans Flex', sans-serif;
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.4;
+  letter-spacing: calc(-0.48 * var(--u));
+  color: #111;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 16;
+}
+
+.site-footer-touch {
+  margin: 0;
+  font-family: 'Google Sans Flex', sans-serif;
+  font-size: calc(161.177 * var(--u));
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: calc(-4.8353 * var(--u));
+  color: #111;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
+}
+
+.site-footer-pixel {
+  display: block;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.site-footer-pixel--round {
+  border-radius: 50%;
+}
+
+.site-footer-tri {
+  display: block;
+  pointer-events: none;
+  max-width: none;
+}

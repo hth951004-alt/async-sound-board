@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
+import SiteFooter from '../SiteFooter.jsx'
 import SiteNav from '../SiteNav.jsx'
 import { ActiveCardProvider } from './CardStackContext'
-import { Footer } from './Footer'
 import { Hero } from './Hero'
 import { OurValues } from './sections/OurValues'
 import { Section01 } from './sections/Section01'
@@ -62,7 +62,7 @@ export default function AboutPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <SiteFooter page className="snap-footer" />
       </ActiveCardProvider>
     </div>
   )

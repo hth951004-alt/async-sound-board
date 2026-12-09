@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import SiteFooter from '../SiteFooter.jsx'
 import SiteNav from '../SiteNav.jsx'
-import '../site-nav.css'
 import DotPatternCanvas from './DotPatternCanvas.jsx'
 import './product.css'
 
@@ -558,46 +558,8 @@ export default function ProductPage() {
             />
           </section>
 
-          {/* —— Footer —— */}
-          <footer className="product-footer-block" data-reveal="up">
-            <AbsText x={44} y={68.57} className="product-footer-meta">
-              Sound Object Project
-              <br />
-              MODULAR SOUND SYSTEM
-            </AbsText>
-            <AbsText x={507} y={68.57} className="product-footer-meta">
-              Based in Seoul, KR
-            </AbsText>
-            <AbsText x={507} y={116.91} className="product-footer-meta">
-              Email
-              <br />
-              hello@async.studio
-              <br />
-              Insta
-              <br />
-              @async.sound
-            </AbsText>
-            <AbsText x={1279} y={68.57} w={556.13} className="product-footer-meta">
-              ASYNC is a modular sound object project that explores the relationship between nature, sound, and
-              interaction. Natural sounds are translated into forms, colors, and textures, allowing each sound chip to
-              carry its own rhythm and character.
-            </AbsText>
-            <AbsText x={1279} y={160.91} w={468.98} className="product-footer-meta">
-              Through selecting and combining different sounds, ASYNC creates new soundscapes and expands the way sound
-              can be experienced.
-            </AbsText>
-            <Pixel x={1236.77} y={68.57} size={22} color="#3da3f6" />
-            <Pixel x={1214.77} y={90.57} size={22} color="#ed3d86" round />
-
-            <AbsText x={44} y={583} className="product-footer-touch">
-              Get in Touch
-            </AbsText>
-            <AbsText x={1587.09} y={583} className="product-footer-touch">
-              ©26
-            </AbsText>
-            <img className="product-deco-svg" src={asset('footer-tri.svg')} alt="" style={{ left: 'calc(820 * var(--u))', top: 'calc(597.82 * var(--u))', width: 'calc(22 * var(--u))', height: 'calc(17.98 * var(--u))' }} />
-            <Pixel x={1545} y={712} size={22} color="#bfff00" />
-          </footer>
+          {/* —— Footer (shared SiteFooter) —— */}
+          <SiteFooter className="product-footer-block" reveal />
         </div>
       </div>
     </div>
