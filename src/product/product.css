@@ -284,10 +284,10 @@
 .product-copy {
   z-index: 2;
   margin: 0;
-  /* Figma body: gray Regular #868686; black lead-ins via strong */
+  /* Body copy one step thinner: gray Light 300; black lead-ins Medium 500 */
   font-family: 'Pretendard', sans-serif;
   font-size: calc(24 * var(--u));
-  font-weight: 400;
+  font-weight: 300;
   font-style: normal;
   line-height: 1.4;
   color: #868686;
@@ -306,23 +306,23 @@
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 25;
 }
 
-/* Black lead-in → semibold 600 #111 (Figma SemiBold on #111 spans) */
+/* Black lead-in → medium 500 #111 */
 .product-copy strong {
-  font-weight: 600;
+  font-weight: 500;
   font-style: normal;
   color: #111;
 }
 
 .product-copy--en strong {
   font-family: 'Google Sans Flex', sans-serif;
-  font-weight: 600;
+  font-weight: 500;
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 24;
 }
 
-/* Gray body → Regular #868686 */
+/* Gray body → Light 300 #868686 */
 .product-copy-muted {
   color: #868686;
-  font-weight: 400;
+  font-weight: 300;
   font-style: normal;
 }
 
