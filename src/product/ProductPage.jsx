@@ -389,20 +389,20 @@ export default function ProductPage() {
             <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
             <Pixel x={1859} y={5767} size={21} color="#8285fc" />
 
-            {/* Clean white-corner panel (no black cutouts); callouts are real DOM */}
-            <AbsImg src={asset('interface-v3.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
+            {/* Clean unlabeled panel (interface-v4); DOM callouts overlay */}
+            <AbsImg src={asset('interface-v4.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
 
             <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6096 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6331 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6154 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6300 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-curve" src={asset('callout-power.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(268 * var(--u))', height: 'calc(70 * var(--u))' }} />
-            {/* Pic1: leader from grille down, then right to 스피커 */}
+            {/* Speaker leader tip on grille, then right to 스피커 */}
             <img
               className="product-callout-curve"
               src={asset('callout-speaker-v3.svg')}
               alt=""
-              style={{ left: 'calc(1221.54 * var(--u))', top: 'calc(6490 * var(--u))', width: 'calc(374 * var(--u))', height: 'calc(110 * var(--u))' }}
+              style={{ left: 'calc(1191 * var(--u))', top: 'calc(6444 * var(--u))', width: 'calc(407 * var(--u))', height: 'calc(181 * var(--u))' }}
             />
 
             <AbsText x={115.54} y={6058} className="product-callout-ko">
