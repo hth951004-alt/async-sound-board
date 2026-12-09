@@ -107,11 +107,8 @@ function Highlight({ x, y, w, h, color }) {
   )
 }
 
-/** Absolute bars for sections below How to use (How to use uses inline Mark like Collection). */
+/** Absolute bars for Note Package (Board Package uses inline Mark like How to use). */
 const BODY_HIGHLIGHTS = [
-  // Board Package EN / KO
-  { x: 1448.796875, y: 7320.5, w: 284.796875, h: 34, color: '#fffbbc' },
-  { x: 968, y: 7465.5, w: 290, h: 34, color: '#fffbbc' },
   // Note Package EN / KO
   { x: 1344, y: 9611.64453125, w: 686, h: 34, color: '#ffeaea' },
   { x: 928, y: 9717.64453125, w: 375, h: 34, color: '#ddecff' },
@@ -440,8 +437,8 @@ export default function ProductPage() {
             <AbsText x={44} y={7091.5} className="product-section-title">
               Board Package
             </AbsText>
-            {/* Same left-title pattern as Collection — tighten gap to title (~15) */}
-            <AbsText x={898} y={7096.5} className="product-section-num">
+            {/* Figma (4) at x=960 — ~15px after title box (44+901); mint sits in the gap */}
+            <AbsText x={960} y={7096.5} className="product-section-num">
               (4)
             </AbsText>
             <Pixel x={909.82} y={7081} size={21} color="#c6ffd0" />
@@ -453,21 +450,23 @@ export default function ProductPage() {
               <strong>The Sound Board Package</strong>
               <span className="product-copy-muted">
                 {' '}
-                extends ASYNC’s signature triangular form into its packaging design. Its angled opening reveals the sound
-                board while providing secure storage, and the wave-shaped interior reflects the organic forms of nature.
+                extends ASYNC’s <Mark color="#fffbbc">signature triangular form</Mark> into its packaging design. Its
+                angled opening reveals the sound board while providing secure storage, and the wave-shaped interior
+                reflects the organic forms of nature.
               </span>
             </AbsText>
-            <AbsText x={359} y={7465.5} w={1025.8} className="product-copy product-copy--25">
-              <strong>사운드 보드 패키지</strong>
-              <span className="product-copy-muted">
-                는 ASYNC의 핵심 조형 요소인 삼각형 구조를 바탕으로 디자인되었습니다. 사선으로 열리는 구조를 통해 내부의
-                사운드 보드를 직관적으로 보여주며, 제품을 안정적으로 보관할 수 있도록 설계했습니다. 물결 형태의 내부
-                구조를 통해 자연의 유기적인 흐름을 패키지에 담아냈습니다.
-              </span>
-            </AbsText>
-
+            {/* Pink » = two poly84 triangles left of KO */}
             <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(336.48 * var(--u))', top: 'calc(7447.39 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
             <img className="product-deco-svg" src={asset('poly84.svg')} alt="" style={{ left: 'calc(355.5 * var(--u))', top: 'calc(7447.39 * var(--u))', width: 'calc(19.01 * var(--u))', height: 'calc(21.89 * var(--u))' }} />
+            <AbsText x={359} y={7465.5} w={1025.8} className="product-copy product-copy--25">
+              <strong>사운드 보드 패키지는</strong>
+              <span className="product-copy-muted">
+                {' '}
+                ASYNC의 <Mark color="#fffbbc">핵심 조형 요소인 삼각형 구조를</Mark> 바탕으로 디자인되었습니다. 사선으로
+                열리는 구조를 통해 내부의 사운드 보드를 직관적으로 보여주며, 제품을 안정적으로 보관할 수 있도록
+                설계했습니다. 물결 형태의 내부 구조를 통해 자연의 유기적인 흐름을 패키지에 담아냈습니다.
+              </span>
+            </AbsText>
 
             <AbsImg src={asset('board-pack-closed.png')} x={53.54} y={7563.5} w={960.24} h={1201.8} alt="Board package closed" objectFit="contain" />
             <AbsImg src={asset('board-pack-open.png')} x={995.38} y={8147.28} w={838.81} h={897.75} alt="Board package open" objectFit="contain" />
