@@ -124,8 +124,8 @@ const BODY_HIGHLIGHTS = []
 const HERO_MARQUEE_LOOP_W = 2295
 /** Marquee viewport starts above artboard 0 so upward card bleed isn’t clipped. */
 const MARQUEE_TOP = -45
-/** The Board card top aligned to artboard/page top (Figma y=0) — was -40/-28 above. */
-const BOARD_Y = 0
+/** The Board card top — 2px above artboard top. */
+const BOARD_Y = -2
 /** Convert artboard Y → Y inside marquee set (set origin = MARQUEE_TOP). */
 const my = (y) => y - MARQUEE_TOP
 
