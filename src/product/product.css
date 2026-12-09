@@ -191,7 +191,7 @@
 
 .product-section-title {
   margin: 0;
-  /* Figma 2223:557 etc — Google Sans Flex Light Italic only (oblique face from 2nd font link) */
+  /* Figma 2223:557… — Google Sans Flex Light Italic (Collection / How to use / …) */
   font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
   font-style: oblique 10deg;
@@ -227,34 +227,46 @@
 .product-copy {
   z-index: 2;
   margin: 0;
+  /* Figma body: gray Regular #868686; black lead-ins via strong */
   font-family: 'Pretendard', sans-serif;
   font-size: calc(24 * var(--u));
   font-weight: 400;
+  font-style: normal;
   line-height: 1.4;
-  color: var(--muted);
+  color: #868686;
 }
 
 .product-copy--en {
-  font-family: 'Google Sans Flex', 'Instrument Sans', 'Pretendard', sans-serif;
+  font-family: 'Google Sans Flex', sans-serif;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 24;
 }
 
 .product-copy--25 {
   font-size: calc(25 * var(--u));
 }
 
+.product-copy--en.product-copy--25 {
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 25;
+}
+
+/* Black lead-in → bold #111 (Figma SemiBold/Bold on #111 spans) */
 .product-copy strong {
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 700;
+  font-style: normal;
+  color: #111;
 }
 
 .product-copy--en strong {
-  font-family: 'Google Sans Flex', 'Instrument Sans', sans-serif;
-  font-weight: 600;
+  font-family: 'Google Sans Flex', sans-serif;
+  font-weight: 700;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 24;
 }
 
+/* Gray body → Regular #868686 */
 .product-copy-muted {
-  color: var(--muted);
+  color: #868686;
   font-weight: 400;
+  font-style: normal;
 }
 
 /* Highlighter sits UNDER glyphs (background), not a floating bar */
