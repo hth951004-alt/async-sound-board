@@ -284,13 +284,13 @@ export default function ProductPage() {
                 brings together <Mark color="#f1e1ff">the Sound Board, Object Note, and Ornament,</Mark> each inspired by
                 the forms and textures of nature. From the modular structure of the board to the sculptural details of
                 the note and the delicate colors of the ornaments, each object reflects ASYNC&apos;s visual identity.
-                Together, they extend <Mark color="#daecff">the experience of nature and sound</Mark> into everyday life.
+                Together, they extend <Mark color="#f1e1ff">the experience of nature and sound</Mark> into everyday life.
               </span>
             </AbsText>
             <AbsText x={44} y={1763} w={869.72} className="product-copy">
               <strong>ASYNC 컬렉션</strong>
               <span className="product-copy-muted">
-                은 자연의 형태와 질감에서 영감을 받은 <Mark color="#f1e1ff">사운드 보드, 오브제 노트, 오너먼트</Mark>로
+                은 자연의 형태와 질감에서 영감을 받은 <Mark color="#daecff">사운드 보드, 오브제 노트, 오너먼트</Mark>로
                 구성됩니다. 사운드 보드의 모듈형 구조부터 오브제 노트의 조형적 디테일, 오너먼트의 섬세한 색채까지 각
                 제품에는 ASYNC만의 시각적 언어가 담겨 있습니다. 이를 통해{' '}
                 <Mark color="#daecff">자연과 소리의 감각</Mark>을 일상 속 다양한 오브제로 확장합니다.
@@ -492,14 +492,14 @@ export default function ProductPage() {
                 <Mark color="#ffeaea">extends ASYNC’s signature triangular form into its packaging design</Mark>, creating
                 visual consistency with the sound board. Individual compartments organize various note modules, while the
                 unfolding cover reveals their shapes and colors. Layered colors visually represent{' '}
-                <Mark color="#ddecff">different sounds coming together</Mark> to create a harmonious soundscape.
+                <Mark color="#ffeaea">different sounds coming together</Mark> to create a harmonious soundscape.
               </span>
             </AbsText>
             <AbsText x={53.54} y={9791.64} w={1132.4} className="product-copy product-copy--25">
               <strong>노트 패키지는</strong>
               <span className="product-copy-muted">
                 {' '}
-                ASYNC의 핵심 조형 요소인 <Mark color="#ffeaea">삼각형 구조를 패키지 디자인으로 확장하여</Mark> 사운드
+                ASYNC의 핵심 조형 요소인 <Mark color="#ddecff">삼각형 구조를 패키지 디자인으로 확장하여</Mark> 사운드
                 보드와의 시각적 일관성을 강조했습니다. 내부에는 다양한 노트를 개별적으로 수납하고, 펼쳐지는 덮개를 통해
                 각 모듈의 형태와 색상을 보여줍니다. <Mark color="#ddecff">서로 다른 색상의 조화를</Mark> 통해 개별적인
                 소리가 하나의 사운드스케이프로 완성되는 과정을 표현합니다.
