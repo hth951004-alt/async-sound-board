@@ -109,15 +109,18 @@
 .product-hero-title {
   z-index: 2;
   margin: 0;
-  font-family: 'Google Sans Flex', 'Instrument Sans', sans-serif;
+  /* Figma 2223:79 — Google Sans Flex Light, 571.088 / lh 1.4 / ls -17.1326 / #111 */
+  font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
+  font-style: normal;
   font-size: calc(571.088 * var(--u));
   line-height: 1.4;
-  letter-spacing: calc(-17.13 * var(--u));
+  letter-spacing: calc(-17.1326 * var(--u));
   text-transform: capitalize;
-  color: var(--ink);
+  color: #111;
   white-space: nowrap;
   pointer-events: none;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144, 'slnt' 0;
 }
 
 .product-hero-card {
@@ -180,15 +183,18 @@
 
 .product-section-title {
   margin: 0;
-  font-family: 'Google Sans Flex', 'Instrument Sans', sans-serif;
+  /* Figma 2223:557 etc — Google Sans Flex Light Italic, 144 / lh 1.15 / ls -4.32 / #111 */
+  font-family: 'Google Sans Flex', sans-serif;
   font-weight: 300;
-  font-style: italic;
+  /* Variable font: max slant axis (−10) via oblique 10deg */
+  font-style: oblique 10deg;
   font-size: calc(144 * var(--u));
   line-height: 1.15;
   letter-spacing: calc(-4.32 * var(--u));
-  color: var(--ink);
+  color: #111;
   white-space: nowrap;
   pointer-events: none;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
 }
 
 .product-section-title--right {
@@ -197,14 +203,17 @@
 
 .product-section-num {
   margin: 0;
-  font-family: 'Google Sans Flex', 'Instrument Sans', sans-serif;
+  /* Figma 2224:300 etc — Google Sans Flex Regular, 66 / lh 1.15 / ls -1.98 / #111 */
+  font-family: 'Google Sans Flex', sans-serif;
   font-weight: 400;
+  font-style: normal;
   font-size: calc(66 * var(--u));
   line-height: 1.15;
   letter-spacing: calc(-1.98 * var(--u));
-  color: var(--ink);
+  color: #111;
   white-space: nowrap;
   pointer-events: none;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 66, 'slnt' 0;
 }
 
 .product-copy {
@@ -388,24 +397,30 @@
 
 .product-footer-meta {
   margin: 0;
-  font-family: 'Google Sans Flex', 'Instrument Sans', sans-serif;
+  /* Figma 2211:342 — Google Sans Flex Regular 16 / lh 1.4 / ls -0.48 */
+  font-family: 'Google Sans Flex', sans-serif;
   font-size: calc(16 * var(--u));
   font-weight: 400;
+  font-style: normal;
   line-height: 1.4;
   letter-spacing: calc(-0.48 * var(--u));
-  color: var(--ink);
+  color: #111;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 16, 'slnt' 0;
 }
 
 .product-footer-touch {
   margin: 0;
-  font-family: 'Google Sans Flex', 'Instrument Sans', sans-serif;
+  /* Figma 2211:339 — Google Sans Flex Regular 161.177 / lh 1.2 / ls -4.8353 */
+  font-family: 'Google Sans Flex', sans-serif;
   font-size: calc(161.177 * var(--u));
   font-weight: 400;
+  font-style: normal;
   line-height: 1.2;
-  letter-spacing: calc(-4.835 * var(--u));
-  color: var(--ink);
+  letter-spacing: calc(-4.8353 * var(--u));
+  color: #111;
   white-space: nowrap;
   pointer-events: none;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144, 'slnt' 0;
 }
 
 .product-mark {
