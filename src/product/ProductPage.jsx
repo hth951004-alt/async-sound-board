@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SiteNav from '../SiteNav.jsx'
 import '../site-nav.css'
+import DotPatternCanvas from './DotPatternCanvas.jsx'
 import './product.css'
 
 /** Figma 2211:297 — Slide 16:9 - 456 */
@@ -114,7 +115,8 @@ export default function ProductPage() {
         >
           {/* —— Hero (1080) —— */}
           <section className="product-hero-block">
-            <AbsImg src={asset('hero-bg.png')} x={-116} y={-41} w={2036} h={1257} alt="" className="product-hero-bg" />
+            {/* Dot pattern canvas (Layer 6 Fractal #f1c9fe) — full-bleed behind hero; SiteNav stays above */}
+            <DotPatternCanvas className="product-hero-bg product-hero-dot-canvas" />
             {/* Figma 2223:79 — right edge at 50%+916 (=1876), translateX(-100%). Web GSF advances
                 narrower than Figma; scaleX restores left ink (~72) without moving other sections. */}
             <AbsText x={1876} y={437} className="product-hero-title">

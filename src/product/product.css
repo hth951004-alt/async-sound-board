@@ -42,7 +42,8 @@
 .product-hero-card,
 .product-reed-label,
 .product-birds-label,
-.product-footer-block {
+.product-footer-block,
+.product-hero-dot-canvas {
   position: absolute;
   box-sizing: border-box;
 }
@@ -107,6 +108,18 @@
 
 .product-hero-bg {
   z-index: 0;
+}
+
+/* Full-bleed Dot pattern behind hero content; below SiteNav (z-index 100+) */
+.product-hero-dot-canvas {
+  left: calc(-116 * var(--u));
+  top: calc(-41 * var(--u));
+  width: calc(2036 * var(--u));
+  height: calc(1257 * var(--u));
+  display: block;
+  pointer-events: auto;
+  /* Cover letterboxed 4:3 art without gaps when canvas CSS size ≠ 1024×768 */
+  object-fit: cover;
 }
 
 .product-hero-title {
