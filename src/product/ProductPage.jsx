@@ -389,15 +389,21 @@ export default function ProductPage() {
             <Pixel x={746} y={5635} size={21} color="#ed84ff" round />
             <Pixel x={1859} y={5767} size={21} color="#8285fc" />
 
-            {/* Device-only photo — callout text/Marks are real DOM (not baked) */}
-            <AbsImg src={asset('interface.png')} x={405.54} y={5920} w={1122} h={641} alt="Modular interface" objectFit="contain" />
+            {/* Device photo with bottom bezel (grille not cropped); callouts are real DOM */}
+            <AbsImg src={asset('interface-v3.png')} x={405.54} y={5920} w={1122} h={693.5} alt="Modular interface" objectFit="contain" />
 
             <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6096 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-left.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6331 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6154 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-line-img" src={asset('callout-right.svg')} alt="" style={{ left: 'calc(1438.54 * var(--u))', top: 'calc(6300 * var(--u))', width: 'calc(197.5 * var(--u))' }} />
             <img className="product-callout-curve" src={asset('callout-power.svg')} alt="" style={{ left: 'calc(267.54 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(268 * var(--u))', height: 'calc(70 * var(--u))' }} />
-            <img className="product-callout-curve" src={asset('callout-speaker.svg')} alt="" style={{ left: 'calc(1360 * var(--u))', top: 'calc(6530 * var(--u))', width: 'calc(233 * var(--u))', height: 'calc(92 * var(--u))' }} />
+            {/* Pic1: vertical down from grille, then right to 스피커 — mirrored speaker SVG */}
+            <img
+              className="product-callout-curve"
+              src={asset('callout-speaker-v3.svg')}
+              alt=""
+              style={{ left: 'calc(1361 * var(--u))', top: 'calc(6526 * var(--u))', width: 'calc(236 * var(--u))', height: 'calc(94 * var(--u))' }}
+            />
 
             <AbsText x={115.54} y={6058} className="product-callout-ko">
               전체 볼륨
@@ -424,7 +430,7 @@ export default function ProductPage() {
               <br />
               버튼
             </AbsText>
-            <AbsText x={1621} y={6600} className="product-callout-ko">
+            <AbsText x={1620} y={6605} className="product-callout-ko">
               <Mark color="#fddfd6">스피커</Mark>
             </AbsText>
           </section>
