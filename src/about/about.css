@@ -136,7 +136,6 @@ html.about-route #root {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  isolation: isolate;
   /* How much of a passed card's top edge stays visible, stacked under the
      current front card — see --peek-idx (set per card, 0-based by card
      number) on .stack-card__bg/__inner below. Card 01 itself still
@@ -259,29 +258,25 @@ html.about-route #root {
   left: -1px;
   z-index: 0;
   pointer-events: none;
-  /* Glass stack: every card (peeking + front) stays at 80% fill + blur so
-     risen cards layer over each other instead of going fully opaque. */
-  --bg-alpha: 0.8;
+  /* Layer opacity (not only rgba) so lower-card photos reliably composite
+     through peeks — rgba alone was reading as flat tint slabs. */
+  opacity: 0.8;
   background: linear-gradient(
     180deg,
-    rgba(var(--tint), var(--bg-alpha)) 0%,
-    rgba(255, 255, 255, var(--bg-alpha)) 100%
+    rgb(var(--tint)) 0%,
+    rgb(255, 255, 255) 100%
   );
-  box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.07);
+  box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.0875); /* /0.8 so pre-opacity matches */
   transform: translate3d(0, var(--rise, 0), 0);
-  /* Figma stack slides use ~47px backdrop blur for the glass edge. */
   -webkit-backdrop-filter: blur(48px);
   backdrop-filter: blur(48px);
   transition:
     transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
-    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
-    --bg-alpha 0.3s ease;
+    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
 }
 
-/* Front card stays glass too — same 80% + blur as peeking siblings so
-   the upward rise/stack reads as translucent layers, not solid sheets. */
 .stack-card__bg--visible {
-  --bg-alpha: 0.8;
+  opacity: 0.8;
   -webkit-backdrop-filter: blur(48px);
   backdrop-filter: blur(48px);
 }
@@ -471,26 +466,36 @@ html.about-route #root {
 /* Everything in a card except its number/title header — see
    Section01/02/03/OurValues.tsx. display:contents means this wrapper
    generates no box of its own, so its children's own position:absolute
-   still resolves against .band exactly as if this div weren't there;
-   the only thing it exists for is to give "hide everything but the
-   header" one shared element to target below. visibility is inherited
-   even through a display:contents box, so setting it here reaches every
-   child regardless of their own box type. */
+   still resolves against .band exactly as if this div weren't there. */
 .band-body {
   display: contents;
 }
 
-/* Before a card has risen even once (the first-screen peeking state),
-   its body is invisible outright — not just covered by a translucent,
-   blurred background. Blur alone softens whatever is behind the active
-   card's own background but never fully erases it (see .stack-card__bg
-   above); the only sure fix is to never let the body exist on screen in
-   that state at all. Once risen (.stack-card--risen, set in
-   StackSection/OurValues from the same step the rise transform itself
-   uses), the body shows normally and stays shown even while a later
-   card is in front of it — only z-index, not this rule, hides it then. */
-.stack-card:not(.stack-card--risen) .band-body {
+/* Peeking cards: keep SECTION PHOTOS painted so higher glass layers can
+   backdrop-blur them (overlapping photo bleed). Hide only copy/UI chrome
+   until the card has risen — otherwise peeks read as flat tint slabs. */
+.stack-card:not(.stack-card--risen) .band-body .copy,
+.stack-card:not(.stack-card--risen) .band-body .sec01-name,
+.stack-card:not(.stack-card--risen) .band-body .sec01-en,
+.stack-card:not(.stack-card--risen) .band-body .sec01-kr,
+.stack-card:not(.stack-card--risen) .band-body .sec02-caption,
+.stack-card:not(.stack-card--risen) .band-body .sec03-quote,
+.stack-card:not(.stack-card--risen) .band-body .sec03-squares,
+.stack-card:not(.stack-card--risen) .band-body .sec04-copy,
+.stack-card:not(.stack-card--risen) .band-body .sec04-caption,
+.stack-card:not(.stack-card--risen) .band-body .step {
   visibility: hidden;
+}
+
+/* Media stays visible while peeking (and after rise). */
+.stack-card:not(.stack-card--risen) .band-body .sec01-bucket,
+.stack-card:not(.stack-card--risen) .band-body .sec01-portrait,
+.stack-card:not(.stack-card--risen) .band-body .sec02-whale,
+.stack-card:not(.stack-card--risen) .band-body .sec02-wave,
+.stack-card:not(.stack-card--risen) .band-body .sec02-leaf,
+.stack-card:not(.stack-card--risen) .band-body .sec03-recording,
+.stack-card:not(.stack-card--risen) .band-body .sec03-water {
+  visibility: visible;
 }
 
 /* Section number/title size, converted off the real Figma measurement
@@ -714,6 +719,17 @@ html.about-route #root {
   z-index: 1;
 }
 
+/* While peeking, pull media into the upper band so overlying glass
+   strips read photo texture (risen layout keeps Figma tops above). */
+.stack-card:not(.stack-card--risen) .sec01-bucket {
+  top: 8%;
+  height: 55%;
+}
+.stack-card:not(.stack-card--risen) .sec01-portrait {
+  top: 0;
+  height: 100%;
+}
+
 /* white-space:nowrap (see .name-heading) does the actual single-line
    work; width here only needs to roughly bound the box, never to force
    a wrap. */
@@ -774,6 +790,15 @@ html.about-route #root {
   height: 35.3%;
 }
 
+.stack-card:not(.stack-card--risen) .sec02-whale {
+  top: 0;
+  height: 70%;
+}
+.stack-card:not(.stack-card--risen) .sec02-wave,
+.stack-card:not(.stack-card--risen) .sec02-leaf {
+  top: 0;
+}
+
 .sec02-copy {
   left: 56.5%;
   top: 62.6%;
@@ -808,6 +833,14 @@ html.about-route #root {
   top: 62.1%;
   width: 13.4%;
   height: 29.3%;
+}
+
+.stack-card:not(.stack-card--risen) .sec03-recording {
+  top: 5%;
+  height: 70%;
+}
+.stack-card:not(.stack-card--risen) .sec03-water {
+  top: 40%;
 }
 
 .sec03-quote {
@@ -1382,11 +1415,6 @@ html.about-route #root {
     /* Keep 80% glass fill; drop expensive blur on narrow/mobile GPUs. */
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: linear-gradient(
-      180deg,
-      rgba(var(--tint), 0.8) 0%,
-      rgba(255, 255, 255, 0.8) 100%
-    );
   }
 
   /* Everything — every section's 2-column fallback from 1100px,
