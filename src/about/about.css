@@ -185,19 +185,12 @@ html.about-route #root {
 .hero-layer {
   position: absolute;
   inset: 0;
-  /* Overrides inset's implied bottom:0 — see --hero-h on .cards-stage.
-     Hero's own content (title/paragraphs) is laid out against THIS
-     height, not the full 100svh stage, so it never reaches down into
-     where the four peeking bands start. */
-  height: var(--hero-h, 42svh);
+  /* Full stage height so Figma left/top % (1920×1080) map 1:1. Peeking
+     cards sit above via z-index; --hero-h still drives their rest layout. */
+  height: 100%;
   z-index: 0;
-  /* Very light dot grid, 48px apart — decorative, meant to be barely
-     noticeable against the near-white background. */
-  background-image: radial-gradient(
-    rgba(17, 17, 17, 0.07) 1px,
-    transparent 1.5px
-  );
-  background-size: 48px 48px;
+  /* Figma opening is flat #fafafa — no dot grid on the hero plane. */
+  background: transparent;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -670,32 +663,56 @@ html.about-route #root {
 .sec04-num { right: 2.3%; top: 1.5%; }
 
 /* ---------------------------------------------------------------------- */
-/* Hero */
+/* Hero — Figma 2289:89–91 on 1920×1080 (node 2025:2957 opening)         */
 /* ---------------------------------------------------------------------- */
 
 .hero-title {
-  left: 2.3%;
-  top: 12.5%;
-  width: 45.7%;
-  color: #9b9b99;
-  /* Sized to fit "From Nature To Sound" on one line within this box's
-     own 45.7% width, not forced there with white-space:nowrap (which
-     would just let it overflow the box instead of actually fitting). */
-  font-size: clamp(1.4rem, 3.6vw, 4.2rem);
-  line-height: 1.05;
+  left: 2.288%; /* 43.93 / 1920 */
+  top: 12.78%; /* 138.02 / 1080 */
+  margin: 0;
+  color: #303e40;
+  font-family: "Google Sans Flex", "Manrope", sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.4rem, 5vw, 6rem); /* 96px @ 1920 */
+  font-style: normal;
+  font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
+  letter-spacing: -0.05em; /* -4.8px @ 96 */
+  line-height: 1.4;
+  text-transform: capitalize;
+  white-space: nowrap;
 }
 
 .hero-copy {
-  left: 66.6%;
-  top: 15.1%;
-  width: 31.6%;
+  left: 66.61%; /* (66.67% of 1920 - 1.33) / 1920 */
+  top: 15.44%; /* 166.76 / 1080 */
+  width: 31.55%; /* 605.781 / 1920 */
+  gap: 1.15vw; /* ~22px @ 1920 — EN→KR gap from Figma tops */
+  color: #303e40;
 }
 
-/* EN's own width matches the container (31.6%, 3 lines); KR's Figma
-   target (29.6%) is narrower, expressed as a share of the container
-   so font-size never has to move to hit the line count. */
 .hero-copy .kr {
-  width: 93.7%;
+  width: 93.75%; /* 568.047 / 605.781 */
+}
+
+.hero-body-en {
+  margin: 0;
+  color: #303e40;
+  font-family: "Google Sans Flex", "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: clamp(0.875rem, 1.0417vw, 1.25rem); /* 20px @ 1920 */
+  font-style: normal;
+  font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
+  letter-spacing: -0.03em; /* -0.6px @ 20 */
+  line-height: 1.4;
+}
+
+.hero-body-kr {
+  margin: 0;
+  color: #303e40;
+  font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 */
+  font-weight: 400;
+  letter-spacing: -0.03em; /* -0.54px @ 18 */
+  line-height: 1.5;
 }
 
 /* ---------------------------------------------------------------------- */
