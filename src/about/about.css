@@ -661,7 +661,7 @@ html.about-route #root {
 
 .hero-title {
   left: 2.288%; /* 43.93 / 1920 */
-  top: 12.78%; /* 138.02 / 1080 */
+  top: 12.78%; /* 138.02 / 1080 — aligned with .hero-copy */
   margin: 0;
   color: #303e40;
   font-family: "Google Sans Flex", "Manrope", sans-serif;
@@ -671,15 +671,16 @@ html.about-route #root {
   font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
   letter-spacing: -0.05em; /* -4.8px @ 96 */
   line-height: 1.4;
-  text-transform: capitalize;
+  text-transform: none;
   white-space: nowrap;
 }
 
 .hero-copy {
   left: 66.61%; /* (66.67% of 1920 - 1.33) / 1920 */
-  top: 15.44%; /* 166.76 / 1080 */
+  /* Screenshot: EN block top flush with title top */
+  top: 12.78%;
   width: 31.55%; /* 605.781 / 1920 */
-  gap: 1.15vw; /* ~22px @ 1920 — EN→KR gap from Figma tops */
+  gap: 1.15vw; /* ~22px @ 1920 — EN→KR gap */
   color: #303e40;
 }
 

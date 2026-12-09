@@ -22,7 +22,7 @@ export function Hero() {
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
           className="band__el hero-title"
         >
-          From Nature to Sound
+          From Nature To Sound
         </motion.h1>
 
         <div className="band__el band__el--r copy hero-copy">

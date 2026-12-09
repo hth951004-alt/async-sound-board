@@ -58,7 +58,7 @@
   width: 55.717px;
   height: 13.207px;
   display: block;
-  /* Logo SVG stroke bumped +0.14pt (0.15→0.29) — subtle, not a bold jump */
+  /* Logo SVG stroke 0.39 (subtle thicken vs original 0.15) */
   filter: none;
 }
 
