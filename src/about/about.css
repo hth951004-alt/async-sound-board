@@ -136,6 +136,9 @@ html.about-route #root {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  /* Shared stacking group so risen .stack-card__bg backdrop-filter can
+     sample sibling cards underneath. */
+  isolation: isolate;
   /* How much of a passed card's top edge stays visible, stacked under the
      current front card — see --peek-idx (set per card, 0-based by card
      number) on .stack-card__bg/__inner below. Card 01 itself still
@@ -204,12 +207,11 @@ html.about-route #root {
 .stack-card {
   position: absolute;
   inset: 0;
-  /* clip (not only hidden): keep peek media from painting into the hero
-     above the card’s top edge — backdrop-filter on __bg can otherwise
-     let transformed descendants escape overflow:hidden. */
-  overflow: clip;
-  contain: paint;
-  clip-path: inset(0);
+  /* overflow must stay visible here: overflow/clip/contain on this node
+     creates a backdrop root and kills .stack-card__bg backdrop-filter
+     (it can no longer sample sibling cards underneath). Media is clipped
+     on .stack-card__inner instead. */
+  overflow: visible;
 }
 
 /* Must carry the exact same --rise transform as .stack-card__inner (not
@@ -257,7 +259,9 @@ html.about-route #root {
 
 .stack-card__bg {
   position: absolute;
-  top: calc(var(--peek, 0px) * var(--peek-idx, 0) - 1px);
+  /* Rise via top (not transform): transform+backdrop-filter on the same
+     node fails to sample sibling cards under .cards-stage overflow. */
+  top: calc(var(--peek, 0px) * var(--peek-idx, 0) - 1px + var(--rise, 0svh));
   right: -1px;
   bottom: -1px;
   left: -1px;
@@ -271,11 +275,10 @@ html.about-route #root {
     rgba(255, 255, 255, var(--bg-alpha)) 100%
   );
   box-shadow: 0 -8px 20px rgba(18, 18, 18, 0.07);
-  transform: translate3d(0, var(--rise, 0), 0);
+  transform: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   transition:
-    transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     --bg-alpha 0.3s ease;
 }
@@ -284,11 +287,11 @@ html.about-route #root {
   --bg-alpha: 0.8;
 }
 
-/* Blur only once cards have risen and stack/overlap on scroll — not at rest. */
+/* Soft frost only once cards have risen and overlap — not at rest. */
 .stack-card--risen > .stack-card__bg,
-.stack-card--risen > .stack-card__bg--visible {
-  -webkit-backdrop-filter: blur(48px) saturate(1.1);
-  backdrop-filter: blur(48px) saturate(1.1);
+.stack-card--risen > .stack-card__bg.stack-card__bg--visible {
+  -webkit-backdrop-filter: blur(20px) saturate(1.08);
+  backdrop-filter: blur(20px) saturate(1.08);
 }
 
 /* Hero is outside the useCardRise rise/retire cycle entirely (it's not a
@@ -317,13 +320,12 @@ html.about-route #root {
   top: calc(var(--peek, 0px) * var(--peek-idx, 0));
   height: calc(100svh - var(--peek, 0px) * var(--peek-idx, 0));
   width: 100%;
-  /* Clips this card's own box — not the sticky ancestor above it, which
-     must stay unclipped for position:sticky to keep working. Any body
-     content taller than this card's own height (an oversized image, say)
-     is cut off here instead of bleeding past this card's edges into a
-     peeking band above or below it. */
+  /* Clip media to this risen/peeking sheet so photos never paint into
+     the hero above the card top — without putting overflow on .stack-card
+     (that would break backdrop-filter on __bg). */
   overflow: clip;
   contain: paint;
+  clip-path: inset(0);
   transform: translate3d(0, var(--rise, 0), 0);
   transition:
     transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
