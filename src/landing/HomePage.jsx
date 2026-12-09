@@ -118,56 +118,55 @@ const LEAF_VIDEO = `${import.meta.env.BASE_URL}landing/leaf-bg.mp4`
 const STONE_VIDEO = `${import.meta.env.BASE_URL}landing/stone-bg.mp4`
 const WAVE_VIDEO = `${import.meta.env.BASE_URL}landing/wave-bg.mp4`
 
-/** Colored 22px squares — Figma 1855:336…380 */
+/** Colored 22px pixels — Figma 2156:1803…1850 (circles via rounded-[331px]; opacities from frame) */
 const PIXELS = [
-  { color: '#41f89a', x: 206.47, y: 160, group: 'left-top-h' },
-  { color: '#41f89a', x: 284.01, y: 196.08 },
-  { color: '#41f89a', x: 579.01, y: 218.08 },
-  { color: '#41f89a', x: 556.62, y: 487.72 },
+  { color: '#41f89a', x: 206.47, y: 160, group: 'left-top-h', circle: true, opacity: 0.36 },
+  { color: '#41f89a', x: 284.01, y: 196.08, circle: true, opacity: 0.36 },
+  { color: '#41f89a', x: 579.01, y: 218.08, circle: true },
+  { color: '#41f89a', x: 556.62, y: 487.72, circle: true },
   { color: '#8285fc', x: 421, y: 582.49, group: 'left-mid-stack' },
-  { color: '#6055fc', x: 243.66, y: 545.66 },
-  { color: '#6055fc', x: 1679.65, y: 229.19, group: 'right-top-h' },
-  { color: '#f48f5f', x: 104.79, y: 816.09, group: 'left-low-h' },
+  { color: '#6055fc', x: 243.66, y: 545.66, circle: true, opacity: 0.36 },
+  { color: '#6055fc', x: 1679.65, y: 229.19, group: 'right-top-h', circle: true, opacity: 0.36 },
+  { color: '#f48f5f', x: 104.79, y: 816.09, group: 'left-low-h', opacity: 0.36 },
   { color: '#e6fc5a', x: 616.81, y: 932.5, group: 'low-center-h' },
-  { color: '#f34a86', x: 126.79, y: 816.09, group: 'left-low-h' },
-  { color: '#e6fc5a', x: 638.81, y: 932.5, group: 'low-center-h' },
-  { color: '#37fec4', x: 733.96, y: 950.5 },
-  { color: '#4f45ff', x: 1206.15, y: 951.99 },
+  { color: '#f34a86', x: 126.79, y: 816.09, group: 'left-low-h', circle: true, opacity: 0.36 },
+  { color: '#e6fc5a', x: 638.81, y: 932.5, group: 'low-center-h', circle: true },
+  { color: '#37fec4', x: 733.96, y: 950.5, circle: true },
+  { color: '#4f45ff', x: 1206.15, y: 951.99, circle: true },
   { color: '#36cdff', x: 1608.87, y: 400.84, group: 'right-mid-v' },
-  { color: '#51fcd0', x: 1499, y: 875.25 },
+  { color: '#51fcd0', x: 1499, y: 875.25, circle: true },
   { color: '#51fcd0', x: 1500.25, y: 739 },
-  { color: '#f98d5b', x: 1676.59, y: 564.34 },
-  { color: '#f98d5b', x: 601, y: 867 },
-  { color: '#5a51f8', x: 1698.59, y: 564.34 },
+  { color: '#f98d5b', x: 1676.59, y: 564.34, circle: true },
+  { color: '#f98d5b', x: 601, y: 867, circle: true },
+  { color: '#5a51f8', x: 1698.59, y: 564.34, circle: true, opacity: 0.36 },
   { color: '#5a51f8', x: 801, y: 243 },
-  { color: '#e7fa4b', x: 1303.27, y: 621, group: 'center-right-h3' },
-  { color: '#e7fa4b', x: 1701.65, y: 229.19, group: 'right-top-h' },
-  { color: '#ef196d', x: 1325.27, y: 621, group: 'center-right-h3' },
-  { color: '#ef196d', x: 1679.65, y: 251.19 },
-  { color: '#27baf8', x: 1347.27, y: 621, group: 'center-right-h3' },
+  { color: '#e7fa4b', x: 1303.27, y: 621, group: 'center-right-h3', circle: true },
+  { color: '#e7fa4b', x: 1701.65, y: 229.19, group: 'right-top-h', circle: true, opacity: 0.36 },
+  { color: '#ef196d', x: 1325.27, y: 621, group: 'center-right-h3', circle: true },
+  { color: '#ef196d', x: 1679.65, y: 251.19, circle: true, opacity: 0.36 },
+  { color: '#27baf8', x: 1347.27, y: 621, group: 'center-right-h3', circle: true },
   { color: '#27baf8', x: 1381.82, y: 487.58 },
-  { color: '#3df4c6', x: 1381.82, y: 274.51 },
-  { color: '#ed3d86', x: 1241, y: 149 },
-  { color: '#f0915d', x: 1207.02, y: 127 },
-  { color: '#3efa9d', x: 1499, y: 133 },
-  { color: '#27baf8', x: 1302, y: 410.02 },
-  { color: '#3bc7fa', x: 1697.88, y: 812.28, group: 'right-low-h4' },
-  { color: '#34fba1', x: 1758, y: 812.28, group: 'right-low-h4' },
-  { color: '#46facb', x: 1758, y: 834.28, group: 'right-low-v' },
-  { color: '#46facb', x: 830, y: 272 },
-  { color: '#f14a86', x: 1719.88, y: 812.28, group: 'right-low-h4' },
-  { color: '#5b58fe', x: 1780, y: 812.28, group: 'right-low-h4' },
-  { color: '#fb9762', x: 1619.87, y: 970.86 },
-  { color: '#ecfe7f', x: 1608.87, y: 422.84, group: 'right-mid-v' },
-  { color: '#e6fc5a', x: 1087, y: 856.28 },
-  { color: '#f77938', x: 493, y: 838.09, group: 'left-low-v' },
-  { color: '#f77938', x: 493, y: 860.09, group: 'left-low-v' },
-  { color: '#eafd87', x: 421, y: 604.49, group: 'left-mid-stack' },
-  { color: '#41f89a', x: 228.47, y: -11 },
-  { color: '#41f89a', x: 284.01, y: 218.08, group: 'left-top-h3' },
-  { color: '#f53b7b', x: 184.47, y: 160, group: 'left-top-h' },
-  { color: '#f53b7b', x: 262.01, y: 218.08, group: 'left-top-h3' },
-  { color: '#4d48f6', x: 240.01, y: 218.08, group: 'left-top-h3' },
+  { color: '#3df4c6', x: 1381.82, y: 274.51, circle: true },
+  { color: '#ed3d86', x: 1241, y: 149, opacity: 0.36 },
+  { color: '#f0915d', x: 1207.02, y: 127, circle: true, opacity: 0.36 },
+  { color: '#3efa9d', x: 1499, y: 133, opacity: 0.36 },
+  { color: '#27baf8', x: 1302, y: 410.02, circle: true },
+  { color: '#3bc7fa', x: 1697.88, y: 812.28, group: 'right-low-h4', circle: true },
+  { color: '#34fba1', x: 1758, y: 812.28, group: 'right-low-h4', circle: true, opacity: 0.36 },
+  { color: '#46facb', x: 1758, y: 834.28, group: 'right-low-v', opacity: 0.24 },
+  { color: '#46facb', x: 830, y: 272, circle: true },
+  { color: '#f14a86', x: 1719.88, y: 812.28, group: 'right-low-h4', circle: true, opacity: 0.7 },
+  { color: '#5b58fe', x: 1780, y: 812.28, group: 'right-low-h4', circle: true, opacity: 0.14 },
+  { color: '#fb9762', x: 1619.87, y: 970.86, circle: true, opacity: 0.36 },
+  { color: '#ecfe7f', x: 1608.87, y: 422.84, group: 'right-mid-v', circle: true },
+  { color: '#e6fc5a', x: 1087, y: 856.28, circle: true },
+  { color: '#f77938', x: 493, y: 838.09, group: 'left-low-v', circle: true },
+  { color: '#f77938', x: 493, y: 860.09, group: 'left-low-v', circle: true },
+  { color: '#eafd87', x: 421, y: 604.49, group: 'left-mid-stack', circle: true },
+  { color: '#41f89a', x: 284.01, y: 218.08, group: 'left-top-h3', circle: true, opacity: 0.36 },
+  { color: '#f53b7b', x: 184.47, y: 160, group: 'left-top-h', circle: true, opacity: 0.08 },
+  { color: '#f53b7b', x: 262.01, y: 218.08, group: 'left-top-h3', circle: true, opacity: 0.36 },
+  { color: '#4d48f6', x: 240.01, y: 218.08, group: 'left-top-h3', opacity: 0.36 },
 ]
 
 const PIXEL_GROUP_INDEX = new Map()
@@ -542,7 +541,7 @@ export default function HomePage() {
         const keep = 1 - themeFade
         el.style.left = `${px.x + d.x + mag.x}px`
         el.style.top = `${px.y + d.y + mag.y}px`
-        el.style.opacity = String(intro * keep)
+        el.style.opacity = String(intro * keep * (px.opacity ?? 1))
         el.style.transform = `scale(${scale})`
         el.style.visibility = 'visible'
       }
@@ -614,7 +613,7 @@ export default function HomePage() {
             ref={(el) => {
               pixelRefs.current[i] = el
             }}
-            className="home-pixel"
+            className={px.circle ? 'home-pixel home-pixel--circle' : 'home-pixel'}
             style={{
               left: px.x,
               top: px.y,

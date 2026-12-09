@@ -247,6 +247,10 @@
   will-change: left, top, transform, opacity;
 }
 
+.home-pixel--circle {
+  border-radius: 50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-tri,
   .home-circle,
