@@ -358,13 +358,34 @@ html.about-route #root {
 }
 
 /* Overlapped lower cards (risen, then covered): slightly more open tint
-   so the front frost can blend their colors; no own backdrop-filter
-   (avoids double-frost mud under the front glass). */
+   so the front frost can blend their colors. Full-card backdrop-filter
+   here would double-frost under the front glass — so keep the sheet
+   itself unblurred, and frost only the visible top peek strip (::before)
+   that sits above the front card (e.g. card 01 cyan band). */
 .stack-card--covered > .stack-card__bg {
   --bg-alpha: 0.62;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  overflow: hidden;
+}
+
+.stack-card--covered > .stack-card__bg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--peek, 40px) + 2px);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tint), 0.55) 0%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
 }
 
 /* Hero is outside the useCardRise rise/retire cycle entirely (it's not a
