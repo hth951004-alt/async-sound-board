@@ -319,6 +319,11 @@ a {
     filter 180ms ease;
 }
 
+/* Pause marquee while a chip is hovered; resume when hover ends. */
+.chip-rail:has(.chip-tile:hover) .chip-rail-track {
+  animation-play-state: paused;
+}
+
 /* Hover only: dim siblings while a chip is hovered. After click (no hover), all full opacity. */
 .chip-rail:has(.chip-tile:hover) .chip-tile:not(:hover) {
   opacity: 0.32;
