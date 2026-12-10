@@ -12,7 +12,8 @@
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
   --sec01-layout-rev: "peek-translucent-pastel-hero-2125";
-  background: var(--background);
+  /* Transparent so the fixed light-gray dot grid shows through */
+  background: transparent;
   color: var(--foreground);
   font-family: var(--font-sans);
   word-break: keep-all;
@@ -20,6 +21,24 @@
   hyphens: none;
   white-space: normal;
   min-height: 100%;
+  position: relative;
+}
+
+/* Full-viewport fixed backplane — behind all About content */
+.about-dot-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #ffffff;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.about-page__content {
+  position: relative;
+  z-index: 1;
 }
 
 @theme inline {
@@ -44,7 +63,7 @@ html.about-route body {
   overflow-x: clip;
 }
 html.about-route body {
-  background: #fafaf8;
+  background: #ffffff;
   color: #111111;
 }
 html.about-route #root {

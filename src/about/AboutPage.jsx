@@ -38,11 +38,18 @@ export default function AboutPage() {
     }
   }, [])
 
+  const dotGridUrl = `${import.meta.env.BASE_URL}about/dot-grid.png`
+
   return (
     <div className="about-page">
+      <div
+        className="about-dot-grid"
+        aria-hidden
+        style={{ backgroundImage: `url(${dotGridUrl})` }}
+      />
       <SiteNav active="about" />
       <ActiveCardProvider>
-        <main className="relative">
+        <main className="about-page__content relative">
           <div className="cards-stage-wrap">
             <div className="cards-stage">
               <Hero />
@@ -62,7 +69,7 @@ export default function AboutPage() {
             </div>
           </div>
         </main>
-        <SiteFooter page className="snap-footer" />
+        <SiteFooter page className="snap-footer about-page__content" />
       </ActiveCardProvider>
     </div>
   )
