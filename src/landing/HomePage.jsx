@@ -71,7 +71,7 @@ const INTRO_SCALE_PIXEL = 0.48
 /** Push field centers outward from the wordmark during the shrink. */
 const INTRO_SPREAD = 0.62
 const INTRO_LOGO_CX = FRAME_W / 2
-const INTRO_LOGO_CY = FRAME_H / 2 - 26
+const INTRO_LOGO_CY = FRAME_H / 2
 
 function asset(name) {
   return `${A}/${name}`
@@ -277,12 +277,14 @@ function FieldShape({ shape, elRef }) {
 export default function HomePage() {
   const [scale, setScale] = useState(1)
   const [themeMode, setThemeMode] = useState(null)
+  const [gradientIn, setGradientIn] = useState(false)
   const scaleRef = useRef(1)
   const stageRef = useRef(null)
   const themeVideoRefs = useRef(Object.fromEntries(THEME_DEFS.map((t) => [t.id, null])))
   const themeActiveRef = useRef(null)
   const themeFadeRef = useRef(Object.fromEntries(THEME_DEFS.map((t) => [t.id, 0])))
   const logoLetterRefs = useRef([])
+  const viewportRef = useRef(null)
   const wordmarkScaleRef = useRef(null)
   const wordmarkRootRef = useRef(null)
   const wordmarkSvgRef = useRef(null)
@@ -411,6 +413,7 @@ export default function HomePage() {
     const introStart = performance.now()
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let logoRasterPending = false
+    let gradientStarted = false
 
     const bakePhraseRasters = () => {
       phraseRasterRef.current = INTRO_PHRASE_TOKENS.map((token) =>
@@ -531,6 +534,12 @@ export default function HomePage() {
       const boardReady = reduceMotion || now - introStart >= INTRO_BOARD_READY_AT
       ensureLogoRaster()
 
+      // Gradient one-shot starts when shapes begin joining mid-shrink (not at page load).
+      if (!gradientStarted && (reduceMotion || now - introStart >= INTRO_JOIN_START)) {
+        gradientStarted = true
+        setGradientIn(true)
+      }
+
       // Proximity hover on chip shape triggers 1–9 — only after intro settle.
       const nearTrigger = (index) => {
         if (!boardReady || !mouse.active || index < 0) return false
@@ -616,8 +625,8 @@ export default function HomePage() {
         if (mouse.active && magnetGate > 0.55) {
           const box = letter.getBBox()
           const pull = pullToward(
-            FRAME_W / 2 - 227.934 + 1.34 + box.x + box.width / 2,
-            FRAME_H / 2 - 39.745 + 14.85 + box.y + box.height / 2,
+            FRAME_W / 2 - 459.548 / 2 + (459.548 - 456.834) / 2 + box.x + box.width / 2,
+            FRAME_H / 2 - 108.93 / 2 + (108.93 - 106.628) / 2 + box.y + box.height / 2,
             mouse.x,
             mouse.y,
             LOGO_MAGNET_R,
@@ -742,9 +751,10 @@ export default function HomePage() {
   }, [])
 
   const themeClass = themeMode ? ` is-${themeMode}` : ''
+  const gradientClass = gradientIn ? ' is-gradient-in' : ''
 
   return (
-    <div className={`home-viewport${themeClass}`}>
+    <div ref={viewportRef} className={`home-viewport${themeClass}${gradientClass}`}>
       {/* src assigned after muted/playsInline attrs — Safari order matters */}
       {THEME_DEFS.map((theme) => (
         <video

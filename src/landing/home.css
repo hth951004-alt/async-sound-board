@@ -7,7 +7,7 @@
   cursor: default;
 }
 
-/* One-shot: white → current home gradient, then hold */
+/* One-shot: white → gradient, triggered mid-shrink when shapes join (JS class). */
 .home-viewport::before {
   content: '';
   position: absolute;
@@ -16,6 +16,9 @@
   pointer-events: none;
   background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
   opacity: 0;
+}
+
+.home-viewport.is-gradient-in::before {
   animation: home-gradient-in 2.6s ease-out forwards;
 }
 
@@ -328,12 +331,18 @@
   border-radius: 50%;
 }
 
-/* Opening chunks — same visual scale as large ASYNC logo (~2.55× wordmark height). */
-.home-intro-phrase {
+/* Shared intro center — Create / Your Own / Soundscape / ASYNC share one spot. */
+.home-intro-phrase,
+.home-logo-dissolve,
+.home-wordmark {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+}
+
+/* Opening chunks — same visual scale as large ASYNC logo (~2.55× wordmark height). */
+.home-intro-phrase {
   z-index: 70;
   display: grid;
   place-items: center;
@@ -362,10 +371,6 @@
 }
 
 .home-logo-dissolve {
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 26.39px);
-  transform: translate(-50%, -50%);
   z-index: 71;
   pointer-events: none;
   visibility: hidden;
@@ -401,12 +406,8 @@
 }
 
 .home-wordmark {
-  position: absolute;
-  left: calc(50% - 0.23px);
-  top: calc(50% - 26.39px);
   width: 459.548px;
   height: 108.93px;
-  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 50;
   overflow: visible;
@@ -429,10 +430,11 @@
 
 .home-wordmark-logo {
   position: absolute;
-  left: 1.34px;
-  top: 14.85px;
+  left: 50%;
+  top: 50%;
   width: 456.834px;
   height: 106.628px;
+  transform: translate(-50%, -50%);
   display: block;
   max-width: none;
   overflow: visible;

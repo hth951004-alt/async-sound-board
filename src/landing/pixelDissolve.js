@@ -4,19 +4,50 @@ export function hash2(x, y, seed = 0) {
   return n - Math.floor(n)
 }
 
+/** 알록달록 chip-pixel palette for assemble/dissolve blocks. */
+export const DISSOLVE_PALETTE = [
+  [65, 248, 154],
+  [130, 133, 252],
+  [247, 180, 202],
+  [230, 252, 90],
+  [55, 254, 196],
+  [79, 69, 255],
+  [54, 205, 255],
+  [249, 141, 91],
+  [194, 183, 250],
+  [239, 25, 109],
+  [39, 186, 248],
+  [244, 124, 166],
+  [247, 121, 56],
+  [161, 239, 210],
+  [236, 254, 127],
+  [70, 250, 203],
+]
+
+function parsePalette(colors) {
+  return (colors || DISSOLVE_PALETTE).map((c) =>
+    Array.isArray(c) ? c : [
+      parseInt(c.slice(1, 3), 16),
+      parseInt(c.slice(3, 5), 16),
+      parseInt(c.slice(5, 7), 16),
+    ],
+  )
+}
+
 /**
  * Draw source canvas as chunky pixels that assemble (appear) or scatter (dissolve).
+ * While pixelated, blocks pick 알록달록 palette colors; sharp end state uses source ink.
  * @param {CanvasRenderingContext2D} ctx
  * @param {CanvasImageSource} source
  * @param {number} sw
  * @param {number} sh
- * @param {{ appear?: number, dissolve?: number, seed?: number }} opts
- *   appear 0→1 forms from pixels; dissolve 0→1 breaks into scattering pixels
+ * @param {{ appear?: number, dissolve?: number, seed?: number, colors?: number[][]|string[] }} opts
  */
 export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
   const appear = opts.appear ?? 1
   const dissolve = opts.dissolve ?? 0
   const seed = opts.seed ?? 1
+  const palette = parsePalette(opts.colors)
   const cw = ctx.canvas.width
   const ch = ctx.canvas.height
   ctx.clearRect(0, 0, cw, ch)
@@ -36,6 +67,8 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
 
   const block = Math.max(2, Math.round(2 + pixelAmt * 28))
   const scatter = dissolve * dissolve * Math.min(cw, ch) * 0.22
+  // Stay colorful while chunky; ease toward source ink only as it sharpens.
+  const colorAmt = Math.min(1, Math.max(dissolve * 1.15, pixelAmt * 1.35))
 
   // Sample via temp draw if we need getImageData from HTMLCanvasElement only
   let srcCanvas = source
@@ -62,9 +95,6 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
 
   for (let y = 0; y < sh; y += block) {
     for (let x = 0; x < sw; x += block) {
-      let r = 0
-      let g = 0
-      let b = 0
       let a = 0
       let n = 0
       const yMax = Math.min(y + block, sh)
@@ -74,26 +104,28 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
           const i = (py * sw + px) * 4
           const alpha = data[i + 3]
           if (alpha < 8) continue
-          r += data[i]
-          g += data[i + 1]
-          b += data[i + 2]
           a += alpha
           n++
         }
       }
       if (!n) continue
-      r = Math.round(r / n)
-      g = Math.round(g / n)
-      b = Math.round(b / n)
       a = a / n / 255
 
       const noise = hash2(x, y, seed)
       if (appear < 1 && noise > appear * 1.05) continue
       if (dissolve > 0 && noise < dissolve) continue
 
+      const pick = Math.floor(hash2(x, y, seed + 19) * palette.length) % palette.length
+      const [pr, pg, pb] = palette[pick]
+      // Soft mix toward ink so the glyph still reads while colorful.
+      const ink = 40
+      const r = Math.round(pr * colorAmt + ink * (1 - colorAmt))
+      const g = Math.round(pg * colorAmt + ink * (1 - colorAmt))
+      const b = Math.round(pb * colorAmt + ink * (1 - colorAmt))
+
       const jx = (hash2(x, y, seed + 3) - 0.5) * 2 * scatter
       const jy = (hash2(x, y, seed + 7) - 0.5) * 2 * scatter
-      ctx.fillStyle = `rgba(${r},${g},${b},${a * (1 - dissolve * 0.35)})`
+      ctx.fillStyle = `rgba(${r},${g},${b},${a * (1 - dissolve * 0.25)})`
       ctx.fillRect(ox0 + x + jx, oy0 + y + jy, block, block)
     }
   }
