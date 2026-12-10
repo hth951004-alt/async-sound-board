@@ -82,20 +82,40 @@
   text-align: left;
   text-transform: none;
   cursor: pointer;
-  transition: color 220ms ease;
+  transform: translateX(0);
+  transition:
+    color 240ms ease,
+    transform 260ms cubic-bezier(0.22, 0.61, 0.24, 1),
+    letter-spacing 260ms ease;
+}
+
+.shop-filter:hover {
+  color: #6a6a6a;
+  transform: translateX(calc(6 * var(--shop-u)));
+}
+
+.shop-filter:active {
+  color: var(--shop-ink);
+  transform: translateX(calc(3 * var(--shop-u))) scale(0.97);
+  transition-duration: 90ms;
 }
 
 .shop-filter.is-active {
   color: var(--shop-ink);
+  transform: translateX(calc(4 * var(--shop-u)));
+  letter-spacing: -0.05em;
+}
+
+.shop-filter.is-active:hover {
+  transform: translateX(calc(8 * var(--shop-u)));
+}
+
+.shop-filter.is-active:active {
+  transform: translateX(calc(4 * var(--shop-u))) scale(0.97);
 }
 
 .shop-filter-label {
   display: inline-block;
-  transition: transform 220ms cubic-bezier(0.22, 0.61, 0.24, 1);
-}
-
-.shop-filter.is-active .shop-filter-label {
-  transform: translateX(1px);
 }
 
 /* Shared circle / square / triangle marks */
@@ -104,7 +124,7 @@
   flex-shrink: 0;
   pointer-events: auto;
   cursor: pointer;
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, transform 220ms cubic-bezier(0.22, 0.61, 0.24, 1);
 }
 
 .shop-shape-mark--circle {
@@ -120,13 +140,13 @@
   border-radius: 0;
 }
 
-/* Active-only category marker — fades/scales in on select */
+/* Active-only single marker — pop in on select */
 .shop-filter-marker {
   width: calc(14 * var(--shop-u));
   height: calc(14 * var(--shop-u));
   pointer-events: none;
   transform-origin: center;
-  animation: shop-filter-marker-in 280ms cubic-bezier(0.22, 0.61, 0.24, 1) both;
+  animation: shop-filter-marker-in 360ms cubic-bezier(0.22, 0.61, 0.24, 1) both;
 }
 
 .shop-filter-marker.shop-shape-mark--triangle {
@@ -134,29 +154,111 @@
   height: calc(14 * var(--shop-u));
 }
 
+.shop-filter.is-active:hover .shop-filter-marker {
+  animation: none;
+  transform: scale(1.18);
+}
+
+.shop-filter.is-active:active .shop-filter-marker {
+  transform: scale(0.92);
+}
+
+/* All: circle + triangle + square cluster */
+.shop-filter-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(3 * var(--shop-u));
+  pointer-events: none;
+  transform-origin: left center;
+  animation: shop-filter-marker-in 360ms cubic-bezier(0.22, 0.61, 0.24, 1) both;
+}
+
+.shop-filter-cluster-piece {
+  width: calc(11 * var(--shop-u));
+  height: calc(11 * var(--shop-u));
+  pointer-events: none;
+  animation: shop-filter-cluster-piece-in 420ms cubic-bezier(0.22, 0.61, 0.24, 1) both;
+}
+
+.shop-filter-cluster-piece--triangle {
+  width: calc(13 * var(--shop-u));
+  height: calc(11 * var(--shop-u));
+}
+
+.shop-filter-cluster-piece--0 {
+  animation-delay: 0ms;
+}
+
+.shop-filter-cluster-piece--1 {
+  animation-delay: 55ms;
+}
+
+.shop-filter-cluster-piece--2 {
+  animation-delay: 110ms;
+}
+
+.shop-filter.is-active:hover .shop-filter-cluster {
+  animation: none;
+  transform: scale(1.08);
+}
+
+.shop-filter.is-active:active .shop-filter-cluster {
+  transform: scale(0.94);
+}
+
 @keyframes shop-filter-marker-in {
   from {
     opacity: 0;
-    transform: scale(0.45);
+    transform: scale(0.28) translateY(calc(5 * var(--shop-u)));
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.16) translateY(0);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes shop-filter-cluster-piece-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) translateY(calc(4 * var(--shop-u)));
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.2) translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .shop-filter,
-  .shop-filter-label {
+  .shop-shape-mark {
     transition: none;
   }
 
-  .shop-filter.is-active .shop-filter-label {
+  .shop-filter:hover,
+  .shop-filter:active,
+  .shop-filter.is-active,
+  .shop-filter.is-active:hover,
+  .shop-filter.is-active:active {
     transform: none;
   }
 
-  .shop-filter-marker {
+  .shop-filter-marker,
+  .shop-filter-cluster,
+  .shop-filter-cluster-piece {
     animation: none;
+  }
+
+  .shop-filter.is-active:hover .shop-filter-marker,
+  .shop-filter.is-active:hover .shop-filter-cluster {
+    transform: none;
   }
 }
 

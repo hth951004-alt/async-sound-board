@@ -9,22 +9,7 @@ function asset(name) {
   return `${A}/${name}`
 }
 
-/** Sidebar category → shape/color shown only while that item is active. */
-const CATEGORIES = [
-  {
-    id: 'all',
-    label: 'all',
-    shape: 'square',
-    /* Soft pastel wash (not a harsh rainbow) */
-    color: 'linear-gradient(135deg, #f6c4d8 0%, #fff1b8 32%, #b8e5cb 58%, #b7daf0 78%, #e8d4f0 100%)',
-  },
-  { id: 'life', label: 'Life', shape: 'triangle', color: '#f6c4d8' },
-  { id: 'water', label: 'water', shape: 'circle', color: '#b7daf0' },
-  { id: 'forest', label: 'Forest', shape: 'square', color: '#b8e5cb' },
-  { id: 'earth', label: 'Earth', shape: 'triangle', color: '#f5d4b8' },
-]
-
-/** Soft pastels — hover cycles for footer accent marks. */
+/** Soft pastels — All cluster + footer accents. */
 const PASTEL_FILLS = [
   '#f6c4d8',
   '#b7daf0',
@@ -35,6 +20,28 @@ const PASTEL_FILLS = [
   '#c5ebe3',
   '#e8d4f0',
 ]
+
+/** Sidebar category → shape/color shown only while that item is active. */
+const CATEGORIES = [
+  { id: 'all', label: 'all', marker: 'cluster' },
+  { id: 'life', label: 'Life', shape: 'triangle', color: '#f6c4d8' },
+  { id: 'water', label: 'water', shape: 'circle', color: '#b7daf0' },
+  { id: 'forest', label: 'Forest', shape: 'square', color: '#b8e5cb' },
+  { id: 'earth', label: 'Earth', shape: 'triangle', color: '#f5d4b8' },
+]
+
+const ALL_CLUSTER_SHAPES = ['circle', 'triangle', 'square']
+
+/** Fisher–Yates shuffle (pastel palette for All cluster). */
+function shufflePastels(count = 3) {
+  const pool = [...PASTEL_FILLS]
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}
+
 /** Includes original footer accents so hover advances from the starting color. */
 const SHAPE_HOVER_FILLS = ['#3da3f6', '#ed3d86', '#bfff00', '#FFAC12', ...PASTEL_FILLS]
 
@@ -66,6 +73,24 @@ function ShapeMark({
       onMouseEnter={cycle ? () => setFill((c) => nextPastel(c)) : undefined}
       {...rest}
     />
+  )
+}
+
+/** All menu: 동그라미·세모·네모 with shuffled pastel colors (remount to reshuffle). */
+function AllClusterMark() {
+  const [colors] = useState(() => shufflePastels(3))
+  return (
+    <span className="shop-filter-cluster" aria-hidden>
+      {ALL_CLUSTER_SHAPES.map((shape, i) => (
+        <ShapeMark
+          key={shape}
+          shape={shape}
+          color={colors[i]}
+          cycle={false}
+          className={`shop-filter-cluster-piece shop-filter-cluster-piece--${i} shop-filter-cluster-piece--${shape}`}
+        />
+      ))}
+    </span>
   )
 }
 
@@ -226,6 +251,8 @@ function ChipCell({ row, item }) {
 
 export default function ShopPage() {
   const [category, setCategory] = useState('all')
+  /** Bumps when (re)selecting All so cluster pastels reshuffle. */
+  const [allSeed, setAllSeed] = useState(0)
   const rows = ROWS.filter((row) => category === 'all' || row.category === category)
 
   return (
@@ -244,19 +271,28 @@ export default function ShopPage() {
                 type="button"
                 className={`shop-filter${active ? ' is-active' : ''}`}
                 onClick={() => {
+                  if (cat.id === 'all') {
+                    setCategory('all')
+                    setAllSeed((n) => n + 1)
+                    return
+                  }
                   if (cat.id === category) return
                   setCategory(cat.id)
                 }}
               >
                 {active ? (
-                  <ShapeMark
-                    key={cat.id}
-                    shape={cat.shape}
-                    color={cat.color}
-                    cycle={false}
-                    className="shop-filter-marker"
-                    aria-hidden
-                  />
+                  cat.marker === 'cluster' ? (
+                    <AllClusterMark key={`all-${allSeed}`} />
+                  ) : (
+                    <ShapeMark
+                      key={cat.id}
+                      shape={cat.shape}
+                      color={cat.color}
+                      cycle={false}
+                      className="shop-filter-marker"
+                      aria-hidden
+                    />
+                  )
                 ) : null}
                 <span className="shop-filter-label">{cat.label}</span>
               </button>
