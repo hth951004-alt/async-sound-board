@@ -109,28 +109,24 @@ a {
 }
 
 .experience-copy-title {
-  margin: 0 0 36px;
+  margin: 0 0 28px;
   font-family: "Google Sans Flex", "Pretendard", sans-serif;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.7px;
-  line-height: 1.2;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: -0.56px;
+  line-height: 1.25;
+  color: #9a9a9a; /* same as body */
 }
 
 .experience-copy-text {
   width: 248px;
-  margin: 0 0 18px;
-  color: #767676;
+  margin: 0 0 16px;
+  color: #9a9a9a;
   font-family: "Google Sans Flex", "Pretendard", sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: -0.98px;
-  line-height: 1.28;
-}
-
-/* EN under title — thinner than KR */
-.experience-copy-text:first-of-type {
+  font-size: 12px;
   font-weight: 300;
+  letter-spacing: -0.72px;
+  line-height: 1.3;
 }
 
 .experience-board {
