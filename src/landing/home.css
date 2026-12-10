@@ -331,36 +331,32 @@
   border-radius: 50%;
 }
 
-/* True viewport center for CREATE / YOUR OWN / SOUNDSCAPE / ASYNC. */
-.home-intro-anchor {
+/* Shared intro center — CREATE / YOUR OWN / SOUNDSCAPE / ASYNC share one spot. */
+.home-intro-phrase,
+.home-logo-dissolve,
+.home-wordmark {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Opening chunks — same visual scale as large ASYNC logo (~2.55× wordmark height). */
+.home-intro-phrase {
   z-index: 70;
   display: grid;
   place-items: center;
-  pointer-events: none;
-}
-
-.home-intro-phrase,
-.home-wordmark {
-  grid-area: 1 / 1;
-  position: relative;
-  margin: 0;
-}
-
-/* Opening chunks — hard color cuts + rise, slightly larger than ASYNC logo. */
-.home-intro-phrase {
-  display: grid;
-  place-items: center;
-  width: min(1600px, 94vw);
+  width: min(1600px, 94%);
+  height: calc(108.93px * 2.55);
   margin: 0;
   pointer-events: none;
   font-family: 'Google Sans Flex', 'Instrument Sans', 'Manrope', sans-serif;
   font-weight: 400;
-  /* Slightly larger than logo letter height (~272px at 2.55×). */
-  font-size: calc(106.628px * 2.55 * 1.12);
+  /* Match oversized logo letter height (~278px at 2.55×). */
+  font-size: calc(106.628px * 2.55 * 0.92);
   line-height: 1;
   letter-spacing: -0.045em;
+  color: #282828;
   text-align: center;
   text-transform: uppercase;
   font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
@@ -370,9 +366,15 @@
   grid-area: 1 / 1;
   display: block;
   visibility: hidden;
-  opacity: 0;
-  white-space: nowrap;
-  will-change: transform;
+  max-width: none;
+  width: auto;
+  height: auto;
+}
+
+.home-logo-dissolve {
+  z-index: 71;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -405,26 +407,17 @@
 }
 
 .home-wordmark {
-  width: calc(459.548px * 2.55);
-  height: calc(108.93px * 2.55);
+  width: 459.548px;
+  height: 108.93px;
   pointer-events: none;
   z-index: 50;
   overflow: visible;
 }
 
-.home-wordmark-rise {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
 .home-wordmark-scale {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 459.548px;
-  height: 108.93px;
-  transform: translate(-50%, -50%) scale(2.55);
+  inset: 0;
+  transform: scale(2.55);
   transform-origin: center center;
   will-change: transform;
 }
