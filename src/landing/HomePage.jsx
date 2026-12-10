@@ -41,17 +41,23 @@ const MAGNET_SMOOTH = 3.2
  * 1) ASYNC alone, very large
  * 2) Logo begins shrinking
  * 3) Mid-shrink, shapes/pixels join one-by-one (staggered), riding the same shrink
+ * Join scale is moderated + radially spread so shapes don’t bury the logo.
  */
 const INTRO_LOGO_SOLO_MS = 560
 const INTRO_SHRINK_AT = INTRO_LOGO_SOLO_MS
 const INTRO_SHRINK_MS = 1680
-const INTRO_JOIN_START = INTRO_SHRINK_AT + 260
-const INTRO_JOIN_STAGGER_SHAPE = 32
-const INTRO_JOIN_STAGGER_PIXEL = 18
+const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
+const INTRO_JOIN_STAGGER_SHAPE = 34
+const INTRO_JOIN_STAGGER_PIXEL = 20
 const INTRO_JOIN_FADE_MS = 200
 const INTRO_LOGO_FROM = 2.55
-const INTRO_SCALE_SHAPE = 1.85
-const INTRO_SCALE_PIXEL = 1.45
+/** Extra scale above 1 while joining — keep “큰 편” but not logo-burying. */
+const INTRO_SCALE_SHAPE = 0.72
+const INTRO_SCALE_PIXEL = 0.48
+/** Push field centers outward from the wordmark during the shrink. */
+const INTRO_SPREAD = 0.62
+const INTRO_LOGO_CX = FRAME_W / 2
+const INTRO_LOGO_CY = FRAME_H / 2 - 26
 
 function asset(name) {
   return `${A}/${name}`
@@ -531,7 +537,7 @@ export default function HomePage() {
         const mag = shapeMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        // Appear one-by-one after shrink has begun; scale follows shared shrinkT.
+        // Appear one-by-one after shrink has begun; scale + radial spread ease to board.
         const joinRank = (i * 17) % SHAPES.length
         const joinT = introProgress(
           now,
@@ -539,6 +545,11 @@ export default function HomePage() {
           INTRO_JOIN_FADE_MS
         )
         const scale = 1 + (1 - shrinkT) * INTRO_SCALE_SHAPE
+        const radial = 1 + (1 - shrinkT) * INTRO_SPREAD
+        const finalCx = s.x + w / 2
+        const finalCy = s.y + h / 2
+        const spreadCx = INTRO_LOGO_CX + (finalCx - INTRO_LOGO_CX) * radial
+        const spreadCy = INTRO_LOGO_CY + (finalCy - INTRO_LOGO_CY) * radial
         let keep = 1
         if (pinkFade > 0.001) {
           // polygon6 and other hideOnPink shapes vanish on bird/whale
@@ -548,13 +559,15 @@ export default function HomePage() {
         if (greenFade > 0.001) keep = Math.min(keep, s.green ? 1 : 1 - greenFade)
         if (brownFade > 0.001) keep = Math.min(keep, s.brown ? 1 : 1 - brownFade)
         if (blueFade > 0.001) keep = Math.min(keep, s.blue ? 1 : 1 - blueFade)
-        el.style.left = `${s.x + d.x + mag.x}px`
-        el.style.top = `${s.y + d.y + mag.y}px`
+        el.style.left = `${spreadCx - w / 2 + d.x + mag.x}px`
+        el.style.top = `${spreadCy - h / 2 + d.y + mag.y}px`
         el.style.opacity = String(joinT * keep)
         // Drop non-keepers from hit/paint once faded (e.g. polygon6 on pink)
         el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
         el.style.pointerEvents = keep < 0.02 ? 'none' : isTrigger ? 'auto' : 'none'
         el.style.transform = `scale(${scale})`
+        // Keep ASYNC readable while shapes are still oversized.
+        el.style.zIndex = shrinkT < 0.88 ? String(Z_BEHIND) : String(s.front ? Z_FRONT : Z_BEHIND)
       }
 
       for (let i = 0; i < PIXELS.length; i++) {
@@ -578,17 +591,23 @@ export default function HomePage() {
         const joinRank = (i * 13) % PIXELS.length
         const joinT = introProgress(
           now,
-          INTRO_JOIN_START + 120 + joinRank * INTRO_JOIN_STAGGER_PIXEL,
+          INTRO_JOIN_START + 140 + joinRank * INTRO_JOIN_STAGGER_PIXEL,
           INTRO_JOIN_FADE_MS
         )
         const scale = 1 + (1 - shrinkT) * INTRO_SCALE_PIXEL
+        const radial = 1 + (1 - shrinkT) * INTRO_SPREAD
+        const finalCx = px.x + PIXEL_SIZE / 2
+        const finalCy = px.y + PIXEL_SIZE / 2
+        const spreadCx = INTRO_LOGO_CX + (finalCx - INTRO_LOGO_CX) * radial
+        const spreadCy = INTRO_LOGO_CY + (finalCy - INTRO_LOGO_CY) * radial
         // Pixel squares always hide in theme modes.
         const keep = 1 - themeFade
-        el.style.left = `${px.x + d.x + mag.x}px`
-        el.style.top = `${px.y + d.y + mag.y}px`
+        el.style.left = `${spreadCx - PIXEL_SIZE / 2 + d.x + mag.x}px`
+        el.style.top = `${spreadCy - PIXEL_SIZE / 2 + d.y + mag.y}px`
         el.style.opacity = String(joinT * keep)
         el.style.transform = `scale(${scale})`
         el.style.visibility = 'visible'
+        el.style.zIndex = shrinkT < 0.88 ? String(Z_BEHIND) : String(Z_PIXEL)
       }
 
       for (const letter of logoLetterRefs.current) {
