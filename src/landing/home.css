@@ -333,6 +333,7 @@
 
 /* Shared intro center — CREATE / YOUR OWN / SOUNDSCAPE / ASYNC share one spot. */
 .home-intro-phrase,
+.home-logo-dissolve,
 .home-wordmark {
   position: absolute;
   left: 50%;
@@ -363,43 +364,17 @@
 
 .home-intro-phrase-word {
   grid-area: 1 / 1;
-  position: relative;
-  display: inline-grid;
-  place-items: center;
+  display: block;
   visibility: hidden;
-  white-space: nowrap;
+  max-width: none;
+  width: auto;
+  height: auto;
 }
 
-.home-intro-hl {
-  position: absolute;
-  left: -0.08em;
-  right: -0.08em;
-  top: 0.12em;
-  bottom: 0.08em;
-  z-index: 0;
-  transform: scaleX(0);
-  transform-origin: left center;
+.home-logo-dissolve {
+  z-index: 71;
   pointer-events: none;
-}
-
-.home-intro-text {
-  position: relative;
-  z-index: 1;
-  opacity: 0;
-  clip-path: inset(0 100% 0 0);
-  will-change: clip-path, opacity;
-}
-
-.home-logo-hl {
-  position: absolute;
-  left: -3%;
-  right: -3%;
-  top: 8%;
-  bottom: 4%;
-  z-index: 0;
-  transform: scaleX(0);
-  transform-origin: left center;
-  pointer-events: none;
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -437,7 +412,6 @@
   pointer-events: none;
   z-index: 50;
   overflow: visible;
-  clip-path: inset(0 100% 0 0);
 }
 
 .home-wordmark-scale {

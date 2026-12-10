@@ -4,44 +4,43 @@ export function hash2(x, y, seed = 0) {
   return n - Math.floor(n)
 }
 
-/** Soft pastel palette for assemble/dissolve blocks (low saturation). */
+/**
+ * Pastel but clearly colored — readable mid-tones (not washed-out, not neon).
+ */
 export const DISSOLVE_PALETTE = [
-  [186, 228, 214], // mint
-  [206, 208, 236], // lavender
-  [240, 214, 224], // blush
-  [230, 236, 196], // butter lime
-  [188, 230, 224], // aqua
-  [214, 210, 242], // periwinkle
-  [198, 222, 238], // sky
-  [242, 216, 200], // peach
-  [224, 218, 236], // lilac mist
-  [236, 204, 218], // rose
-  [204, 232, 220], // seafoam
-  [232, 222, 210], // sand
-  [216, 226, 242], // powder blue
-  [228, 236, 210], // pale celery
-  [238, 212, 206], // apricot
-  [210, 218, 232], // cool gray-blue
+  [120, 210, 175], // mint
+  [155, 160, 230], // lavender
+  [235, 155, 185], // blush
+  [210, 220, 110], // butter lime
+  [95, 210, 195], // aqua
+  [170, 155, 235], // periwinkle
+  [110, 185, 230], // sky
+  [235, 170, 130], // peach
+  [185, 165, 225], // lilac
+  [225, 130, 170], // rose
+  [100, 205, 175], // seafoam
+  [220, 185, 145], // sand
+  [130, 175, 230], // powder blue
+  [175, 210, 125], // celery
+  [230, 155, 145], // apricot
+  [145, 175, 215], // cool blue
 ]
 
 function parsePalette(colors) {
   return (colors || DISSOLVE_PALETTE).map((c) =>
-    Array.isArray(c) ? c : [
-      parseInt(c.slice(1, 3), 16),
-      parseInt(c.slice(3, 5), 16),
-      parseInt(c.slice(5, 7), 16),
-    ],
+    Array.isArray(c)
+      ? c
+      : [
+          parseInt(c.slice(1, 3), 16),
+          parseInt(c.slice(3, 5), 16),
+          parseInt(c.slice(5, 7), 16),
+        ],
   )
 }
 
 /**
- * Draw source canvas as chunky pixels that assemble (appear) or scatter (dissolve).
- * While pixelated, blocks pick 알록달록 palette colors; sharp end state uses source ink.
- * @param {CanvasRenderingContext2D} ctx
- * @param {CanvasImageSource} source
- * @param {number} sw
- * @param {number} sh
- * @param {{ appear?: number, dissolve?: number, seed?: number, colors?: number[][]|string[] }} opts
+ * Draw source as chunky pixels that assemble (appear) or gently scatter (dissolve).
+ * Pixelated phase uses pastel palette; sharp end state uses source ink.
  */
 export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
   const appear = opts.appear ?? 1
@@ -59,19 +58,18 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
   const oy0 = (ch - sh) / 2
   const pixelAmt = Math.max(1 - appear, dissolve)
 
-  // Fully assembled — skip block sampling (would be per-pixel and too heavy).
-  if (pixelAmt < 0.035 && dissolve < 0.01) {
+  // Fully assembled — draw sharp source (skip per-pixel path).
+  if (pixelAmt < 0.03 && dissolve < 0.01) {
     ctx.drawImage(source, ox0, oy0, sw, sh)
     return
   }
 
-  // Gentler block growth + softer scatter for smoother motion.
-  const block = Math.max(2, Math.round(2 + pixelAmt * pixelAmt * 22))
-  const scatter = dissolve * dissolve * Math.min(cw, ch) * 0.11
-  // Pastels stay present while chunky; ease toward ink as it sharpens.
-  const colorAmt = Math.min(1, Math.max(dissolve * 0.95, pixelAmt * 1.1))
+  // Softer block ramp + very light scatter (less jitter).
+  const block = Math.max(3, Math.round(3 + pixelAmt * pixelAmt * 18))
+  const scatter = dissolve * dissolve * dissolve * Math.min(cw, ch) * 0.06
+  // Keep colors clearly visible while chunky; ease to ink only near sharp.
+  const colorAmt = Math.min(1, Math.max(dissolve * 0.9, Math.pow(pixelAmt, 0.85) * 1.05))
 
-  // Sample via temp draw if we need getImageData from HTMLCanvasElement only
   let srcCanvas = source
   if (!(source instanceof HTMLCanvasElement)) {
     const tmp = paintPixelDissolve._tmp || (paintPixelDissolve._tmp = document.createElement('canvas'))
@@ -113,12 +111,12 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
       a = a / n / 255
 
       const noise = hash2(x, y, seed)
-      if (appear < 1 && noise > appear * 1.05) continue
-      if (dissolve > 0 && noise < dissolve) continue
+      // Softer thresholds — fewer abrupt pop-in/out flecks.
+      if (appear < 1 && noise > appear * appear * 0.92 + appear * 0.08) continue
+      if (dissolve > 0 && noise < dissolve * dissolve * 0.85 + dissolve * 0.15) continue
 
       const pick = Math.floor(hash2(x, y, seed + 19) * palette.length) % palette.length
       const [pr, pg, pb] = palette[pick]
-      // Soft mix toward ink so the glyph still reads while colorful.
       const ink = 40
       const r = Math.round(pr * colorAmt + ink * (1 - colorAmt))
       const g = Math.round(pg * colorAmt + ink * (1 - colorAmt))
@@ -126,7 +124,7 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
 
       const jx = (hash2(x, y, seed + 3) - 0.5) * 2 * scatter
       const jy = (hash2(x, y, seed + 7) - 0.5) * 2 * scatter
-      ctx.fillStyle = `rgba(${r},${g},${b},${a * (1 - dissolve * 0.25)})`
+      ctx.fillStyle = `rgba(${r},${g},${b},${a * (1 - dissolve * 0.2)})`
       ctx.fillRect(ox0 + x + jx, oy0 + y + jy, block, block)
     }
   }
