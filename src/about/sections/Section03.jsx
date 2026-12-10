@@ -6,26 +6,20 @@ import { Reveal } from "../Reveal";
 import { Parallax } from "../Parallax";
 import { useScrollStep } from "../useCardRise";
 
-// Each item's own literal left%/top% on the recording image's own box,
-// distributed around the headphones rather than clustered near the mic
-// — a mix of squares (border-radius 0) and circles (50%), sized
-// individually (16–22px) instead of one uniform 22px square. 1–2, 3–4
-// and 7–8 are deliberately close enough to overlap at their corners —
-// not spaced further apart. Ordered as given (not nearest-first) — the
-// --i stagger below still reads fine as a loose radiating burst since
-// every square now shares one single center start point instead of a
-// mic-side anchor.
+// Figma 2430:3537 / 2440:3603–3612 — 22px markers on image 1996
+// (970, 378.13, 906×497.36). left%/top% = square CENTER on that box
+// (CSS translate(-50%,-50%)). Circles = Figma rounded; rest square.
 const SQUARES = [
-  { shape: "square", left: 43.2, top: 31.2, size: 20, color: "#3BC9B8" },
-  { shape: "square", left: 45.6, top: 35.1, size: 18, color: "#3B82F6" },
-  { shape: "circle", left: 30.9, top: 42.7, size: 16, color: "#F472B6" },
-  { shape: "square", left: 28.4, top: 47.4, size: 20, color: "#2563EB" },
-  { shape: "square", left: 60.6, top: 43.1, size: 22, color: "#86D94A" },
-  { shape: "square", left: 33.4, top: 61.2, size: 22, color: "#F59E0B" },
-  { shape: "circle", left: 70.1, top: 69.2, size: 16, color: "#38BDF8" },
-  { shape: "square", left: 70.0, top: 72.9, size: 22, color: "#FACC15" },
-  { shape: "square", left: 38.3, top: 79.0, size: 22, color: "#2563EB" },
-  { shape: "circle", left: 58.1, top: 88.1, size: 18, color: "#F97316" },
+  { shape: "square", left: 44.197, top: 32.66, size: 22, color: "#34fba1" }, // 3607
+  { shape: "square", left: 46.625, top: 37.084, size: 22, color: "#7a99ff" }, // 3610
+  { shape: "circle", left: 31.678, top: 43.366, size: 22, color: "#ff79c5" }, // 3609
+  { shape: "square", left: 60.3, top: 43.856, size: 22, color: "#46facb" }, // 3608
+  { shape: "square", left: 29.249, top: 47.789, size: 22, color: "#3bc7fa" }, // 3606
+  { shape: "square", left: 34.106, top: 61.042, size: 22, color: "#ffac12" }, // 3611
+  { shape: "circle", left: 69.316, top: 69.326, size: 22, color: "#36cdff" }, // 3603
+  { shape: "square", left: 69.316, top: 73.75, size: 22, color: "#ecfe7f" }, // 3612
+  { shape: "square", left: 38.815, top: 78.173, size: 22, color: "#7a99ff" }, // 3605
+  { shape: "circle", left: 57.872, top: 86.867, size: 22, color: "#ffac12" }, // 3604
 ];
 
 const MAGNET_RADIUS = 80;
@@ -34,20 +28,7 @@ const MAGNET_STRENGTH = 12;
 export function Section03() {
   const recordingRef = useRef(null);
   const dotRefs = useRef([]);
-  // Card 03 is the front card exactly when step === 3: riseFor makes
-  // every card with index <= step sit at rise:0 (fully in place, not
-  // translated) for good, so 01/02/03 are all simultaneously "in
-  // place" once step reaches 3 — card 03 is the one actually on top
-  // only because nothing with a higher z-index (04, which needs
-  // step === 4) has risen yet. This is why useActiveCardIndex() (an
-  // IntersectionObserver over each card's OUTER section box, which
-  // never moves — only its __inner/__bg descendants translate) could
-  // never work here: that outer box is geometrically the full
-  // .cards-stage viewport for every card, always, for the whole
-  // 820svh scroll-through, so every card reads as "visible"
-  // simultaneously and the squares' .is-active never toggled off —
-  // exactly why they never appeared. step itself already encodes the
-  // real front card with no observer needed.
+  // Card 03 is the front card exactly when step === 3.
   const step = useScrollStep();
   const isActive = step === 3;
 
@@ -69,9 +50,6 @@ export function Section03() {
       "(hover: none), (pointer: coarse)"
     ).matches;
 
-    // Not the front card, or no fine pointer / motion is off: no
-    // listener at all (not even attached) — the scatter still shows
-    // via the plain CSS burst above, just with no magnetic nudge.
     if (!isActive || reduceMotion || isTouch) {
       resetDots();
       return;
@@ -81,9 +59,6 @@ export function Section03() {
     let lastX = 0;
     let lastY = 0;
 
-    // One requestAnimationFrame tick per batch of mousemove events,
-    // not one computation per event — and only ever reads/writes
-    // transform via a CSS custom property, never left/top.
     function apply() {
       rafId = 0;
       const rect = container.getBoundingClientRect();
@@ -134,41 +109,32 @@ export function Section03() {
         />
 
         <div className="band-body">
-          <div className="band__el copy sec03-copy">
-            <Reveal className="en">
-              <p className="band-body-en text-[#111111]">
-                <span className="line">
-                  We explore the sounds and movements of nature, observing the forms and
-                </span>
-                <span className="line">
-                  textures of waves, leaves, stones, and reeds. By simplifying their shapes into
-                </span>
-                <span className="line">
-                  distinctive curves, structures, and patterns, we create a visual language for
-                </span>
-                <span className="line">
-                  each sound. Together, they form a new soundscape.
-                </span>
-              </p>
-            </Reveal>
+          {/* EN 2440:3600 — independent absolute (not .copy / 72px gap) */}
+          <Reveal delay={0.1} y={0} className="band__el sec03-en">
+            <p className="band-body-en text-[#111111]">
+              We explore the sounds and movements of nature, observing the forms
+              and textures of waves, leaves, stones, and reeds. By simplifying
+              their shapes into distinctive curves, structures, and patterns, we
+              create a visual language for each sound. Together, they form a new
+              soundscape.
+            </p>
+          </Reveal>
 
-            <Reveal delay={0.05} className="kr">
-              <p className="font-kr band-body-kr text-[#111111]">
-                <span className="line">
-                  우리는 자연에서 발견되는 소리와 움직임에 주목합니다. 파도, 나뭇잎, 돌, 갈대와 같은 자연물의
-                </span>
-                <span className="line">
-                  고유한 형태와 질감을 관찰하고, 복잡한 형상을 단순화하여 특징적인 곡선과 구조, 반복적인
-                </span>
-                <span className="line">
-                  패턴을 추출합니다. 이를 바탕으로 각각의 소리를 상징하는 시각적 언어를 구축합니다.
-                </span>
-                <span className="line">
-                  서로 다른 자연의 소리는 하나로 어우러져 새로운 소리 풍경을 만들어냅니다.
-                </span>
-              </p>
-            </Reveal>
-          </div>
+          {/* KR 2440:3601 — Figma line breaks */}
+          <Reveal delay={0.15} y={0} className="band__el font-kr sec03-kr">
+            <p className="band-body-kr text-[#111111]">
+              <span className="line">
+                우리는 자연에서 발견되는 소리와 움직임에 주목합니다. 파도, 나뭇잎, 돌, 갈대와 같은
+                자연물의 고유한 형태와 질감을 관찰하고, 복잡한 형상을 단순화하여 특징적인 곡선과 구조, 반복적인
+              </span>
+              <span className="line">
+                패턴을 추출합니다. 이를 바탕으로 각각의 소리를 상징하는 시각적 언어를 구축합니다.
+              </span>
+              <span className="line">
+                서로 다른 자연의 소리는 하나로 어우러져 새로운 소리 풍경을 만들어냅니다.
+              </span>
+            </p>
+          </Reveal>
 
           <div
             ref={recordingRef}
@@ -226,7 +192,7 @@ export function Section03() {
             </Parallax>
           </div>
 
-          <Reveal delay={0.15} className="band__el band__el--r sec03-quote">
+          <Reveal delay={0.2} y={0} className="band__el band__el--r sec03-quote">
             <p className="band-quote leading-snug font-light text-[#5b5a57]">
               Embrace the pleasant moods found in nature&apos;s performance,
               <br />

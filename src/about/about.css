@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "sec02-kr-78.5-clear-sound-1858";
+  --sec01-layout-rev: "sec03-figma-soundscape-1918";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -496,6 +496,8 @@ html.about-route #root {
 .stack-card:not(.stack-card--risen) .band-body .sec01-kr,
 .stack-card:not(.stack-card--risen) .band-body .sec02-en,
 .stack-card:not(.stack-card--risen) .band-body .sec02-kr,
+.stack-card:not(.stack-card--risen) .band-body .sec03-en,
+.stack-card:not(.stack-card--risen) .band-body .sec03-kr,
 .stack-card:not(.stack-card--risen) .band-body .sec03-quote,
 .stack-card:not(.stack-card--risen) .band-body .sec03-squares,
 .stack-card:not(.stack-card--risen) .band-body .sec04-copy,
@@ -636,12 +638,16 @@ html.about-route #root {
   color: #5b5a57;
 }
 
-/* Section 03's pull-quote — 32px at the 1920px reference. line-height
-   1.3 (not the body copy's 1.75 — a pull-quote, not body text) keeps
-   its two lines inside the section's own bottom margin. */
+/* Section 03 pull-quote — Figma 2440:3597: 34px Light, leading 1.15,
+   tracking -1.02px (−0.03em). */
 .band-quote {
-  font-size: clamp(1.1rem, 1.67vw, 2rem);
-  line-height: 1.3;
+  margin: 0;
+  font-family: "Google Sans Flex", "Manrope", sans-serif;
+  font-size: clamp(1.125rem, 1.7708vw, 2.125rem); /* 34px @ 1920 */
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
 }
 
 /* Footer's own two right-column paragraphs — distinct from every other
@@ -665,8 +671,9 @@ html.about-route #root {
 /* Figma 2430:3537 Natural Rhythms — title @ (44.26, 12.03), 02 @ (1769.26, 12.03) */
 .sec02-ttl { left: 2.305%; top: 1.114%; }
 .sec02-num { left: 92.149%; right: auto; top: 1.114%; }
-.sec03-num { left: 2.3%; top: 1.3%; }
-.sec03-ttl { right: 2.3%; top: 1.3%; }
+/* Figma 2430:3537 — 03 @ (44.26, 13.70), Soundscape @ (1406, 13.70) */
+.sec03-num { left: 2.305%; top: 1.269%; }
+.sec03-ttl { left: 73.229%; right: auto; top: 1.269%; }
 .sec04-ttl { left: 2.3%; top: 1.5%; }
 .sec04-num { right: 2.3%; top: 1.5%; }
 
@@ -856,34 +863,64 @@ html.about-route #root {
 }
 
 /* ---------------------------------------------------------------------- */
-/* 03 Soundscape — water sits at 62.1%, well below the body's own 20.7%/
-   32.1%, reading as dropped far down the section's bottom-left corner. */
+/* 03 Soundscape — Figma 2430:3537 / 2440:3590. EN+KR independent
+   (not .copy 72px gap). Cards 01–02 untouched. */
 /* ---------------------------------------------------------------------- */
 
-.sec03-copy {
-  left: 2.3%;
-  top: 20.7%;
-  width: 32.9%;
+.sec03-en {
+  left: 2.305%; /* 44.26 / 1920 — 2440:3600 */
+  top: 20.685%; /* 223.40 / 1080 */
+  width: 32.917%; /* 632 / 1920 */
+  z-index: 2;
+  padding: 0;
+}
+
+.sec03-en .band-body-en {
+  margin: 0;
+  line-height: 1.3; /* Figma Light body */
+  white-space: normal;
+}
+
+.sec03-kr {
+  left: 2.292%; /* 44 / 1920 — 2440:3601 */
+  top: 32.107%; /* 346.76 / 1080 */
+  width: 32.76%; /* 629 / 1920 */
+  z-index: 2;
+  padding: 0;
+}
+
+.sec03-kr .band-body-kr {
+  margin: 0;
+  font-family: "Pretendard", Pretendard, sans-serif;
+  font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 */
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.sec03-kr .band-body-kr .line {
+  display: block;
 }
 
 .sec03-recording {
-  left: 50.5%;
-  top: 35.0%;
-  width: 47.2%;
-  height: 46.0%;
+  left: 50.521%; /* 970 / 1920 — image 1996 */
+  top: 35.012%; /* 378.13 / 1080 */
+  width: 47.188%; /* 906 / 1920 */
+  height: 46.052%; /* 497.36 / 1080 */
 }
 
 .sec03-water {
-  left: 2.3%;
-  top: 62.1%;
-  width: 13.4%;
-  height: 29.3%;
+  left: 2.292%; /* 44 / 1920 — Rectangle 326 */
+  top: 62.043%; /* 670.07 / 1080 */
+  width: 13.406%; /* 257.39 / 1920 */
+  height: 29.338%; /* 316.85 / 1080 */
 }
 
 .sec03-quote {
-  left: 50.5%;
-  top: 82%;
-  width: 46.9%;
+  left: 50.521%; /* 970 / 1920 — flush with recording */
+  top: 84.132%; /* 908.62 / 1080 */
+  width: 46.927%; /* 901 / 1920 */
 }
 
 /* ---------------------------------------------------------------------- */
