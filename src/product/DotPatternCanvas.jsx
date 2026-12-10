@@ -1,6 +1,18 @@
 import { useEffect, useRef } from 'react'
 
-/** User Dot pattern state — Layer 6 (Dot / Fractal / #f1c9fe) is the visible mouse-enabled layer. */
+/** Soft pastels for hero circles — mixed per-dot via hash, not one flat tint. */
+const HERO_PASTEL_FILLS = [
+  '#f1c9fe', // lavender
+  '#caf0fe', // sky
+  '#f8fadb', // butter
+  '#f9d3e0', // blush
+  '#d4e3fe', // periwinkle
+  '#d5ffdd', // mint
+  '#fff995', // lemon
+  '#ffecf4', // soft pink
+]
+
+/** User Dot pattern state — Layer 6 (Dot / Fractal) is the visible hero circle field. */
 export const DOT_PATTERN_STATE = {
   W: 1024,
   H: 768,
@@ -158,6 +170,7 @@ export const DOT_PATTERN_STATE = {
       shape: 'Dot',
       mode: 'Fractal',
       fill: '#f1c9fe',
+      fills: HERO_PASTEL_FILLS,
       stroke: '#17271d',
       width: 0,
       union: false,
@@ -399,6 +412,8 @@ export function mountDotPattern(art, state = DOT_PATTERN_STATE, options = {}) {
       return d2 < radiusSq ? strength * (1 - Math.sqrt(d2) / radius) ** 2 : 0
     }
 
+    const pastelFills = Array.isArray(l.fills) && l.fills.length > 0 ? l.fills : null
+
     function addMark(x, y, i, j, threshold) {
       const f = field(l, x, y, s, i, j)
       if (f < threshold) return
@@ -412,6 +427,15 @@ export function mountDotPattern(art, state = DOT_PATTERN_STATE, options = {}) {
           Math.max(1, Math.round(h * k)),
           w * k,
         ])
+        return
+      }
+      // Varied pastel circles: paint each mark with its own fill (can't batch one Path2D).
+      if (pastelFills) {
+        const p = new Path2D()
+        mark(p, l, x, y, w * k, h * k)
+        g.fillStyle = pastelFills[Math.floor(hash(i, j, s + 91) * pastelFills.length)]
+        paint(p)
+        g.fillStyle = l.fill
         return
       }
       mark(path, l, x, y, w * k, h * k)
