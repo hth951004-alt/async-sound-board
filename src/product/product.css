@@ -385,25 +385,25 @@
   background-size: 100% 100%;
 }
 
-/* Stagger draw slightly after the text fade */
+/* Draw ~1 beat after text fade (~0.45s base + reveal stagger) */
 [data-reveal].is-revealed .product-mark,
 [data-reveal].is-revealed .product-highlight {
-  transition-delay: 0.12s;
+  transition-delay: 0.55s;
 }
 
 [data-reveal][data-reveal-delay='1'].is-revealed .product-mark,
 [data-reveal][data-reveal-delay='1'].is-revealed .product-highlight {
-  transition-delay: 0.2s;
+  transition-delay: 0.63s;
 }
 
 [data-reveal][data-reveal-delay='2'].is-revealed .product-mark,
 [data-reveal][data-reveal-delay='2'].is-revealed .product-highlight {
-  transition-delay: 0.28s;
+  transition-delay: 0.71s;
 }
 
 [data-reveal][data-reveal-delay='3'].is-revealed .product-mark,
 [data-reveal][data-reveal-delay='3'].is-revealed .product-highlight {
-  transition-delay: 0.36s;
+  transition-delay: 0.79s;
 }
 
 .product-pixel {

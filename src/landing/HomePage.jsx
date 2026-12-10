@@ -598,8 +598,6 @@ export default function HomePage() {
         }}
       >
         <div className="home-dot-grid" aria-hidden />
-        <div className="home-axis home-axis--h" aria-hidden />
-        <div className="home-axis home-axis--v" aria-hidden />
 
         {PIXELS.map((px, i) => (
           <div
