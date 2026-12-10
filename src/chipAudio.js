@@ -49,12 +49,12 @@ const players = new Map()
 let audioCtx = null
 
 /**
- * Effective mute. Starts true (autoplay policy).
+ * Effective mute. Defaults to Sound On (unmuted) for first load / refresh.
  * Explicit Sound Off sets `userChoseMute` and bumps `muteEpoch` so in-flight
- * autoplay cannot unmute afterward.
+ * autoplay cannot unmute afterward. Session preference still sticks Off.
  */
-let muted = true
-/** True only after the user clicks Sound Off (not the initial policy mute). */
+let muted = false
+/** True only after the user clicks Sound Off (not a failed-autoplay silence). */
 let userChoseMute = false
 try {
   if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(USER_MUTE_KEY) === '1') {
@@ -422,7 +422,9 @@ export async function tryAutoplayChipAudio(activeChipIds = currentSelection) {
   const anyAudible = outcomes.some(Boolean)
 
   if (!anyAudible) {
-    muted = true
+    // Keep desired Sound On; browsers blocking unmuted autoplay stay silent
+    // until the next user gesture (unlockAudibleChipAudio / Sound button).
+    muted = false
     hardSilence()
     emitMute()
     return false

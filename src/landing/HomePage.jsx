@@ -269,7 +269,7 @@ export default function HomePage() {
     }
   }
 
-  // Home entry: try chip mix ASAP (muted warm-up → unmute). Sound Off preference sticks.
+  // Home entry: try audible chip mix ASAP (default Sound On). Sound Off preference sticks.
   // Prefer current selection (Experience continuity); fall back to light DEFAULT_CHIP_MIX.
   useEffect(() => {
     let cancelled = false
