@@ -82,6 +82,7 @@
   text-align: left;
   text-transform: none;
   cursor: pointer;
+  transition: color 220ms ease;
 }
 
 .shop-filter.is-active {
@@ -90,15 +91,20 @@
 
 .shop-filter-label {
   display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 0.61, 0.24, 1);
 }
 
-/* Shared circle / square / triangle / rectangle marks */
+.shop-filter.is-active .shop-filter-label {
+  transform: translateX(1px);
+}
+
+/* Shared circle / square / triangle marks */
 .shop-shape-mark {
   display: block;
   flex-shrink: 0;
   pointer-events: auto;
   cursor: pointer;
-  transition: background-color 160ms ease, opacity 160ms ease;
+  transition: background-color 160ms ease;
 }
 
 .shop-shape-mark--circle {
@@ -114,16 +120,13 @@
   border-radius: 0;
 }
 
-.shop-shape-mark--rectangle {
-  border-radius: 1px;
-  clip-path: none;
-}
-
-/* Category sidebar markers — fixed shape/color per label */
+/* Active-only category marker — fades/scales in on select */
 .shop-filter-marker {
   width: calc(14 * var(--shop-u));
   height: calc(14 * var(--shop-u));
   pointer-events: none;
+  transform-origin: center;
+  animation: shop-filter-marker-in 280ms cubic-bezier(0.22, 0.61, 0.24, 1) both;
 }
 
 .shop-filter-marker.shop-shape-mark--triangle {
@@ -131,18 +134,30 @@
   height: calc(14 * var(--shop-u));
 }
 
-.shop-filter-marker.shop-shape-mark--rectangle {
-  width: calc(18 * var(--shop-u));
-  height: calc(11 * var(--shop-u));
+@keyframes shop-filter-marker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.shop-filter-marker--idle {
-  opacity: 0.45;
-}
+@media (prefers-reduced-motion: reduce) {
+  .shop-filter,
+  .shop-filter-label {
+    transition: none;
+  }
 
-.shop-filter.is-active .shop-filter-marker--idle,
-.shop-filter.is-active .shop-filter-marker {
-  opacity: 1;
+  .shop-filter.is-active .shop-filter-label {
+    transform: none;
+  }
+
+  .shop-filter-marker {
+    animation: none;
+  }
 }
 
 /* Product grid — Figma columns centered ~764 / 1205 / 1646 */

@@ -9,18 +9,19 @@ function asset(name) {
   return `${A}/${name}`
 }
 
-/** Sidebar category → fixed Figma-style shape/color marker. */
+/** Sidebar category → shape/color shown only while that item is active. */
 const CATEGORIES = [
   {
     id: 'all',
     label: 'all',
-    shape: 'rectangle',
-    color: 'linear-gradient(90deg, #ff5898 0%, #ffac12 28%, #36bc2d 52%, #3da3f6 76%, #c77dff 100%)',
+    shape: 'square',
+    /* Soft pastel wash (not a harsh rainbow) */
+    color: 'linear-gradient(135deg, #f6c4d8 0%, #fff1b8 32%, #b8e5cb 58%, #b7daf0 78%, #e8d4f0 100%)',
   },
-  { id: 'life', label: 'Life', shape: 'triangle', color: '#ff5898' },
-  { id: 'water', label: 'water', shape: 'circle', color: '#3da3f6' },
-  { id: 'forest', label: 'Forest', shape: 'square', color: '#36bc2d' },
-  { id: 'earth', label: 'Earth', shape: 'triangle', color: '#f3a91e' },
+  { id: 'life', label: 'Life', shape: 'triangle', color: '#f6c4d8' },
+  { id: 'water', label: 'water', shape: 'circle', color: '#b7daf0' },
+  { id: 'forest', label: 'Forest', shape: 'square', color: '#b8e5cb' },
+  { id: 'earth', label: 'Earth', shape: 'triangle', color: '#f5d4b8' },
 ]
 
 /** Soft pastels — hover cycles for footer accent marks. */
@@ -43,7 +44,7 @@ function nextPastel(current) {
 }
 
 /**
- * Circle / square / triangle / rectangle mark.
+ * Circle / square / triangle mark.
  * Footer accents cycle pastel on hover; category markers stay fixed (`cycle={false}`).
  */
 function ShapeMark({
@@ -247,13 +248,16 @@ export default function ShopPage() {
                   setCategory(cat.id)
                 }}
               >
-                <ShapeMark
-                  shape={cat.shape}
-                  color={cat.color}
-                  cycle={false}
-                  className={`shop-filter-marker${active ? '' : ' shop-filter-marker--idle'}`}
-                  aria-hidden
-                />
+                {active ? (
+                  <ShapeMark
+                    key={cat.id}
+                    shape={cat.shape}
+                    color={cat.color}
+                    cycle={false}
+                    className="shop-filter-marker"
+                    aria-hidden
+                  />
+                ) : null}
                 <span className="shop-filter-label">{cat.label}</span>
               </button>
             )
