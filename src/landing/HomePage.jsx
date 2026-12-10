@@ -103,11 +103,10 @@ const SHAPES = [
   { kind: 'tri', src: 'polygon3.svg', w: 79, h: 77, x: 807.13, y: 388, front: true, inset: '-30.91% -23.43% -5.91% -23.43%', blue: true },
   { kind: 'tri', src: 'polygon9.svg', size: 21.986, x: 1082.32, y: 413.46, front: true, inset: '-108.25% -101.55% -83.25% -101.55%', blue: true },
   { kind: 'tri', src: 'polygon2.svg', size: 149.65, x: 1093.32, y: 618.58, front: true, inset: '-15.9% -9.21% 9.1% -9.21%', blue: true },
-  { kind: 'circle', src: 'ellipse4.svg', size: 51.775, x: 972.04, y: 828.52, front: true, inset: '-45.97%', blue: true },
   { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 1178.43, y: 291.62, front: true, inset: '-115.71%', blue: true },
   { kind: 'circle', src: 'ellipse18-blue.svg', size: 20.568, x: 793.13, y: 596.84, front: true, inset: '-115.71%', blue: true },
   { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 714.75, y: 338, front: true, inset: '-115.71%', blue: true },
-  // 9 water-drop — single stacked-circles object (chip Water drop 001)
+  // 9 water-drop — only one stacked-circles object (no lower duplicate circle)
   { kind: 'img', src: 'union-wave-stack.svg', w: 67.4, h: 104.8, x: 930, y: 520, front: true, inset: '-29.8% -46.4%', blue: true, dropTrigger: true },
   { kind: 'circle', src: 'ellipse19.svg', size: 12, x: 775.13, y: 328, front: true, inset: '-198.33%', blue: true },
 ]
