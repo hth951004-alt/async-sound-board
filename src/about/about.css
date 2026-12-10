@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "hero-en-kr-3lines-2046";
+  --sec01-layout-rev: "hero-copy-nudge-left-2050";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -700,7 +700,8 @@ html.about-route #root {
 }
 
 .hero-copy {
-  left: 66.597%; /* 1278.67 / 1920 — 2289:91 */
+  /* Nudged left from Figma 66.597% (1278.67); keep 3-line nowrap breaks */
+  left: 65.1%;
   /* Screenshot: EN block top flush with title top */
   top: 12.78%;
   width: 31.551%; /* 605.781 / 1920 */
