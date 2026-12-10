@@ -15,6 +15,7 @@ import {
   registerThemeVideo,
   unlockThemeVideos,
 } from '../themeVideos.js'
+import { paintPixelDissolve, rasterizeSvgEl, rasterizeText } from './pixelDissolve.js'
 import './home.css'
 
 const A = `${import.meta.env.BASE_URL}landing/slide44`
@@ -44,15 +45,17 @@ const MAGNET_SMOOTH = 3.2
  */
 const INTRO_PHRASE_TOKENS = ['Create', 'Your Own', 'Soundscape']
 /** One chunk on screen at a time, then ASYNC logo (4th beat). */
-const INTRO_WORD_STAGGER_MS = 700
-const INTRO_WORD_IN_MS = 280
-const INTRO_WORD_OUT_MS = 240
-const INTRO_PHRASE_OUT_MS = 320
+const INTRO_WORD_STAGGER_MS = 780
+const INTRO_WORD_IN_MS = 360
+const INTRO_WORD_OUT_MS = 420
+const INTRO_PHRASE_OUT_MS = 480
 const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
-const INTRO_LOGO_REVEAL_MS = 320
-const INTRO_LOGO_SOLO_MS = 520
+const INTRO_LOGO_REVEAL_MS = 520
+const INTRO_LOGO_SOLO_MS = 560
+const INTRO_PHRASE_FONT_PX = 106.628 * 2.55 * 0.92
+const INTRO_PHRASE_FONT = `400 ${INTRO_PHRASE_FONT_PX}px "Google Sans Flex", "Instrument Sans", Manrope, sans-serif`
 const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
 const INTRO_SHRINK_MS = 1680
 const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
@@ -282,7 +285,11 @@ export default function HomePage() {
   const logoLetterRefs = useRef([])
   const wordmarkScaleRef = useRef(null)
   const wordmarkRootRef = useRef(null)
-  const phraseWordRefs = useRef([])
+  const wordmarkSvgRef = useRef(null)
+  const logoDissolveCanvasRef = useRef(null)
+  const logoRasterRef = useRef(null)
+  const phraseCanvasRefs = useRef([])
+  const phraseRasterRef = useRef([])
   const phraseRootRef = useRef(null)
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
@@ -403,6 +410,31 @@ export default function HomePage() {
     let last = performance.now()
     const introStart = performance.now()
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let logoRasterPending = false
+
+    const bakePhraseRasters = () => {
+      phraseRasterRef.current = INTRO_PHRASE_TOKENS.map((token) =>
+        rasterizeText(token, { font: INTRO_PHRASE_FONT, fill: '#282828', padding: 28 }),
+      )
+    }
+    bakePhraseRasters()
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(bakePhraseRasters)
+    }
+
+    const ensureLogoRaster = () => {
+      if (logoRasterRef.current || logoRasterPending) return
+      const svg = wordmarkSvgRef.current
+      if (!svg) return
+      logoRasterPending = true
+      const cssW = 456.834 * INTRO_LOGO_FROM
+      const cssH = 106.628 * INTRO_LOGO_FROM
+      rasterizeSvgEl(svg, cssW, cssH).then((canvas) => {
+        logoRasterRef.current = canvas
+        logoRasterPending = false
+      })
+    }
+    ensureLogoRaster()
 
     const easeOutCubic = (t) => 1 - (1 - t) ** 3
     const easeInOutCubic = (t) =>
@@ -451,11 +483,12 @@ export default function HomePage() {
       const mouse = mouseRef.current
       const ease = 1 - Math.exp(-MAGNET_SMOOTH * dt)
 
-      // 0) One chunk at a time → 1) ASYNC logo → 2) shrink → 3) shapes join.
+      // 0) One chunk at a time (pixel assemble/dissolve) → 1) ASYNC logo → 2) shrink → 3) join.
       let phraseAnyVisible = false
       for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
-        const el = phraseWordRefs.current[i]
-        if (!el) continue
+        const canvas = phraseCanvasRefs.current[i]
+        const src = phraseRasterRef.current[i]
+        if (!canvas || !src) continue
         const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS)
         const leaveAt =
           i === INTRO_PHRASE_TOKENS.length - 1
@@ -463,10 +496,30 @@ export default function HomePage() {
             : (i + 1) * INTRO_WORD_STAGGER_MS
         const outMs = i === INTRO_PHRASE_TOKENS.length - 1 ? INTRO_PHRASE_OUT_MS : INTRO_WORD_OUT_MS
         const outT = introProgress(now, leaveAt, outMs, easeInOutCubic)
-        const opacity = inT * (1 - outT)
-        if (opacity > 0.02) phraseAnyVisible = true
-        el.style.opacity = String(opacity)
-        el.style.transform = `translateY(${(1 - inT) * 10}px)`
+        const active = inT > 0.01 && outT < 0.995
+        if (active) phraseAnyVisible = true
+        canvas.style.visibility = active ? 'visible' : 'hidden'
+        if (!active) continue
+        const pad = 80
+        const needW = src.width + pad
+        const needH = src.height + pad
+        if (canvas.width !== needW || canvas.height !== needH) {
+          canvas.width = needW
+          canvas.height = needH
+        }
+        const ctx = canvas.getContext('2d')
+        if (reduceMotion) {
+          ctx.clearRect(0, 0, needW, needH)
+          ctx.globalAlpha = inT * (1 - outT)
+          ctx.drawImage(src, pad / 2, pad / 2)
+          ctx.globalAlpha = 1
+        } else {
+          paintPixelDissolve(ctx, src, src.width, src.height, {
+            appear: inT,
+            dissolve: outT,
+            seed: 11 + i * 17,
+          })
+        }
       }
       if (phraseRootRef.current) {
         phraseRootRef.current.style.visibility = phraseAnyVisible ? 'visible' : 'hidden'
@@ -476,6 +529,7 @@ export default function HomePage() {
       const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
       const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
       const boardReady = reduceMotion || now - introStart >= INTRO_BOARD_READY_AT
+      ensureLogoRaster()
 
       // Proximity hover on chip shape triggers 1–9 — only after intro settle.
       const nearTrigger = (index) => {
@@ -519,9 +573,36 @@ export default function HomePage() {
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
       }
+      // Logo beat: assemble from pixels, then hand off to sharp SVG for shrink/magnet.
+      const logoCanvas = logoDissolveCanvasRef.current
+      const logoRaster = logoRasterRef.current
+      const logoPixelating =
+        !reduceMotion && logoReveal > 0.01 && logoReveal < 0.995 && !!logoRaster
+      const logoSharp = reduceMotion || logoReveal >= 0.995 || (logoReveal > 0.02 && !logoRaster)
+      if (logoCanvas) {
+        if (logoPixelating) {
+          const needW = logoRaster.width + 100
+          const needH = logoRaster.height + 100
+          if (logoCanvas.width !== needW || logoCanvas.height !== needH) {
+            logoCanvas.width = needW
+            logoCanvas.height = needH
+          }
+          const lctx = logoCanvas.getContext('2d')
+          paintPixelDissolve(lctx, logoRaster, logoRaster.width, logoRaster.height, {
+            appear: logoReveal,
+            dissolve: 0,
+            seed: 91,
+          })
+          logoCanvas.style.visibility = 'visible'
+          logoCanvas.style.opacity = String(1 - themeFade)
+        } else {
+          logoCanvas.style.visibility = 'hidden'
+        }
+      }
       if (wordmarkRootRef.current) {
-        wordmarkRootRef.current.style.opacity = String(logoReveal * (1 - themeFade))
-        wordmarkRootRef.current.style.visibility = logoReveal < 0.02 ? 'hidden' : 'visible'
+        const showSvg = logoSharp && logoReveal > 0.02
+        wordmarkRootRef.current.style.opacity = String(showSvg ? 1 - themeFade : 0)
+        wordmarkRootRef.current.style.visibility = showSvg ? 'visible' : 'hidden'
       }
 
       // Soften magnet until co-shrink has mostly finished.
@@ -694,17 +775,22 @@ export default function HomePage() {
 
         <div className="home-intro-phrase" ref={phraseRootRef} aria-hidden>
           {INTRO_PHRASE_TOKENS.map((token, i) => (
-            <span
+            <canvas
               key={`phrase-${i}`}
               ref={(el) => {
-                phraseWordRefs.current[i] = el
+                phraseCanvasRefs.current[i] = el
               }}
               className="home-intro-phrase-word"
-            >
-              {token}
-            </span>
+              aria-label={token}
+            />
           ))}
         </div>
+
+        <canvas
+          ref={logoDissolveCanvasRef}
+          className="home-logo-dissolve"
+          aria-hidden
+        />
 
         {PIXELS.map((px, i) => (
           <div
@@ -737,6 +823,7 @@ export default function HomePage() {
         <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO, opacity: 0, visibility: 'hidden' }}>
           <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
+            ref={wordmarkSvgRef}
             className="home-wordmark-logo"
             viewBox="0 0 456.834 106.628"
             fill="none"

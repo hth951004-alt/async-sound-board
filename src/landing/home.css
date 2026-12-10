@@ -342,7 +342,7 @@
   margin: 0;
   pointer-events: none;
   font-family: 'Google Sans Flex', 'Instrument Sans', 'Manrope', sans-serif;
-  font-weight: 500;
+  font-weight: 400;
   /* Match oversized logo letter height (~278px at 2.55×). */
   font-size: calc(106.628px * 2.55 * 0.92);
   line-height: 1;
@@ -355,10 +355,20 @@
 .home-intro-phrase-word {
   grid-area: 1 / 1;
   display: block;
-  opacity: 0;
-  will-change: opacity, transform;
-  white-space: nowrap;
-  max-width: 100%;
+  visibility: hidden;
+  max-width: none;
+  width: auto;
+  height: auto;
+}
+
+.home-logo-dissolve {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 26.39px);
+  transform: translate(-50%, -50%);
+  z-index: 71;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
