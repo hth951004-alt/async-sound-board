@@ -527,6 +527,7 @@ export default function HomePage() {
             appear: inT,
             dissolve: outT,
             seed: 11 + i * 17,
+            blockScale: 1.4,
           })
         }
       }

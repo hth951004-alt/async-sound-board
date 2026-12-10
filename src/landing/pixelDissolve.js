@@ -65,7 +65,12 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
   }
 
   // Softer block ramp + very light scatter (less jitter).
-  const block = Math.max(3, Math.round(3 + pixelAmt * pixelAmt * 18))
+  // `blockScale` lets phrase intro run chunkier than the logo beat.
+  const blockScale = opts.blockScale ?? 1
+  const block = Math.max(
+    3,
+    Math.round((3 + pixelAmt * pixelAmt * 18) * blockScale),
+  )
   const scatter = dissolve * dissolve * dissolve * Math.min(cw, ch) * 0.06
   // Hold chroma through mid crackle; ease to ink only in the last assemble beat.
   const colorHold = Math.max(dissolve, pixelAmt)
