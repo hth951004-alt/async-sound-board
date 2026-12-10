@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "card02-gap-match-c01-20261210-1856";
+  --sec01-layout-rev: "sec02-kr-78.5-clear-sound-1858";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -838,9 +838,9 @@ html.about-route #root {
 
 .sec02-kr {
   left: 51.252%; /* 984.03 / 1920 — left of EN */
-  /* Match card 01 clear gap (~56px / 5.23% under EN). EN@62.571% +
-     ~13.43% block → bottom ~76.0%; +5.23% ≈ 81.3%. Card 01 untouched. */
-  top: 81.3%;
+  /* Clear Sound On (@~93%): KR ~13% tall → top ≤~78.5%. Near Figma
+     78.775%; keeps ~30px under EN. Card 01 untouched. */
+  top: 78.5%;
   width: 40.938%; /* 786 / 1920 */
   z-index: 2;
   padding: 0;
