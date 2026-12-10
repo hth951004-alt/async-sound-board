@@ -490,8 +490,7 @@ html.about-route #root {
    (no peek translates) — __inner clip keeps them out of the hero. */
 .stack-card:not(.stack-card--risen) .band-body .copy,
 .stack-card:not(.stack-card--risen) .band-body .sec01-name,
-.stack-card:not(.stack-card--risen) .band-body .sec01-en,
-.stack-card:not(.stack-card--risen) .band-body .sec01-kr,
+.stack-card:not(.stack-card--risen) .band-body .sec01-copy,
 .stack-card:not(.stack-card--risen) .band-body .sec02-caption,
 .stack-card:not(.stack-card--risen) .band-body .sec03-quote,
 .stack-card:not(.stack-card--risen) .band-body .sec03-squares,
@@ -705,30 +704,30 @@ html.about-route #root {
 }
 
 /* ---------------------------------------------------------------------- */
-/* 01 Inspired by — Figma 2430:3537 on 1920×1080. Landscape mid-left;
-   tall portrait flush-right; name bridges; EN/KR independent offsets;
-   text z-index above portrait where they overlap. */
+/* 01 Inspired by — Figma 2430:3537 metadata (1920×1080).
+   Landscape x=43.92 (NOT design_context's mistaken 372).
+   Portrait x=1217.91. EN/KR share one .copy column: same left edge,
+   gap 30px (= Figma EN bottom 828.11 → KR top 858.11). */
 /* ---------------------------------------------------------------------- */
 
 .sec01-bucket {
-  left: 19.395%; /* 372.38 / 1920 */
-  top: 25.096%; /* 271.04 / 1080 */
+  left: 2.288%; /* 43.921875 / 1920 */
+  top: 25.096%; /* 271.035 / 1080 */
   width: 34.215%; /* 656.919 / 1920 */
   height: 34.225%; /* 369.626 / 1080 */
 }
 
 .sec01-portrait {
-  left: 63.433%; /* 1217.91 / 1920 */
-  top: 17.877%; /* 193.07 / 1080 */
+  left: 63.433%; /* 1217.906 / 1920 */
+  top: 17.877%; /* 193.074 / 1080 */
   width: 34.613%; /* 664.561 / 1920 */
   height: 82.123%; /* 886.926 / 1080 */
   z-index: 1;
 }
 
-/* Name mid-gap between photos; top = Figma text top (no UA margin). */
 .sec01-name {
   left: 44.613%; /* 856.57 / 1920 */
-  top: 53.857%; /* 581.66 / 1080 — baseline near landscape bottom */
+  top: 53.857%; /* 581.66 / 1080 */
   width: auto;
   z-index: 2;
   padding: 0;
@@ -743,35 +742,27 @@ html.about-route #root {
   line-height: 1.15;
 }
 
-/* EN/KR under landscape (left of portrait). Independent Figma tops. */
-.sec01-en {
-  left: 26.454%; /* 507.92 / 1920 */
+/* Shared column — left edges flush; vertical gap from flex, not dual tops */
+.sec01-copy {
+  left: 26.454%; /* 507.92 / 1920 — EN left; KR matches */
   top: 65.936%; /* 712.11 / 1080 */
   width: 40.675%; /* 780.953 / 1920 */
+  gap: 30px; /* Figma EN→KR */
   z-index: 2;
   padding: 0;
 }
 
-.sec01-en .band-body-en {
+.sec01-copy .band-body-en {
   margin: 0;
   line-height: 1.45;
 }
 
-.sec01-kr {
-  left: 30.196%; /* 579.77 / 1920 */
-  top: 79.455%; /* 858.11 / 1080 */
-  width: auto;
-  z-index: 2;
-  padding: 0;
-}
-
-.sec01-kr .band-body-kr {
+.sec01-copy .band-body-kr {
   margin: 0;
   font-family: "Pretendard", Pretendard, sans-serif;
   font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 */
   letter-spacing: -0.03em; /* -0.54px @ 18 */
   line-height: 1.55;
-  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------- */
