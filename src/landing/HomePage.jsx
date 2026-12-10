@@ -38,13 +38,22 @@ const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
  * First-load intro:
- * 1) ASYNC alone, very large
+ * 0) Phrase words one-by-one → clear
+ * 1) ASYNC logo alone, very large
  * 2) Logo begins shrinking
  * 3) Mid-shrink, shapes/pixels join one-by-one (staggered), riding the same shrink
- * Join scale is moderated + radially spread so shapes don’t bury the logo.
  */
+const INTRO_PHRASE_TOKENS = ['Create', 'Your', 'Own', 'Soundscape', ',', 'ASYNC']
+const INTRO_WORD_STAGGER_MS = 340
+const INTRO_WORD_IN_MS = 280
+const INTRO_PHRASE_HOLD_MS = 520
+const INTRO_PHRASE_OUT_MS = 420
+const INTRO_PHRASE_CLEAR_AT =
+  INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS + INTRO_PHRASE_HOLD_MS
+const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT + INTRO_PHRASE_OUT_MS * 0.45
+const INTRO_LOGO_REVEAL_MS = 360
 const INTRO_LOGO_SOLO_MS = 560
-const INTRO_SHRINK_AT = INTRO_LOGO_SOLO_MS
+const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
 const INTRO_SHRINK_MS = 1680
 const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
 const INTRO_JOIN_STAGGER_SHAPE = 34
@@ -271,6 +280,8 @@ export default function HomePage() {
   const logoLetterRefs = useRef([])
   const wordmarkScaleRef = useRef(null)
   const wordmarkRootRef = useRef(null)
+  const phraseWordRefs = useRef([])
+  const phraseRootRef = useRef(null)
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
   const mouseRef = useRef({ x: FRAME_W / 2, y: FRAME_H / 2, active: false })
@@ -475,7 +486,22 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
+      // 0) Phrase line: words in one-by-one, then clear before the logo beat.
+      const phraseOutT = introProgress(now, INTRO_PHRASE_CLEAR_AT, INTRO_PHRASE_OUT_MS, easeInOutCubic)
+      const phraseGate = 1 - phraseOutT
+      for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
+        const el = phraseWordRefs.current[i]
+        if (!el) continue
+        const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS)
+        el.style.opacity = String(inT * phraseGate)
+        el.style.transform = `translateY(${(1 - inT) * 14}px)`
+      }
+      if (phraseRootRef.current) {
+        phraseRootRef.current.style.visibility = phraseGate < 0.02 ? 'hidden' : 'visible'
+      }
+
       // 1) Logo solo large → 2) logo shrinks → 3) shapes join mid-shrink, same ride down.
+      const logoReveal = introProgress(now, INTRO_LOGO_AT, INTRO_LOGO_REVEAL_MS)
       const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
       const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
 
@@ -483,7 +509,8 @@ export default function HomePage() {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
       }
       if (wordmarkRootRef.current) {
-        wordmarkRootRef.current.style.opacity = String(1 - themeFade)
+        wordmarkRootRef.current.style.opacity = String(logoReveal * (1 - themeFade))
+        wordmarkRootRef.current.style.visibility = logoReveal < 0.02 ? 'hidden' : 'visible'
       }
 
       // Soften magnet until co-shrink has mostly finished.
@@ -654,6 +681,20 @@ export default function HomePage() {
       >
         <div className="home-dot-grid" aria-hidden />
 
+        <div className="home-intro-phrase" ref={phraseRootRef} aria-hidden>
+          {INTRO_PHRASE_TOKENS.map((token, i) => (
+            <span
+              key={`phrase-${i}`}
+              ref={(el) => {
+                phraseWordRefs.current[i] = el
+              }}
+              className={`home-intro-phrase-word${token === ',' ? ' home-intro-phrase-word--comma' : ''}`}
+            >
+              {token}
+            </span>
+          ))}
+        </div>
+
         {PIXELS.map((px, i) => (
           <div
             key={`px-${i}`}
@@ -682,7 +723,7 @@ export default function HomePage() {
           />
         ))}
 
-        <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO }}>
+        <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO, opacity: 0, visibility: 'hidden' }}>
           <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
             className="home-wordmark-logo"

@@ -348,12 +348,52 @@
 
   .home-wordmark {
     opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .home-intro-phrase {
+    display: none;
   }
 
   .home-viewport::before {
     opacity: 1;
     animation: none;
   }
+}
+
+/* Opening line before the logo beat */
+.home-intro-phrase {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 70;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.12em 0.42em;
+  width: min(1480px, 90%);
+  margin: 0;
+  pointer-events: none;
+  font-family: 'Instrument Sans', 'Manrope', 'Pretendard', sans-serif;
+  font-weight: 400;
+  font-size: 68px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: #282828;
+  text-align: center;
+}
+
+.home-intro-phrase-word {
+  display: inline-block;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.home-intro-phrase-word--comma {
+  margin-left: -0.28em;
+  margin-right: 0.08em;
 }
 
 .home-wordmark {
