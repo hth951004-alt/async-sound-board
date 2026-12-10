@@ -45,15 +45,15 @@ const MAGNET_SMOOTH = 3.2
  */
 const INTRO_PHRASE_TOKENS = ['CREATE', 'YOUR OWN', 'SOUNDSCAPE']
 /** One chunk on screen at a time, then ASYNC logo (4th beat). */
-const INTRO_WORD_STAGGER_MS = 960
-const INTRO_WORD_IN_MS = 580
-const INTRO_WORD_OUT_MS = 620
-const INTRO_PHRASE_OUT_MS = 680
+const INTRO_WORD_STAGGER_MS = 1200
+const INTRO_WORD_IN_MS = 720
+const INTRO_WORD_OUT_MS = 780
+const INTRO_PHRASE_OUT_MS = 850
 const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
-const INTRO_LOGO_REVEAL_MS = 720
-const INTRO_LOGO_SOLO_MS = 560
+const INTRO_LOGO_REVEAL_MS = 900
+const INTRO_LOGO_SOLO_MS = 700
 const INTRO_PHRASE_FONT_PX = 106.628 * 2.55 * 0.92
 const INTRO_PHRASE_FONT = `400 ${INTRO_PHRASE_FONT_PX}px "Google Sans Flex", "Instrument Sans", Manrope, sans-serif`
 const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
