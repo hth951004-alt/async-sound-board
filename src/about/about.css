@@ -727,7 +727,7 @@ html.about-route #root {
 }
 
 .sec01-name {
-  left: 44.613%; /* 856.57 / 1920 */
+  left: 49.5%; /* was 44.61% — further right into photo gap */
   top: 53.857%; /* 581.66 / 1080 */
   width: auto;
   z-index: 2;
