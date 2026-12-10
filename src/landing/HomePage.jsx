@@ -62,6 +62,8 @@ const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
 const INTRO_JOIN_STAGGER_SHAPE = 34
 const INTRO_JOIN_STAGGER_PIXEL = 20
 const INTRO_JOIN_FADE_MS = 200
+/** White→gradient fade duration; hue drift starts after this. */
+const INTRO_GRADIENT_FADE_MS = 2600
 /** Chip hover video only after shrink + join settle. */
 const INTRO_BOARD_READY_AT = INTRO_SHRINK_AT + INTRO_SHRINK_MS + 420
 const INTRO_LOGO_FROM = 2.55
@@ -278,6 +280,7 @@ export default function HomePage() {
   const [scale, setScale] = useState(1)
   const [themeMode, setThemeMode] = useState(null)
   const [gradientIn, setGradientIn] = useState(false)
+  const [gradientDrift, setGradientDrift] = useState(false)
   const scaleRef = useRef(1)
   const stageRef = useRef(null)
   const themeVideoRefs = useRef(Object.fromEntries(THEME_DEFS.map((t) => [t.id, null])))
@@ -413,6 +416,7 @@ export default function HomePage() {
     const introStart = performance.now()
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let gradientStarted = false
+    let gradientDriftTimer = 0
     let logoRasterPending = false
 
     const bakePhraseRasters = () => {
@@ -536,10 +540,15 @@ export default function HomePage() {
       const boardReady = reduceMotion || now - introStart >= INTRO_BOARD_READY_AT
       ensureLogoRaster()
 
-      // Gradient one-shot starts when shapes begin joining mid-shrink (not at page load).
+      // Gradient one-shot at mid-shrink join; then soft looping hue drift.
       if (!gradientStarted && (reduceMotion || now - introStart >= INTRO_JOIN_START)) {
         gradientStarted = true
         setGradientIn(true)
+        if (!reduceMotion) {
+          gradientDriftTimer = window.setTimeout(() => {
+            setGradientDrift(true)
+          }, INTRO_GRADIENT_FADE_MS)
+        }
       }
 
       // Proximity hover on chip shape triggers 1–9 — only after intro settle.
@@ -750,11 +759,16 @@ export default function HomePage() {
     }
 
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      if (gradientDriftTimer) window.clearTimeout(gradientDriftTimer)
+    }
   }, [])
 
   const themeClass = themeMode ? ` is-${themeMode}` : ''
-  const gradientClass = gradientIn ? ' is-gradient-in' : ''
+  const gradientClass = `${gradientIn ? ' is-gradient-in' : ''}${
+    gradientDrift ? ' is-gradient-drift' : ''
+  }`
 
   return (
     <div ref={viewportRef} className={`home-viewport${themeClass}${gradientClass}`}>
