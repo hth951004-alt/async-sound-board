@@ -467,7 +467,7 @@ html.about-route #root {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 36px; /* EN→KR air — match absolute cards (~56px @ 1920 ≈ 2× prior 18px) */
   margin: 0;
 }
 
@@ -770,7 +770,7 @@ html.about-route #root {
 /* KR — same right shift; larger EN→KR gap (~56px vs Figma 30px) */
 .sec01-kr {
   left: 34.25%; /* was 30.20% — +~4% with EN */
-  top: 81.9%; /* was 79.46% — more air under EN */
+  top: 83.5%; /* wider EN→KR gap (~shared ~56–70px pattern) */
   width: 36.979%; /* 710 / 1920 */
   z-index: 2;
   padding: 0;
@@ -835,7 +835,7 @@ html.about-route #root {
 
 .sec02-kr {
   left: 51.252%; /* 984.03 / 1920 — left of EN */
-  top: 78.775%; /* 850.77 / 1080 — 30px under EN */
+  top: 81.3%; /* was 78.78% — ~56px under EN (match card 01 gap) */
   width: 40.938%; /* 786 / 1920 */
   z-index: 2;
   padding: 0;
