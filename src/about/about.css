@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "sec02-en-up-sec03-right-clear-1938";
+  --sec01-layout-rev: "sec03-en-kr-gap-5.2-1943";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -885,7 +885,9 @@ html.about-route #root {
 
 .sec03-kr {
   left: 2.292%; /* 44 / 1920 — 2440:3601 */
-  top: 32.107%; /* 346.76 / 1080 */
+  /* Match card 01 clear gap (~5.2%): EN@20.685% + ~9.63% (Figma h104)
+     → bottom ~30.3%; +5.2% ≈ 35.5%. Cards 01–02 untouched. */
+  top: 35.5%;
   width: 32.76%; /* 629 / 1920 */
   z-index: 2;
   padding: 0;
