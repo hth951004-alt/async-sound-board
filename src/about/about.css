@@ -10,6 +10,8 @@
   --font-display: "Google Sans Flex", "Manrope", sans-serif;
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
+  /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
+  --sec01-layout-rev: "5c5b62b-20261210-1845";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
