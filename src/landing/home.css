@@ -389,11 +389,7 @@
   display: inline-block;
   opacity: 0;
   will-change: opacity, transform;
-}
-
-.home-intro-phrase-word--comma {
-  margin-left: -0.28em;
-  margin-right: 0.08em;
+  white-space: nowrap;
 }
 
 .home-wordmark {

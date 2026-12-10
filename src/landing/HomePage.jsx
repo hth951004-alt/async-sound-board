@@ -38,21 +38,21 @@ const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
  * First-load intro:
- * 0) Phrase words one-by-one → clear
- * 1) ASYNC logo alone, very large
- * 2) Logo begins shrinking
- * 3) Mid-shrink, shapes/pixels join one-by-one (staggered), riding the same shrink
+ * 0) Phrase chunks: Create → Your Own → Soundscape
+ * 1) ASYNC logo beat (large) — phrase clears into the logo
+ * 2) Logo begins shrinking; shapes join mid-shrink
  */
-const INTRO_PHRASE_TOKENS = ['Create', 'Your', 'Own', 'Soundscape', ',', 'ASYNC']
-const INTRO_WORD_STAGGER_MS = 340
-const INTRO_WORD_IN_MS = 280
-const INTRO_PHRASE_HOLD_MS = 520
-const INTRO_PHRASE_OUT_MS = 420
+const INTRO_PHRASE_TOKENS = ['Create', 'Your Own', 'Soundscape']
+const INTRO_WORD_STAGGER_MS = 420
+const INTRO_WORD_IN_MS = 300
+const INTRO_PHRASE_HOLD_MS = 380
+const INTRO_PHRASE_OUT_MS = 360
 const INTRO_PHRASE_CLEAR_AT =
   INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS + INTRO_PHRASE_HOLD_MS
-const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT + INTRO_PHRASE_OUT_MS * 0.45
-const INTRO_LOGO_REVEAL_MS = 360
-const INTRO_LOGO_SOLO_MS = 560
+/** ASYNC logo is the 4th beat after the three phrase chunks. */
+const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
+const INTRO_LOGO_REVEAL_MS = 320
+const INTRO_LOGO_SOLO_MS = 520
 const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
 const INTRO_SHRINK_MS = 1680
 const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
@@ -486,7 +486,7 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
-      // 0) Phrase line: words in one-by-one, then clear before the logo beat.
+      // 0) Phrase chunks in: Create → Your Own → Soundscape, then clear into ASYNC logo.
       const phraseOutT = introProgress(now, INTRO_PHRASE_CLEAR_AT, INTRO_PHRASE_OUT_MS, easeInOutCubic)
       const phraseGate = 1 - phraseOutT
       for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
@@ -500,7 +500,7 @@ export default function HomePage() {
         phraseRootRef.current.style.visibility = phraseGate < 0.02 ? 'hidden' : 'visible'
       }
 
-      // 1) Logo solo large → 2) logo shrinks → 3) shapes join mid-shrink, same ride down.
+      // 1) ASYNC logo beat (4th) large → 2) shrink → 3) shapes join mid-shrink.
       const logoReveal = introProgress(now, INTRO_LOGO_AT, INTRO_LOGO_REVEAL_MS)
       const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
       const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
@@ -688,7 +688,7 @@ export default function HomePage() {
               ref={(el) => {
                 phraseWordRefs.current[i] = el
               }}
-              className={`home-intro-phrase-word${token === ',' ? ' home-intro-phrase-word--comma' : ''}`}
+              className="home-intro-phrase-word"
             >
               {token}
             </span>
