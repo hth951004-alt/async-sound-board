@@ -21,8 +21,10 @@
   transition: opacity 520ms ease, visibility 0s linear 520ms;
 }
 
+.home-theme-bg--bird,
 .home-theme-bg--whale,
-.home-theme-bg--wave {
+.home-theme-bg--wave,
+.home-theme-bg--drop {
   /* Zoom past bottom-right watermark, keep frame left-aligned */
   object-position: left center;
   transform: scale(1.28);
@@ -32,19 +34,23 @@
 .home-theme-bg--leaf,
 .home-theme-bg--bamboo,
 .home-theme-bg--reed,
-.home-theme-bg--stone {
+.home-theme-bg--stone,
+.home-theme-bg--soil {
   /* Crop side letterboxing / black bars */
   object-position: center center;
   transform: scale(1.38);
   transform-origin: center center;
 }
 
-.home-viewport.is-whale .home-theme-bg--whale,
+.home-viewport.is-bird .home-theme-bg--bird,
+.home-viewport.is-stone .home-theme-bg--stone,
+.home-viewport.is-wave .home-theme-bg--wave,
+.home-viewport.is-soil .home-theme-bg--soil,
 .home-viewport.is-leaf .home-theme-bg--leaf,
 .home-viewport.is-bamboo .home-theme-bg--bamboo,
 .home-viewport.is-reed .home-theme-bg--reed,
-.home-viewport.is-stone .home-theme-bg--stone,
-.home-viewport.is-wave .home-theme-bg--wave {
+.home-viewport.is-whale .home-theme-bg--whale,
+.home-viewport.is-drop .home-theme-bg--drop {
   opacity: 1;
   visibility: visible;
   transition: opacity 520ms ease, visibility 0s linear 0s;
@@ -60,12 +66,15 @@
   transition: opacity 520ms ease;
 }
 
-.home-viewport.is-whale .home-theme-dim,
+.home-viewport.is-bird .home-theme-dim,
+.home-viewport.is-stone .home-theme-dim,
+.home-viewport.is-wave .home-theme-dim,
+.home-viewport.is-soil .home-theme-dim,
 .home-viewport.is-leaf .home-theme-dim,
 .home-viewport.is-bamboo .home-theme-dim,
 .home-viewport.is-reed .home-theme-dim,
-.home-viewport.is-stone .home-theme-dim,
-.home-viewport.is-wave .home-theme-dim {
+.home-viewport.is-whale .home-theme-dim,
+.home-viewport.is-drop .home-theme-dim {
   opacity: 1;
 }
 
@@ -84,27 +93,36 @@
   transition: background-color 520ms ease;
 }
 
-.home-viewport.is-whale .home-stage,
+.home-viewport.is-bird .home-stage,
+.home-viewport.is-stone .home-stage,
+.home-viewport.is-wave .home-stage,
+.home-viewport.is-soil .home-stage,
 .home-viewport.is-leaf .home-stage,
 .home-viewport.is-bamboo .home-stage,
 .home-viewport.is-reed .home-stage,
-.home-viewport.is-stone .home-stage,
-.home-viewport.is-wave .home-stage {
+.home-viewport.is-whale .home-stage,
+.home-viewport.is-drop .home-stage {
   background: transparent;
 }
 
-.home-viewport.is-whale .home-dot-grid,
-.home-viewport.is-whale .home-axis,
+.home-viewport.is-bird .home-dot-grid,
+.home-viewport.is-bird .home-axis,
+.home-viewport.is-stone .home-dot-grid,
+.home-viewport.is-stone .home-axis,
+.home-viewport.is-wave .home-dot-grid,
+.home-viewport.is-wave .home-axis,
+.home-viewport.is-soil .home-dot-grid,
+.home-viewport.is-soil .home-axis,
 .home-viewport.is-leaf .home-dot-grid,
 .home-viewport.is-leaf .home-axis,
 .home-viewport.is-bamboo .home-dot-grid,
 .home-viewport.is-bamboo .home-axis,
 .home-viewport.is-reed .home-dot-grid,
 .home-viewport.is-reed .home-axis,
-.home-viewport.is-stone .home-dot-grid,
-.home-viewport.is-stone .home-axis,
-.home-viewport.is-wave .home-dot-grid,
-.home-viewport.is-wave .home-axis {
+.home-viewport.is-whale .home-dot-grid,
+.home-viewport.is-whale .home-axis,
+.home-viewport.is-drop .home-dot-grid,
+.home-viewport.is-drop .home-axis {
   opacity: 0;
   transition: opacity 420ms ease;
 }
@@ -242,23 +260,31 @@
   box-shadow: 0 0 23.8px 0 rgba(255, 255, 255, 0.25);
 }
 
+.home-viewport.is-bird .home-shape--pink,
 .home-viewport.is-whale .home-shape--pink,
 .home-viewport.is-leaf .home-shape--green,
 .home-viewport.is-bamboo .home-shape--green,
 .home-viewport.is-reed .home-shape--green,
 .home-viewport.is-stone .home-shape--brown,
-.home-viewport.is-wave .home-shape--blue {
+.home-viewport.is-soil .home-shape--brown,
+.home-viewport.is-wave .home-shape--blue,
+.home-viewport.is-drop .home-shape--blue {
   filter: saturate(1.08) brightness(1.12);
 }
 
-/* Orange polygon6 — never visible during pink/whale hover */
-.home-viewport.is-whale .home-shape--hide-whale {
+/* Orange polygons — never visible during pink bird/whale hover */
+.home-viewport.is-bird .home-shape--hide-pink,
+.home-viewport.is-whale .home-shape--hide-pink {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
-/* Theme keepers only — non-pink shapes fade out on whale */
+/* Theme keepers only — non-matching tones fade out */
+.home-viewport.is-bird .home-tri:not(.home-shape--pink),
+.home-viewport.is-bird .home-circle:not(.home-shape--pink),
+.home-viewport.is-bird .home-grad:not(.home-shape--pink),
+.home-viewport.is-bird .home-blob:not(.home-shape--pink),
 .home-viewport.is-whale .home-tri:not(.home-shape--pink),
 .home-viewport.is-whale .home-circle:not(.home-shape--pink),
 .home-viewport.is-whale .home-grad:not(.home-shape--pink),
@@ -279,10 +305,18 @@
 .home-viewport.is-stone .home-circle:not(.home-shape--brown),
 .home-viewport.is-stone .home-grad:not(.home-shape--brown),
 .home-viewport.is-stone .home-blob:not(.home-shape--brown),
+.home-viewport.is-soil .home-tri:not(.home-shape--brown),
+.home-viewport.is-soil .home-circle:not(.home-shape--brown),
+.home-viewport.is-soil .home-grad:not(.home-shape--brown),
+.home-viewport.is-soil .home-blob:not(.home-shape--brown),
 .home-viewport.is-wave .home-tri:not(.home-shape--blue),
 .home-viewport.is-wave .home-circle:not(.home-shape--blue),
 .home-viewport.is-wave .home-grad:not(.home-shape--blue),
-.home-viewport.is-wave .home-blob:not(.home-shape--blue) {
+.home-viewport.is-wave .home-blob:not(.home-shape--blue),
+.home-viewport.is-drop .home-tri:not(.home-shape--blue),
+.home-viewport.is-drop .home-circle:not(.home-shape--blue),
+.home-viewport.is-drop .home-grad:not(.home-shape--blue),
+.home-viewport.is-drop .home-blob:not(.home-shape--blue) {
   opacity: 0 !important;
   visibility: hidden !important;
 }

@@ -8,15 +8,20 @@
 const themeVideoBase = `${import.meta.env.BASE_URL}theme-videos`
 const landingVideoBase = `${import.meta.env.BASE_URL}landing`
 
-/** Home hover theme mp4s. */
+/**
+ * Home hover theme mp4s — chip shapes 1–9.
+ * Keep prior landing clips (whale/wave/leaf/stone); do not overwrite them.
+ */
 export const THEME_VIDEOS = {
+  bird: `${themeVideoBase}/bird.mp4`,
+  stone: `${landingVideoBase}/stone-bg.mp4`,
+  wave: `${themeVideoBase}/water.mp4`,
   soil: `${themeVideoBase}/soil.mp4`,
-  water: `${themeVideoBase}/water.mp4`,
+  leaf: `${landingVideoBase}/leaf-bg.mp4`,
   bamboo: `${themeVideoBase}/bamboo.mp4`,
   reed: `${themeVideoBase}/reed.mp4`,
-  bird: `${themeVideoBase}/bird.mp4`,
-  /** Leaf object keeps the original leaf clip — never reed. */
-  leaf: `${landingVideoBase}/leaf-bg.mp4`,
+  whale: `${landingVideoBase}/whale-bg.mp4`,
+  drop: `${landingVideoBase}/wave-bg.mp4`,
 }
 
 /** @type {Set<HTMLVideoElement>} */
