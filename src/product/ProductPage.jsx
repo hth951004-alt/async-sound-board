@@ -89,7 +89,7 @@ function Mark({ color, children }) {
   return (
     <mark
       className="product-mark"
-      style={{ backgroundColor: bg }}
+      style={{ ['--mark-bg']: bg }}
       onMouseEnter={() => setBg((c) => nextIn(MARK_COLORS, c))}
     >
       {children}
@@ -110,7 +110,7 @@ function Highlight({ x, y, w, h, color }) {
         top: `calc(${y} * var(--u))`,
         width: `calc(${w} * var(--u))`,
         height: `calc(${h} * var(--u))`,
-        background: bg,
+        ['--mark-bg']: bg,
       }}
       onMouseEnter={() => setBg((c) => nextIn(MARK_COLORS, c))}
     />

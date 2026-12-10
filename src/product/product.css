@@ -341,7 +341,7 @@
   font-style: normal;
 }
 
-/* Inline Mark under glyphs — Collection copy (tracks wrap) */
+/* Inline Mark under glyphs — draw-on stroke when parent copy reveals */
 .product-mark {
   display: inline;
   padding: 0.06em 0.08em;
@@ -353,7 +353,12 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  background-color: transparent;
+  background-image: linear-gradient(var(--mark-bg, #f1e1ff), var(--mark-bg, #f1e1ff));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Absolute highlighter bars under non-Collection body/callouts */
@@ -364,8 +369,41 @@
   margin: 0;
   border-radius: 0;
   cursor: pointer;
-  transition: background-color 0.15s ease;
   pointer-events: auto;
+  background-color: transparent;
+  background-image: linear-gradient(var(--mark-bg, #f1e1ff), var(--mark-bg, #f1e1ff));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Draw highlighter L→R once the surrounding copy/callout has revealed */
+[data-reveal].is-revealed .product-mark,
+[data-reveal].is-revealed .product-highlight,
+.product-highlight.is-revealed {
+  background-size: 100% 100%;
+}
+
+/* Stagger draw slightly after the text fade */
+[data-reveal].is-revealed .product-mark,
+[data-reveal].is-revealed .product-highlight {
+  transition-delay: 0.12s;
+}
+
+[data-reveal][data-reveal-delay='1'].is-revealed .product-mark,
+[data-reveal][data-reveal-delay='1'].is-revealed .product-highlight {
+  transition-delay: 0.2s;
+}
+
+[data-reveal][data-reveal-delay='2'].is-revealed .product-mark,
+[data-reveal][data-reveal-delay='2'].is-revealed .product-highlight {
+  transition-delay: 0.28s;
+}
+
+[data-reveal][data-reveal-delay='3'].is-revealed .product-mark,
+[data-reveal][data-reveal-delay='3'].is-revealed .product-highlight {
+  transition-delay: 0.36s;
 }
 
 .product-pixel {
@@ -564,6 +602,12 @@
     transform: none;
     transition: none;
     will-change: auto;
+  }
+
+  .product-mark,
+  .product-highlight {
+    background-size: 100% 100%;
+    transition: none;
   }
 
   .product-hero-marquee-track {
