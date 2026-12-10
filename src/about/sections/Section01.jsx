@@ -38,14 +38,15 @@ export function Section01() {
             />
           </Parallax>
 
-          <Reveal delay={0.1} className="band__el sec01-name">
+          {/* y={0}: no enter-slide — Figma tops must match exactly. */}
+          <Reveal delay={0.1} y={0} className="band__el sec01-name">
             <h3 className="name-heading font-medium text-[#111111]">
               Ryuichi Sakamoto.
             </h3>
           </Reveal>
 
           {/* EN: single flowing paragraph (Figma 2430:3546 width wrap). */}
-          <Reveal delay={0.15} className="band__el sec01-en">
+          <Reveal delay={0.15} y={0} className="band__el sec01-en">
             <p className="band-body-en text-[#111111]">
               Ryuichi Sakamoto was a Japanese composer and artist who explored
               electronic and classical music, drawing inspiration from nature and
@@ -57,7 +58,7 @@ export function Section01() {
           </Reveal>
 
           {/* KR: Figma 2430:3547 fixed line breaks + nowrap. */}
-          <Reveal delay={0.2} className="band__el font-kr sec01-kr">
+          <Reveal delay={0.2} y={0} className="band__el font-kr sec01-kr">
             <p className="band-body-kr text-[#111111]">
               <span className="line">
                 류이치 사카모토는 전자음악과 클래식의 경계를 넘나들며, 자연과 일상의 소리에서 새로운 음악적 가능성을

@@ -73,8 +73,9 @@ html.about-route #root {
   line-height: 1.05;
 }
 
-/* "Ryuichi Sakamoto." — 60px at the 1920px reference. */
+/* "Ryuichi Sakamoto." — Figma Medium; no UA margin (preflight skipped). */
 .name-heading {
+  margin: 0;
   font-size: clamp(1.4rem, 3.13vw, 3.75rem);
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -600,9 +601,12 @@ html.about-route #root {
 }
 
 /* First-view small type (Our Values blurbs + section intros) — Figma
-   2025:2957: 20px Regular, tracking -3%, line-height 140%. */
+   2025:2957: 20px Regular, tracking -3%, line-height 140%.
+   margin:0 — Tailwind preflight is off; UA <p> margin was shifting
+   absolute Figma tops downward (~1em). */
 .band-body-en,
 .band-body-kr {
+  margin: 0;
   font-family: "Google Sans Flex", "Manrope", "Pretendard", Pretendard, sans-serif;
   font-size: clamp(0.875rem, 1.0417vw, 1.25rem); /* 20px @ 1920 */
   font-weight: 400;
@@ -721,31 +725,35 @@ html.about-route #root {
   z-index: 1;
 }
 
-/* white-space:nowrap (see .name-heading) — Figma 64px Medium */
+/* Name mid-gap between photos; top = Figma text top (no UA margin). */
 .sec01-name {
   left: 44.613%; /* 856.57 / 1920 */
-  top: 53.857%; /* 581.66 / 1080 */
+  top: 53.857%; /* 581.66 / 1080 — baseline near landscape bottom */
   width: auto;
   z-index: 2;
+  padding: 0;
 }
 
 .sec01-name .name-heading {
+  margin: 0;
+  padding: 0;
   font-size: clamp(1.5rem, 3.333vw, 4rem); /* 64px @ 1920 */
   font-weight: 500;
   letter-spacing: -0.03em; /* -1.92px @ 64 */
   line-height: 1.15;
 }
 
-/* EN + KR independent left/top (Figma). EN wraps in-box; KR uses fixed
-   .line breaks. Both overlap portrait column → z-index:2. */
+/* EN/KR under landscape (left of portrait). Independent Figma tops. */
 .sec01-en {
   left: 26.454%; /* 507.92 / 1920 */
   top: 65.936%; /* 712.11 / 1080 */
   width: 40.675%; /* 780.953 / 1920 */
   z-index: 2;
+  padding: 0;
 }
 
 .sec01-en .band-body-en {
+  margin: 0;
   line-height: 1.45;
 }
 
@@ -754,9 +762,11 @@ html.about-route #root {
   top: 79.455%; /* 858.11 / 1080 */
   width: auto;
   z-index: 2;
+  padding: 0;
 }
 
 .sec01-kr .band-body-kr {
+  margin: 0;
   font-family: "Pretendard", Pretendard, sans-serif;
   font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 */
   letter-spacing: -0.03em; /* -0.54px @ 18 */
