@@ -5,25 +5,25 @@ export function hash2(x, y, seed = 0) {
 }
 
 /**
- * Pastel but clearly colored — readable mid-tones (not washed-out, not neon).
+ * Pastel-friendly but higher chroma — readable mid-crackle (not washed-out, not neon).
  */
 export const DISSOLVE_PALETTE = [
-  [120, 210, 175], // mint
-  [155, 160, 230], // lavender
-  [235, 155, 185], // blush
-  [210, 220, 110], // butter lime
-  [95, 210, 195], // aqua
-  [170, 155, 235], // periwinkle
-  [110, 185, 230], // sky
-  [235, 170, 130], // peach
-  [185, 165, 225], // lilac
-  [225, 130, 170], // rose
-  [100, 205, 175], // seafoam
-  [220, 185, 145], // sand
-  [130, 175, 230], // powder blue
-  [175, 210, 125], // celery
-  [230, 155, 145], // apricot
-  [145, 175, 215], // cool blue
+  [72, 220, 170], // mint
+  [145, 140, 245], // lavender
+  [245, 125, 175], // blush
+  [220, 230, 72], // butter lime
+  [55, 220, 200], // aqua
+  [160, 130, 250], // periwinkle
+  [70, 185, 245], // sky
+  [250, 155, 105], // peach
+  [185, 145, 245], // lilac
+  [245, 100, 160], // rose
+  [55, 215, 170], // seafoam
+  [235, 175, 120], // sand
+  [100, 170, 245], // powder blue
+  [170, 220, 90], // celery
+  [245, 135, 125], // apricot
+  [115, 165, 235], // cool blue
 ]
 
 function parsePalette(colors) {
@@ -67,8 +67,12 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
   // Softer block ramp + very light scatter (less jitter).
   const block = Math.max(3, Math.round(3 + pixelAmt * pixelAmt * 18))
   const scatter = dissolve * dissolve * dissolve * Math.min(cw, ch) * 0.06
-  // Keep colors clearly visible while chunky; ease to ink only near sharp.
-  const colorAmt = Math.min(1, Math.max(dissolve * 0.9, Math.pow(pixelAmt, 0.85) * 1.05))
+  // Hold chroma through mid crackle; ease to ink only in the last assemble beat.
+  const colorHold = Math.max(dissolve, pixelAmt)
+  const colorAmt =
+    colorHold > 0.22
+      ? Math.min(1, 0.92 + colorHold * 0.08)
+      : Math.pow(Math.max(0, colorHold) / 0.22, 1.35)
 
   let srcCanvas = source
   if (!(source instanceof HTMLCanvasElement)) {
