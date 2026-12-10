@@ -344,6 +344,14 @@
   .home-wordmark-scale {
     transform: none;
   }
+
+  .home-intro-morph {
+    display: none;
+  }
+
+  .home-wordmark {
+    opacity: 1 !important;
+  }
 }
 
 .home-wordmark {
@@ -361,9 +369,37 @@
 .home-wordmark-scale {
   position: absolute;
   inset: 0;
-  transform: scale(2.55);
+  transform: scale(1.28);
   transform-origin: center center;
   will-change: transform;
+}
+
+/* Opening pastel primitives → morph into ASYNC */
+.home-intro-morph {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.home-intro-shape {
+  position: absolute;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  background: var(--intro-fill, #f9d3e0);
+}
+
+.home-intro-shape--square {
+  border-radius: 10px;
+}
+
+.home-intro-shape--circle {
+  border-radius: 50%;
+}
+
+.home-intro-shape--triangle {
+  clip-path: polygon(50% 6%, 94% 90%, 6% 90%);
 }
 
 .home-wordmark-inner {

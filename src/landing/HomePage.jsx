@@ -38,20 +38,29 @@ const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
  * First-load intro:
- * 1) Logo alone, large
- * 2) Logo shrinks to board size
- * 3) Surrounding shapes appear large and shrink into the board together
+ * 1) Pastel square / triangle / circle alone
+ * 2) Those shapes morph into the ASYNC logo
+ * 3) Field shapes appear large and settle into the board
  */
-const INTRO_LOGO_HOLD_MS = 480
-const INTRO_LOGO_SHRINK_MS = 980
-const INTRO_LOGO_FROM = 2.55
-const INTRO_SHAPES_AT = INTRO_LOGO_HOLD_MS + INTRO_LOGO_SHRINK_MS * 0.58
+const INTRO_PASTEL_HOLD_MS = 560
+const INTRO_MORPH_MS = 1080
+const INTRO_LOGO_SETTLE_MS = 720
+const INTRO_LOGO_FROM = 1.28
+const INTRO_SHAPES_AT = INTRO_PASTEL_HOLD_MS + INTRO_MORPH_MS + 160
 const INTRO_SHAPES_MS = 1180
 const INTRO_STAGGER_SHAPE = 26
 const INTRO_SCALE_SHAPE = 1.15
 const INTRO_PIXELS_AT = INTRO_SHAPES_AT + 140
 const INTRO_STAGGER_PIXEL = 14
 const INTRO_SCALE_PIXEL = 0.55
+
+/** Opening beat — pastel primitives that morph into the wordmark. */
+const INTRO_PASTELS = [
+  { kind: 'square', x: 742, y: 438, size: 168, color: '#f9d3e0' },
+  { kind: 'triangle', x: 1008, y: 402, size: 178, color: '#caf0fe' },
+  { kind: 'circle', x: 878, y: 548, size: 156, color: '#d5ffdd' },
+]
+const INTRO_MORPH_TARGET = { x: FRAME_W / 2, y: FRAME_H / 2 }
 
 function asset(name) {
   return `${A}/${name}`
@@ -264,6 +273,8 @@ export default function HomePage() {
   const themeFadeRef = useRef(Object.fromEntries(THEME_DEFS.map((t) => [t.id, 0])))
   const logoLetterRefs = useRef([])
   const wordmarkScaleRef = useRef(null)
+  const wordmarkRootRef = useRef(null)
+  const introPastelRefs = useRef([])
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
   const mouseRef = useRef({ x: FRAME_W / 2, y: FRAME_H / 2, active: false })
@@ -468,15 +479,41 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
-      // Phase 1–2: logo alone (large) → shrink into board size.
-      const logoT = introProgress(now, INTRO_LOGO_HOLD_MS, INTRO_LOGO_SHRINK_MS, easeInOutCubic)
-      const logoScale = 1 + (1 - logoT) * (INTRO_LOGO_FROM - 1)
+      // Phase 1–2: pastel primitives hold → morph into ASYNC logo.
+      const morphT = introProgress(now, INTRO_PASTEL_HOLD_MS, INTRO_MORPH_MS, easeInOutCubic)
+      const settleT = introProgress(
+        now,
+        INTRO_PASTEL_HOLD_MS + INTRO_MORPH_MS * 0.72,
+        INTRO_LOGO_SETTLE_MS,
+        easeInOutCubic
+      )
+      const logoScale = 1 + (1 - settleT) * (INTRO_LOGO_FROM - 1)
+      const logoOpacity = reduceMotion ? 1 : Math.min(1, Math.max(0, (morphT - 0.18) / 0.55))
+
+      for (let i = 0; i < INTRO_PASTELS.length; i++) {
+        const el = introPastelRefs.current[i]
+        const p = INTRO_PASTELS[i]
+        if (!el) continue
+        const cx = p.x + p.size / 2
+        const cy = p.y + p.size / 2
+        const dx = INTRO_MORPH_TARGET.x - cx
+        const dy = INTRO_MORPH_TARGET.y - cy
+        const scale = 1 - morphT * 0.92
+        const opacity = 1 - morphT
+        el.style.transform = `translate(${dx * morphT}px, ${dy * morphT}px) scale(${Math.max(0.08, scale)}) rotate(${morphT * (i === 1 ? -28 : i === 0 ? 12 : 0)}deg)`
+        el.style.opacity = String(Math.max(0, opacity))
+        el.style.visibility = opacity < 0.02 ? 'hidden' : 'visible'
+      }
+
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
       }
+      if (wordmarkRootRef.current) {
+        wordmarkRootRef.current.style.opacity = String(logoOpacity * (1 - themeFade))
+      }
 
-      // Soften magnet until logo has mostly settled.
-      const magnetGate = logoT
+      // Soften magnet until morph/settle has mostly finished.
+      const magnetGate = Math.min(1, settleT)
 
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
@@ -578,9 +615,10 @@ export default function HomePage() {
         el.style.visibility = 'visible'
       }
 
+      // Letter opacity stays full; whole wordmark fades via root (theme + morph).
       for (const letter of logoLetterRefs.current) {
         if (!letter) continue
-        letter.style.opacity = String(1 - themeFade)
+        letter.style.opacity = '1'
       }
 
       raf = requestAnimationFrame(loop)
@@ -622,6 +660,25 @@ export default function HomePage() {
       >
         <div className="home-dot-grid" aria-hidden />
 
+        <div className="home-intro-morph" aria-hidden>
+          {INTRO_PASTELS.map((p, i) => (
+            <div
+              key={`intro-${p.kind}`}
+              ref={(el) => {
+                introPastelRefs.current[i] = el
+              }}
+              className={`home-intro-shape home-intro-shape--${p.kind}`}
+              style={{
+                left: p.x,
+                top: p.y,
+                width: p.size,
+                height: p.size,
+                ['--intro-fill']: p.color,
+              }}
+            />
+          ))}
+        </div>
+
         {PIXELS.map((px, i) => (
           <div
             key={`px-${i}`}
@@ -650,7 +707,7 @@ export default function HomePage() {
           />
         ))}
 
-        <div className="home-wordmark" style={{ zIndex: Z_LOGO }}>
+        <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO, opacity: 0 }}>
           <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
             className="home-wordmark-logo"
