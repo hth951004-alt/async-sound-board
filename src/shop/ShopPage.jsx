@@ -30,17 +30,12 @@ const CATEGORIES = [
   { id: 'earth', label: 'Earth', shape: 'triangle', color: '#f5d4b8' },
 ]
 
-const ALL_CLUSTER_SHAPES = ['circle', 'triangle', 'square']
-
-/** Fisher–Yates shuffle (pastel palette for All cluster). */
-function shufflePastels(count = 3) {
-  const pool = [...PASTEL_FILLS]
-  for (let i = pool.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
-  }
-  return pool.slice(0, count)
-}
+/** All cluster: ○△□ with fixed yellow / green / pink (not random). */
+const ALL_CLUSTER = [
+  { shape: 'circle', color: '#fff1b8' },
+  { shape: 'triangle', color: '#b8e5cb' },
+  { shape: 'square', color: '#f6c4d8' },
+]
 
 /** Includes original footer accents so hover advances from the starting color. */
 const SHAPE_HOVER_FILLS = ['#3da3f6', '#ed3d86', '#bfff00', '#FFAC12', ...PASTEL_FILLS]
@@ -76,18 +71,17 @@ function ShapeMark({
   )
 }
 
-/** All menu: 동그라미·세모·네모 with shuffled pastel colors (remount to reshuffle). */
+/** All menu: 동그라미·세모·네모 — fixed yellow / green / pink. */
 function AllClusterMark() {
-  const [colors] = useState(() => shufflePastels(3))
   return (
     <span className="shop-filter-cluster" aria-hidden>
-      {ALL_CLUSTER_SHAPES.map((shape, i) => (
+      {ALL_CLUSTER.map((piece, i) => (
         <ShapeMark
-          key={shape}
-          shape={shape}
-          color={colors[i]}
+          key={piece.shape}
+          shape={piece.shape}
+          color={piece.color}
           cycle={false}
-          className={`shop-filter-cluster-piece shop-filter-cluster-piece--${i} shop-filter-cluster-piece--${shape}`}
+          className={`shop-filter-cluster-piece shop-filter-cluster-piece--${i} shop-filter-cluster-piece--${piece.shape}`}
         />
       ))}
     </span>
