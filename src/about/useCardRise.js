@@ -108,6 +108,20 @@ export function useScrollStep() {
   return step;
 }
 
+/** Scroll so card at 0-based index is the front risen band (step = index+1). */
+export function focusStackCard(cardIndex) {
+  const vh = window.innerHeight;
+  if (vh <= 0) return;
+  const targetY = (cardIndex + 1) * vh;
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  window.scrollTo({
+    top: targetY,
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
+}
+
 export function useCardRise(
   ref,
   index,

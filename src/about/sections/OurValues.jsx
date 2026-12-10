@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
 import { useActiveCardIndex, useRegisterCardVisibility } from "../CardStackContext";
-import { useCardRise, useScrollStep } from "../useCardRise";
+import { focusStackCard, useCardRise, useScrollStep } from "../useCardRise";
 import { TriangleOne, TriangleTwo, TriangleThree } from "../TriangleSVG";
 
 // Card 04 shares the exact same .stack-card/.stack-card__bg/.stack-card__inner
@@ -118,6 +118,7 @@ export function OurValues() {
   const outerStep = useScrollStep();
   const risen = outerStep >= 4;
   const covered = risen && !isActive;
+  const peeking = !risen;
 
   // One ref per sub-card, both read and written imperatively by the
   // scroll tick below (never through React state — this runs every
@@ -251,7 +252,7 @@ export function OurValues() {
     <section
       ref={cardRef}
       id="values"
-      className={`stack-card${risen ? " stack-card--risen" : ""}${covered ? " stack-card--covered" : ""}`}
+      className={`stack-card${risen ? " stack-card--risen" : ""}${covered ? " stack-card--covered" : ""}${peeking ? " stack-card--peeking" : ""}`}
       style={
         {
           zIndex: 4,
@@ -262,6 +263,20 @@ export function OurValues() {
           // actually risen, never while it's merely peeking.
           "--peek-idx": 0,
         } 
+      }
+      role={peeking ? "button" : undefined}
+      tabIndex={peeking ? 0 : undefined}
+      aria-label={peeking ? "Open Our Values" : undefined}
+      onClick={peeking ? () => focusStackCard(3) : undefined}
+      onKeyDown={
+        peeking
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                focusStackCard(3);
+              }
+            }
+          : undefined
       }
     >
       <div

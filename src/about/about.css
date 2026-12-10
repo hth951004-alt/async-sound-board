@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "stack-frost-blur-20-2054";
+  --sec01-layout-rev: "stack-peek-hover-click-2058";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -215,6 +215,7 @@ html.about-route #root {
      (it can no longer sample sibling cards underneath). Media is clipped
      on .stack-card__inner instead. */
   overflow: visible;
+  --hover-y: 0px;
 }
 
 /* Must carry the exact same --rise transform as .stack-card__inner (not
@@ -254,11 +255,35 @@ html.about-route #root {
   initial-value: 0.9;
 }
 
+/* Peek/rest only: hover lifts the band slightly; click expands via JS. */
+.stack-card--peeking {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-card--peeking:hover {
+    --hover-y: -16px;
+  }
+
+  .stack-card--peeking:hover > .stack-card__bg {
+    --bg-alpha: 0.88;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-card--peeking:hover {
+    --hover-y: 0px;
+  }
+}
+
 .stack-card__bg {
   position: absolute;
   /* Rise via top (not transform): transform+backdrop-filter on the same
      node fails to sample sibling cards under .cards-stage overflow. */
-  top: calc(var(--peek, 0px) * var(--peek-idx, 0) - 1px + var(--rise, 0svh));
+  top: calc(
+    var(--peek, 0px) * var(--peek-idx, 0) - 1px + var(--rise, 0svh) +
+      var(--hover-y, 0px)
+  );
   right: -1px;
   bottom: -1px;
   left: -1px;
@@ -277,7 +302,7 @@ html.about-route #root {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   transition:
-    top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    top 0.35s cubic-bezier(0.22, 0.61, 0.24, 1),
     --bg-alpha 0.35s ease,
     filter 0.35s ease,
     backdrop-filter 0.35s ease,
@@ -336,9 +361,10 @@ html.about-route #root {
   overflow: clip;
   contain: paint;
   clip-path: inset(0);
-  transform: translate3d(0, var(--rise, 0), 0);
+  /* --hover-y lifts peek bands on hover without fighting scroll --rise. */
+  transform: translate3d(0, calc(var(--rise, 0px) + var(--hover-y, 0px)), 0);
   transition:
-    transform 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
+    transform 0.35s cubic-bezier(0.22, 0.61, 0.24, 1),
     top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
     height 0.55s cubic-bezier(0.22, 0.61, 0.24, 1);
 }

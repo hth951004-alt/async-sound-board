@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef } from "react";
 import { useActiveCardIndex, useRegisterCardVisibility } from "./CardStackContext";
-import { useCardRise, useScrollStep } from "./useCardRise";
+import { focusStackCard, useCardRise, useScrollStep } from "./useCardRise";
 
 function setRef(ref, node) {
   if (!ref) return;
@@ -33,6 +33,7 @@ export const StackSection = forwardRef(
     // Risen but no longer front — a later card sits over it. Drives soft
     // frost mix (blur on covered content; front glass samples tints).
     const covered = risen && !isActive;
+    const peeking = !risen;
 
     useCardRise(cardRef, index + 1, index);
 
@@ -47,6 +48,10 @@ export const StackSection = forwardRef(
       return () => spy.disconnect();
     }, [index, markVisible]);
 
+    function expandToFull() {
+      focusStackCard(index);
+    }
+
     return (
       <section
         ref={(node) => {
@@ -54,7 +59,7 @@ export const StackSection = forwardRef(
           setRef(forwardedRef, node);
         }}
         id={id}
-        className={`stack-card${index === 0 ? " stack-card--first" : ""}${risen ? " stack-card--risen" : ""}${covered ? " stack-card--covered" : ""}`}
+        className={`stack-card${index === 0 ? " stack-card--first" : ""}${risen ? " stack-card--risen" : ""}${covered ? " stack-card--covered" : ""}${peeking ? " stack-card--peeking" : ""}`}
         style={
           {
             zIndex: index + 1,
@@ -66,6 +71,20 @@ export const StackSection = forwardRef(
             // tick corrects it on mount.
             "--peek-idx": 0,
           } 
+        }
+        role={peeking ? "button" : undefined}
+        tabIndex={peeking ? 0 : undefined}
+        aria-label={peeking ? `Open section ${index + 1}` : undefined}
+        onClick={peeking ? expandToFull : undefined}
+        onKeyDown={
+          peeking
+            ? (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  expandToFull();
+                }
+              }
+            : undefined
         }
       >
         <div
