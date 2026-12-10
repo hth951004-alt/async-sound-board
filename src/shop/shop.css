@@ -417,26 +417,10 @@
   );
 }
 
-/* SVG-backed triangles (leaf / soil) — asset draws the mark */
+/* SVG-backed triangles (leaf / reed / soil) — asset draws the mark */
 .shop-hover--triangle.shop-hover--amber:has(.shop-hover-asset),
 .shop-hover--triangle.shop-hover--green:has(.shop-hover-asset) {
   background: transparent;
-}
-
-/* CSS-only green triangle (reed) — clip + same green wash */
-.shop-hover--triangle.shop-hover--green:not(:has(.shop-hover-asset)) {
-  width: min(88%, calc(300 * var(--shop-u)));
-  aspect-ratio: 1;
-  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-  background: radial-gradient(
-    circle at center,
-    rgba(54, 188, 45, 1) 0%,
-    rgba(79, 196, 71, 1) 12.5%,
-    rgba(105, 205, 97, 1) 25%,
-    rgba(155, 221, 150, 1) 50%,
-    rgba(205, 238, 202, 1) 75%,
-    rgba(255, 255, 255, 1) 100%
-  );
 }
 
 .shop-hover-asset {

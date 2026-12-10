@@ -183,6 +183,8 @@ const ROWS = [
     category: 'forest',
     shape: 'triangle',
     color: 'green',
+    /* Same triangle geometry as leaf hover */
+    shapeSrc: 'shape-leaf.svg',
     items: [
       { id: 'reed-001', name: 'Reed field 001', image: 'chip-reed-001.png', w: 208, h: 211 },
       { id: 'reed-002', name: 'Reed field 002', image: 'chip-reed-002.png', w: 215, h: 222 },
