@@ -59,6 +59,8 @@ const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
 const INTRO_JOIN_STAGGER_SHAPE = 34
 const INTRO_JOIN_STAGGER_PIXEL = 20
 const INTRO_JOIN_FADE_MS = 200
+/** Chip hover video only after shrink + join settle. */
+const INTRO_BOARD_READY_AT = INTRO_SHRINK_AT + INTRO_SHRINK_MS + 420
 const INTRO_LOGO_FROM = 2.55
 /** Extra scale above 1 while joining — keep “큰 편” but not logo-burying. */
 const INTRO_SCALE_SHAPE = 0.72
@@ -449,9 +451,28 @@ export default function HomePage() {
       const mouse = mouseRef.current
       const ease = 1 - Math.exp(-MAGNET_SMOOTH * dt)
 
-      // Proximity hover on chip shape triggers 1–9.
+      // 0) Phrase → 1) ASYNC logo → 2) shrink → 3) shapes join (theme hover locked until ready).
+      const phraseOutT = introProgress(now, INTRO_PHRASE_CLEAR_AT, INTRO_PHRASE_OUT_MS, easeInOutCubic)
+      const phraseGate = 1 - phraseOutT
+      for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
+        const el = phraseWordRefs.current[i]
+        if (!el) continue
+        const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS)
+        el.style.opacity = String(inT * phraseGate)
+        el.style.transform = `translateY(${(1 - inT) * 14}px)`
+      }
+      if (phraseRootRef.current) {
+        phraseRootRef.current.style.visibility = phraseGate < 0.02 ? 'hidden' : 'visible'
+      }
+
+      const logoReveal = introProgress(now, INTRO_LOGO_AT, INTRO_LOGO_REVEAL_MS)
+      const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
+      const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
+      const boardReady = reduceMotion || now - introStart >= INTRO_BOARD_READY_AT
+
+      // Proximity hover on chip shape triggers 1–9 — only after intro settle.
       const nearTrigger = (index) => {
-        if (!mouse.active || index < 0) return false
+        if (!boardReady || !mouse.active || index < 0) return false
         const trigger = SHAPES[index]
         const { w, h } = shapeSize(trigger)
         const mag = shapeMagRef.current[index]
@@ -461,10 +482,12 @@ export default function HomePage() {
         return Math.hypot(mouse.x - cx, mouse.y - cy) < THEME_HOVER_R
       }
       let wantTheme = null
-      for (const theme of THEME_DEFS) {
-        if (nearTrigger(THEME_TRIGGER_INDEX[theme.id])) {
-          wantTheme = theme.id
-          break
+      if (boardReady) {
+        for (const theme of THEME_DEFS) {
+          if (nearTrigger(THEME_TRIGGER_INDEX[theme.id])) {
+            wantTheme = theme.id
+            break
+          }
         }
       }
       if (wantTheme !== themeActiveRef.current) {
@@ -485,25 +508,6 @@ export default function HomePage() {
       const greenFade = Math.max(fades.leaf, fades.bamboo, fades.reed)
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
-
-      // 0) Phrase chunks in: Create → Your Own → Soundscape, then clear into ASYNC logo.
-      const phraseOutT = introProgress(now, INTRO_PHRASE_CLEAR_AT, INTRO_PHRASE_OUT_MS, easeInOutCubic)
-      const phraseGate = 1 - phraseOutT
-      for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
-        const el = phraseWordRefs.current[i]
-        if (!el) continue
-        const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS)
-        el.style.opacity = String(inT * phraseGate)
-        el.style.transform = `translateY(${(1 - inT) * 14}px)`
-      }
-      if (phraseRootRef.current) {
-        phraseRootRef.current.style.visibility = phraseGate < 0.02 ? 'hidden' : 'visible'
-      }
-
-      // 1) ASYNC logo beat (4th) large → 2) shrink → 3) shapes join mid-shrink.
-      const logoReveal = introProgress(now, INTRO_LOGO_AT, INTRO_LOGO_REVEAL_MS)
-      const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
-      const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
 
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
