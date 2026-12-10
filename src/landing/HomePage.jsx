@@ -51,14 +51,14 @@ const MAGNET_SMOOTH = 3.2
  */
 const INTRO_PHRASE_TOKENS = ['CREATE', 'YOUR OWN', 'SOUNDSCAPE']
 /** One chunk on screen at a time, then ASYNC logo (4th beat). */
-const INTRO_WORD_STAGGER_MS = 1200
-const INTRO_WORD_IN_MS = 720
-const INTRO_WORD_OUT_MS = 780
-const INTRO_PHRASE_OUT_MS = 850
+const INTRO_WORD_STAGGER_MS = 1300
+const INTRO_WORD_IN_MS = 920
+const INTRO_WORD_OUT_MS = 980
+const INTRO_PHRASE_OUT_MS = 1100
 const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
-const INTRO_LOGO_REVEAL_MS = 900
+const INTRO_LOGO_REVEAL_MS = 1100
 const INTRO_LOGO_SOLO_MS = 700
 const INTRO_PHRASE_FONT_PX = 106.628 * 2.55 * 0.92
 const INTRO_PHRASE_FONT = `400 ${INTRO_PHRASE_FONT_PX}px "Google Sans Flex", "Instrument Sans", Manrope, sans-serif`
@@ -533,7 +533,7 @@ export default function HomePage() {
             appear: inT,
             dissolve: outT,
             seed: 11 + i * 17,
-            blockScale: 1.4,
+            blockScale: 1.55,
             colors: DISSOLVE_PALETTE_BY_STEP[i] ?? DISSOLVE_PALETTE_BY_STEP[0],
           })
         }
@@ -620,7 +620,7 @@ export default function HomePage() {
             appear: logoReveal,
             dissolve: 0,
             seed: 91,
-            blockScale: 1.4,
+            blockScale: 1.55,
             colors: DISSOLVE_PALETTE_BLUE,
           })
           logoCanvas.style.visibility = 'visible'

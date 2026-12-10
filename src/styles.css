@@ -104,8 +104,8 @@ a {
 
 .experience-copy {
   padding-top: 72px;
-  /* Nudge HOW TO EXPERIENCE block toward the board */
-  padding-left: 40px;
+  /* Slight left of prior 40px nudge — still right of original */
+  padding-left: 22px;
 }
 
 .experience-copy-title {
@@ -126,6 +126,11 @@ a {
   font-weight: 400;
   letter-spacing: -0.98px;
   line-height: 1.28;
+}
+
+/* EN under title — thinner than KR */
+.experience-copy-text:first-of-type {
+  font-weight: 300;
 }
 
 .experience-board {
