@@ -9,16 +9,21 @@ function asset(name) {
   return `${A}/${name}`
 }
 
+/** Sidebar category → fixed Figma-style shape/color marker. */
 const CATEGORIES = [
-  { id: 'all', label: 'all' },
-  { id: 'life', label: 'Life' },
-  { id: 'water', label: 'water' },
-  { id: 'forest', label: 'Forest' },
-  { id: 'earth', label: 'Earth' },
+  {
+    id: 'all',
+    label: 'all',
+    shape: 'rectangle',
+    color: 'linear-gradient(90deg, #ff5898 0%, #ffac12 28%, #36bc2d 52%, #3da3f6 76%, #c77dff 100%)',
+  },
+  { id: 'life', label: 'Life', shape: 'triangle', color: '#ff5898' },
+  { id: 'water', label: 'water', shape: 'circle', color: '#3da3f6' },
+  { id: 'forest', label: 'Forest', shape: 'square', color: '#36bc2d' },
+  { id: 'earth', label: 'Earth', shape: 'triangle', color: '#f3a91e' },
 ]
 
-const FILTER_MARKER_SHAPES = ['circle', 'square', 'triangle']
-/** Soft pastels — hover cycles through these (nav markers + footer marks). */
+/** Soft pastels — hover cycles for footer accent marks. */
 const PASTEL_FILLS = [
   '#f6c4d8',
   '#b7daf0',
@@ -37,17 +42,14 @@ function nextPastel(current) {
   return SHAPE_HOVER_FILLS[((i < 0 ? 0 : i) + 1) % SHAPE_HOVER_FILLS.length]
 }
 
-function pickFilterMarker() {
-  return {
-    shape: FILTER_MARKER_SHAPES[Math.floor(Math.random() * FILTER_MARKER_SHAPES.length)],
-    color: PASTEL_FILLS[Math.floor(Math.random() * PASTEL_FILLS.length)],
-  }
-}
-
-/** Circle / square / triangle mark — advances pastel fill on hover. */
+/**
+ * Circle / square / triangle / rectangle mark.
+ * Footer accents cycle pastel on hover; category markers stay fixed (`cycle={false}`).
+ */
 function ShapeMark({
   shape = 'square',
   color = PASTEL_FILLS[0],
+  cycle = true,
   className = '',
   style,
   ...rest
@@ -60,7 +62,7 @@ function ShapeMark({
     <span
       className={`shop-shape-mark shop-shape-mark--${shape}${className ? ` ${className}` : ''}`}
       style={{ ...style, background: fill }}
-      onMouseEnter={() => setFill((c) => nextPastel(c))}
+      onMouseEnter={cycle ? () => setFill((c) => nextPastel(c)) : undefined}
       {...rest}
     />
   )
@@ -223,7 +225,6 @@ function ChipCell({ row, item }) {
 
 export default function ShopPage() {
   const [category, setCategory] = useState('all')
-  const [filterMarker, setFilterMarker] = useState(pickFilterMarker)
   const rows = ROWS.filter((row) => category === 'all' || row.category === category)
 
   return (
@@ -244,17 +245,15 @@ export default function ShopPage() {
                 onClick={() => {
                   if (cat.id === category) return
                   setCategory(cat.id)
-                  setFilterMarker(pickFilterMarker())
                 }}
               >
-                {active ? (
-                  <ShapeMark
-                    shape={filterMarker.shape}
-                    color={filterMarker.color}
-                    className="shop-filter-marker"
-                    aria-hidden
-                  />
-                ) : null}
+                <ShapeMark
+                  shape={cat.shape}
+                  color={cat.color}
+                  cycle={false}
+                  className={`shop-filter-marker${active ? '' : ' shop-filter-marker--idle'}`}
+                  aria-hidden
+                />
                 <span className="shop-filter-label">{cat.label}</span>
               </button>
             )

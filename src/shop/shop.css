@@ -92,13 +92,13 @@
   display: inline-block;
 }
 
-/* Shared circle / square / triangle marks — pastel fill cycles on hover (JS) */
+/* Shared circle / square / triangle / rectangle marks */
 .shop-shape-mark {
   display: block;
   flex-shrink: 0;
   pointer-events: auto;
   cursor: pointer;
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, opacity 160ms ease;
 }
 
 .shop-shape-mark--circle {
@@ -114,15 +114,35 @@
   border-radius: 0;
 }
 
-/* Selected category marker */
+.shop-shape-mark--rectangle {
+  border-radius: 1px;
+  clip-path: none;
+}
+
+/* Category sidebar markers — fixed shape/color per label */
 .shop-filter-marker {
   width: calc(14 * var(--shop-u));
   height: calc(14 * var(--shop-u));
+  pointer-events: none;
 }
 
 .shop-filter-marker.shop-shape-mark--triangle {
   width: calc(16 * var(--shop-u));
   height: calc(14 * var(--shop-u));
+}
+
+.shop-filter-marker.shop-shape-mark--rectangle {
+  width: calc(18 * var(--shop-u));
+  height: calc(11 * var(--shop-u));
+}
+
+.shop-filter-marker--idle {
+  opacity: 0.45;
+}
+
+.shop-filter.is-active .shop-filter-marker--idle,
+.shop-filter.is-active .shop-filter-marker {
+  opacity: 1;
 }
 
 /* Product grid — Figma columns centered ~764 / 1205 / 1646 */
