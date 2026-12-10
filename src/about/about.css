@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "sec03-en-kr-gap-5.2-1943";
+  --sec01-layout-rev: "sec03-line-breaks-target-1957";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -880,7 +880,11 @@ html.about-route #root {
 .sec03-en .band-body-en {
   margin: 0;
   line-height: 1.3; /* Figma Light body */
-  white-space: normal;
+}
+
+.sec03-en .band-body-en .line {
+  display: block;
+  white-space: nowrap;
 }
 
 .sec03-kr {
@@ -900,11 +904,11 @@ html.about-route #root {
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.4;
-  white-space: normal;
 }
 
 .sec03-kr .band-body-kr .line {
   display: block;
+  white-space: nowrap;
 }
 
 .sec03-recording {
@@ -927,6 +931,11 @@ html.about-route #root {
   /* Keep Figma photo→caption gap (~3.07%); clear Sound On. */
   top: 80.132%;
   width: 46.927%; /* 901 / 1920 */
+}
+
+.sec03-quote .band-quote .line {
+  display: block;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------- */

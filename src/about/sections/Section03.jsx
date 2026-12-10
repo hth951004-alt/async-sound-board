@@ -109,23 +109,32 @@ export function Section03() {
         />
 
         <div className="band-body">
-          {/* EN 2440:3600 — independent absolute (not .copy / 72px gap) */}
+          {/* EN — manual breaks match about-card-03-breaks-target */}
           <Reveal delay={0.1} y={0} className="band__el sec03-en">
             <p className="band-body-en text-[#111111]">
-              We explore the sounds and movements of nature, observing the forms
-              and textures of waves, leaves, stones, and reeds. By simplifying
-              their shapes into distinctive curves, structures, and patterns, we
-              create a visual language for each sound. Together, they form a new
-              soundscape.
+              <span className="line">
+                We explore the sounds and movements of nature, observing the forms and
+              </span>
+              <span className="line">
+                textures of waves, leaves, stones, and reeds. By simplifying their shapes into
+              </span>
+              <span className="line">
+                distinctive curves, structures, and patterns, we create a visual language for
+              </span>
+              <span className="line">
+                each sound. Together, they form a new soundscape.
+              </span>
             </p>
           </Reveal>
 
-          {/* KR 2440:3601 — Figma line breaks */}
+          {/* KR — manual breaks match about-card-03-breaks-target */}
           <Reveal delay={0.15} y={0} className="band__el font-kr sec03-kr">
             <p className="band-body-kr text-[#111111]">
               <span className="line">
-                우리는 자연에서 발견되는 소리와 움직임에 주목합니다. 파도, 나뭇잎, 돌, 갈대와 같은
-                자연물의 고유한 형태와 질감을 관찰하고, 복잡한 형상을 단순화하여 특징적인 곡선과 구조, 반복적인
+                우리는 자연에서 발견되는 소리와 움직임에 주목합니다. 파도, 나뭇잎, 돌, 갈대와 같은 자연물의
+              </span>
+              <span className="line">
+                고유한 형태와 질감을 관찰하고, 복잡한 형상을 단순화하여 특징적인 곡선과 구조, 반복적인
               </span>
               <span className="line">
                 패턴을 추출합니다. 이를 바탕으로 각각의 소리를 상징하는 시각적 언어를 구축합니다.
@@ -193,10 +202,13 @@ export function Section03() {
           </div>
 
           <Reveal delay={0.2} y={0} className="band__el band__el--r sec03-quote">
-            <p className="band-quote leading-snug font-light text-[#5b5a57]">
-              Embrace the pleasant moods found in nature&apos;s performance,
-              <br />
-              expand the sounds of everyday life into new forms of expression
+            <p className="band-quote font-light text-[#5b5a57]">
+              <span className="line">
+                Embrace the pleasant moods found in nature&apos;s performance,
+              </span>
+              <span className="line">
+                expand the sounds of everyday life into new forms of expression
+              </span>
             </p>
           </Reveal>
         </div>
