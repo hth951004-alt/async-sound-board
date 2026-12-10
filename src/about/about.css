@@ -591,6 +591,7 @@ html.about-route #root {
    own distinct size rather than the unified body copy below. */
 .band-en {
   font-size: clamp(0.8rem, 0.83vw, 1rem);
+  font-weight: 300; /* one step lighter than prior Regular */
   line-height: 1.5;
 }
 
@@ -600,20 +601,27 @@ html.about-route #root {
   opacity: 0.72;
 }
 
-/* First-view small type (Our Values blurbs + section intros) — Figma
-   2025:2957: 20px Regular, tracking -3%, line-height 140%.
+/* First-view small type (Our Values blurbs + section intros).
    margin:0 — Tailwind preflight is off; UA <p> margin was shifting
-   absolute Figma tops downward (~1em). */
+   absolute Figma tops downward (~1em).
+   EN body: weight 300 (one step down from prior 400 Regular). KR stays 400. */
 .band-body-en,
 .band-body-kr {
   margin: 0;
   font-family: "Google Sans Flex", "Manrope", "Pretendard", Pretendard, sans-serif;
   font-size: clamp(0.875rem, 1.0417vw, 1.25rem); /* 20px @ 1920 */
-  font-weight: 400;
   font-style: normal;
   font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
   letter-spacing: -0.03em;
   line-height: 1.4;
+}
+
+.band-body-en {
+  font-weight: 300;
+}
+
+.band-body-kr {
+  font-weight: 400;
 }
 
 /* "It All Begins with Sound" / "Three stages of creation" — light, not
