@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "sec03-figma-soundscape-1918";
+  --sec01-layout-rev: "sec02-en-up-sec03-right-clear-1938";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -827,7 +827,9 @@ html.about-route #root {
 /* EN + KR independent (KR further left); EN weight 300 via .band-body-en */
 .sec02-en {
   left: 56.485%; /* 1084.51 / 1920 */
-  top: 62.571%; /* 675.77 / 1080 */
+  /* Raise EN so EN→KR clear gap ≈ card 01 (~5.2% / 56px). KR stays
+     78.5% (Sound On clear). Card 01 untouched. */
+  top: 59.8%;
   width: 40.938%; /* 786 / 1920 */
   z-index: 2;
   padding: 0;
@@ -905,7 +907,8 @@ html.about-route #root {
 
 .sec03-recording {
   left: 50.521%; /* 970 / 1920 — image 1996 */
-  top: 35.012%; /* 378.13 / 1080 */
+  /* Raised −4% with quote so caption clears Sound On (~93%). */
+  top: 31.012%;
   width: 47.188%; /* 906 / 1920 */
   height: 46.052%; /* 497.36 / 1080 */
 }
@@ -919,7 +922,8 @@ html.about-route #root {
 
 .sec03-quote {
   left: 50.521%; /* 970 / 1920 — flush with recording */
-  top: 84.132%; /* 908.62 / 1080 */
+  /* Keep Figma photo→caption gap (~3.07%); clear Sound On. */
+  top: 80.132%;
   width: 46.927%; /* 901 / 1920 */
 }
 
