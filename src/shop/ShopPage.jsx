@@ -181,7 +181,7 @@ const ROWS = [
   {
     id: 'reed',
     category: 'forest',
-    shape: 'square',
+    shape: 'triangle',
     color: 'green',
     items: [
       { id: 'reed-001', name: 'Reed field 001', image: 'chip-reed-001.png', w: 208, h: 211 },
