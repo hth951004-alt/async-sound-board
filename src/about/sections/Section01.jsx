@@ -1,4 +1,5 @@
 import { FillImage } from "../FillImage";
+import { FillVideo } from "../FillVideo";
 import { StackSection } from "../StackSection";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
@@ -20,9 +21,9 @@ export function Section01() {
 
         <div className="band-body">
           <Parallax range={28} className="band__el sec01-bucket relative overflow-hidden">
-            <FillImage
-              src="/assets/image-1980.webp"
-              alt="자연의 사운드 오브제"
+            <FillVideo
+              src="/assets/sec01-rain.mp4"
+              aria-label="자연의 사운드 오브제"
               className="object-cover"
             />
           </Parallax>

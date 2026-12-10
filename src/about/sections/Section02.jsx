@@ -1,4 +1,5 @@
 import { FillImage } from "../FillImage";
+import { FillVideo } from "../FillVideo";
 import { StackSection } from "../StackSection";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
@@ -19,9 +20,9 @@ export function Section02() {
 
         <div className="band-body">
           <Parallax range={32} className="band__el sec02-whale relative overflow-hidden">
-            <FillImage
-              src="/images/sec02-whale.png"
-              alt="바다와 고래, 눈 덮인 산"
+            <FillVideo
+              src="/images/sec02-whale.mp4"
+              aria-label="바다와 고래, 눈 덮인 산"
               className="object-cover"
             />
           </Parallax>
