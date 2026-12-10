@@ -109,7 +109,7 @@ export function Section03() {
 
         <div className="band-body">
           {/* EN — manual breaks match about-card-03-breaks-target */}
-          <Reveal delay={0.1} y={0} className="band__el sec03-en">
+          <Reveal onCardRise delay={0.1} y={0} className="band__el sec03-en">
             <p className="band-body-en text-[#111111]">
               <span className="line">
                 We explore the sounds and movements of nature, observing the forms and
@@ -127,7 +127,7 @@ export function Section03() {
           </Reveal>
 
           {/* KR — manual breaks match about-card-03-breaks-target */}
-          <Reveal delay={0.15} y={0} className="band__el font-kr sec03-kr">
+          <Reveal onCardRise delay={0.15} y={0} className="band__el font-kr sec03-kr">
             <p className="band-body-kr text-[#111111]">
               <span className="line">
                 우리는 자연에서 발견되는 소리와 움직임에 주목합니다. 파도, 나뭇잎, 돌, 갈대와 같은 자연물의
@@ -151,6 +151,7 @@ export function Section03() {
             }`}
           >
             <Reveal
+              onCardRise
               delay={0.06}
               y={28}
               duration={0.95}
@@ -196,6 +197,7 @@ export function Section03() {
           </div>
 
           <Reveal
+            onCardRise
             delay={0.12}
             y={26}
             duration={0.9}
@@ -208,7 +210,7 @@ export function Section03() {
             />
           </Reveal>
 
-          <Reveal delay={0.2} y={0} className="band__el band__el--r sec03-quote">
+          <Reveal onCardRise delay={0.2} y={0} className="band__el band__el--r sec03-quote">
             <p className="band-quote font-light text-[#5b5a57]">
               <span className="line">
                 Embrace the pleasant moods found in nature&apos;s performance,

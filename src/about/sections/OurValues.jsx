@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
-import { useRegisterCardVisibility } from "../CardStackContext";
+import { CardRisenProvider, useRegisterCardVisibility } from "../CardStackContext";
 import { focusStackCard, useCardRise, useScrollStep } from "../useCardRise";
 import { TriangleOne, TriangleTwo, TriangleThree } from "../TriangleSVG";
 
@@ -275,6 +275,7 @@ export function OurValues() {
         aria-hidden="true"
       />
       <div className="stack-card__inner">
+        <CardRisenProvider risen={risen}>
         <div className="band">
           <SectionHeading
             number="04"
@@ -285,7 +286,7 @@ export function OurValues() {
 
           <div className="band-body">
             {/* EN 2442:3654 — independent absolute (not .copy / 72px gap) */}
-            <Reveal delay={0.1} y={0} className="band__el sec04-en">
+            <Reveal onCardRise delay={0.1} y={0} className="band__el sec04-en">
               <p className="band-body-en text-[#111111]">
                 {INTRO_COPY.en.map((line) => (
                   <span className="line" key={line}>
@@ -296,7 +297,7 @@ export function OurValues() {
             </Reveal>
 
             {/* KR 2442:3655 */}
-            <Reveal delay={0.15} y={0} className="band__el font-kr sec04-kr">
+            <Reveal onCardRise delay={0.15} y={0} className="band__el font-kr sec04-kr">
               <p className="band-body-kr text-[#111111]">
                 {INTRO_COPY.kr.map((line) => (
                   <span className="line" key={line}>
@@ -348,6 +349,7 @@ export function OurValues() {
             })}
           </div>
         </div>
+        </CardRisenProvider>
       </div>
     </section>
   );

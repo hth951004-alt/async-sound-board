@@ -605,6 +605,8 @@ html.about-route #root {
   visibility: hidden;
 }
 
+/* Media stays hidden until risen so CardRise Reveal (fade/rise) can play —
+   same gate as copy. Peek bands show titles only. */
 .stack-card:not(.stack-card--risen) .band-body .sec01-bucket,
 .stack-card:not(.stack-card--risen) .band-body .sec01-portrait,
 .stack-card:not(.stack-card--risen) .band-body .sec02-whale,
@@ -612,7 +614,7 @@ html.about-route #root {
 .stack-card:not(.stack-card--risen) .band-body .sec02-leaf,
 .stack-card:not(.stack-card--risen) .band-body .sec03-recording,
 .stack-card:not(.stack-card--risen) .band-body .sec03-water {
-  visibility: visible;
+  visibility: hidden;
 }
 
 /* Band 01–04 number/title — Figma 2025:2957 first view: 96px Regular,

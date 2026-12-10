@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 const ActiveCardContext = createContext(null);
+/** True once this StackSection / OurValues card has risen into view. */
+const CardRisenContext = createContext(false);
 
 // Several stacked cards can be geometrically "in the viewport" at once
 // (a covered card underneath never actually leaves it), so the active one
@@ -34,4 +36,16 @@ export function useActiveCardIndex() {
 export function useRegisterCardVisibility() {
   const ctx = useContext(ActiveCardContext);
   return ctx?.markCardVisible ?? (() => {});
+}
+
+export function CardRisenProvider({ risen, children }) {
+  return (
+    <CardRisenContext.Provider value={!!risen}>
+      {children}
+    </CardRisenContext.Provider>
+  );
+}
+
+export function useCardRisen() {
+  return useContext(CardRisenContext);
 }

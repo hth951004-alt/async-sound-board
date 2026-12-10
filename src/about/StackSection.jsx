@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef } from "react";
-import { useRegisterCardVisibility } from "./CardStackContext";
+import { CardRisenProvider, useRegisterCardVisibility } from "./CardStackContext";
 import { focusStackCard, useCardRise, useScrollStep } from "./useCardRise";
 
 function setRef(ref, node) {
@@ -89,7 +89,9 @@ export const StackSection = forwardRef(
           className={`stack-card__bg${isFront ? " stack-card__bg--visible" : ""}`}
           aria-hidden="true"
         />
-        <div className="stack-card__inner">{children}</div>
+        <div className="stack-card__inner">
+          <CardRisenProvider risen={risen}>{children}</CardRisenProvider>
+        </div>
       </section>
     );
   }

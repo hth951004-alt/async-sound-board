@@ -19,6 +19,7 @@ export function Section02() {
 
         <div className="band-body">
           <Reveal
+            onCardRise
             delay={0.05}
             y={28}
             duration={0.95}
@@ -34,6 +35,7 @@ export function Section02() {
 
           {/* Figma crop: source wider than box; right edge flush */}
           <Reveal
+            onCardRise
             delay={0.12}
             y={24}
             duration={0.9}
@@ -48,6 +50,7 @@ export function Section02() {
           </Reveal>
 
           <Reveal
+            onCardRise
             delay={0.18}
             y={26}
             duration={0.95}
@@ -61,7 +64,7 @@ export function Section02() {
             />
           </Reveal>
 
-          <Reveal delay={0.15} y={0} className="band__el sec02-en">
+          <Reveal onCardRise delay={0.15} y={0} className="band__el sec02-en">
             <p className="band-body-en text-[#111111]">
               Ryuichi Sakamoto&rsquo;s 2017 album <em>async</em> explores the idea
               that sounds can coexist in harmony without following conventional
@@ -73,7 +76,7 @@ export function Section02() {
             </p>
           </Reveal>
 
-          <Reveal delay={0.2} y={0} className="band__el font-kr sec02-kr">
+          <Reveal onCardRise delay={0.2} y={0} className="band__el font-kr sec02-kr">
             <p className="band-body-kr text-[#111111]">
               <span className="line">
                 류이치 사카모토가 2017년 발표한 앨범 《async》는 모든 소리가 반드시 정해진 음악적 규칙을 따를 필요는 없다는

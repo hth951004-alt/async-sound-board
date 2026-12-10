@@ -7,6 +7,8 @@ import { Reveal } from "../Reveal";
 // Figma 2430:3537 — landscape x=43.92, portrait x=1217.91, name bridge.
 // EN + KR are independent absolute boxes (not a flush .copy column) so
 // body overlaps landscape into the gap toward portrait.
+// Media + copy reveal on card rise (same fade/rise system). Text keeps
+// y={0} so sec01 layout positions stay fixed.
 export function Section01() {
   return (
     <StackSection id="about" index={0} tint="157,243,255">
@@ -20,6 +22,7 @@ export function Section01() {
 
         <div className="band-body">
           <Reveal
+            onCardRise
             delay={0.05}
             y={28}
             duration={0.95}
@@ -34,6 +37,7 @@ export function Section01() {
           </Reveal>
 
           <Reveal
+            onCardRise
             delay={0.14}
             y={32}
             duration={1}
@@ -47,14 +51,14 @@ export function Section01() {
             />
           </Reveal>
 
-          <Reveal delay={0.1} y={0} className="band__el sec01-name">
+          <Reveal onCardRise delay={0.1} y={0} className="band__el sec01-name">
             <h3 className="name-heading font-medium text-[#111111]">
               Ryuichi Sakamoto.
             </h3>
           </Reveal>
 
           {/* EN 2430:3546 — independent left/top/width, overlaps photos */}
-          <Reveal delay={0.15} y={0} className="band__el sec01-en">
+          <Reveal onCardRise delay={0.15} y={0} className="band__el sec01-en">
             <p className="band-body-en text-[#111111]">
               Ryuichi Sakamoto was a Japanese composer and artist who explored
               electronic and classical music, drawing inspiration from nature and
@@ -66,7 +70,7 @@ export function Section01() {
           </Reveal>
 
           {/* KR 2430:3547 — further right + lower than EN; fixed line breaks */}
-          <Reveal delay={0.2} y={0} className="band__el font-kr sec01-kr">
+          <Reveal onCardRise delay={0.2} y={0} className="band__el font-kr sec01-kr">
             <p className="band-body-kr text-[#111111]">
               <span className="line">
                 류이치 사카모토는 전자음악과 클래식의 경계를 넘나들며, 자연과 일상의 소리에서 새로운 음악적 가능성을

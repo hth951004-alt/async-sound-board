@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-
+import { useCardRisen } from "./CardStackContext";
 
 const easeOut = [0.16, 1, 0.3, 1];
 
@@ -11,7 +11,10 @@ export function Reveal({
   className,
   once = true,
   amount = 0.3,
+  /** When true, gate on parent card rise instead of whileInView. */
+  onCardRise = false,
 }) {
+  const cardRisen = useCardRisen();
   const variants = {
     hidden: { opacity: 0, y },
     visible: {
@@ -25,8 +28,9 @@ export function Reveal({
     <motion.div
       className={className}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once, amount }}
+      {...(onCardRise
+        ? { animate: cardRisen ? "visible" : "hidden" }
+        : { whileInView: "visible", viewport: { once, amount } })}
       variants={variants}
     >
       {children}
