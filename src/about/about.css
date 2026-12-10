@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "sec04-en-weight-300-2042";
+  --sec01-layout-rev: "hero-en-kr-3lines-2046";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -700,16 +700,16 @@ html.about-route #root {
 }
 
 .hero-copy {
-  left: 66.61%; /* (66.67% of 1920 - 1.33) / 1920 */
+  left: 66.597%; /* 1278.67 / 1920 — 2289:91 */
   /* Screenshot: EN block top flush with title top */
   top: 12.78%;
-  width: 31.55%; /* 605.781 / 1920 */
+  width: 31.551%; /* 605.781 / 1920 */
   gap: 1.15vw; /* ~22px @ 1920 — EN→KR gap */
   color: #303e40;
 }
 
 .hero-copy .kr {
-  width: 93.75%; /* 568.047 / 605.781 */
+  width: 93.75%; /* 568.047 / 605.781 — 2289:90 */
 }
 
 .hero-body-en,
@@ -723,6 +723,19 @@ html.about-route #root {
   font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
   letter-spacing: -0.03em; /* -3% */
   line-height: 1.4; /* 140% */
+}
+
+.hero-body-en .line,
+.hero-body-kr .line {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-body-kr {
+  font-family: "Pretendard", Pretendard, sans-serif;
+  font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 — Figma */
+  letter-spacing: -0.03em;
+  line-height: 1.5;
 }
 
 /* ---------------------------------------------------------------------- */
