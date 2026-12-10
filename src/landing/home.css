@@ -333,7 +333,6 @@
 
 /* Shared intro center — CREATE / YOUR OWN / SOUNDSCAPE / ASYNC share one spot. */
 .home-intro-phrase,
-.home-logo-dissolve,
 .home-wordmark {
   position: absolute;
   left: 50%;
@@ -341,7 +340,7 @@
   transform: translate(-50%, -50%);
 }
 
-/* Opening chunks — same visual scale as large ASYNC logo (~2.55× wordmark height). */
+/* Opening chunks — 3D card flip between uppercase phrase beats. */
 .home-intro-phrase {
   z-index: 70;
   display: grid;
@@ -350,6 +349,8 @@
   height: calc(108.93px * 2.55);
   margin: 0;
   pointer-events: none;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
   font-family: 'Google Sans Flex', 'Instrument Sans', 'Manrope', sans-serif;
   font-weight: 400;
   /* Match oversized logo letter height (~278px at 2.55×). */
@@ -366,15 +367,12 @@
   grid-area: 1 / 1;
   display: block;
   visibility: hidden;
-  max-width: none;
-  width: auto;
-  height: auto;
-}
-
-.home-logo-dissolve {
-  z-index: 71;
-  pointer-events: none;
-  visibility: hidden;
+  white-space: nowrap;
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -412,6 +410,18 @@
   pointer-events: none;
   z-index: 50;
   overflow: visible;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
+}
+
+.home-wordmark-flip {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 
 .home-wordmark-scale {

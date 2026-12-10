@@ -15,7 +15,6 @@ import {
   registerThemeVideo,
   unlockThemeVideos,
 } from '../themeVideos.js'
-import { paintPixelDissolve, rasterizeSvgEl, rasterizeText } from './pixelDissolve.js'
 import './home.css'
 
 const A = `${import.meta.env.BASE_URL}landing/slide44`
@@ -39,23 +38,22 @@ const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
  * First-load intro:
- * 0) Phrase chunks: Create → Your Own → Soundscape
- * 1) ASYNC logo beat (large) — phrase clears into the logo
- * 2) Logo begins shrinking; shapes join mid-shrink
+ * 0) 3D card-flip chunks: CREATE → YOUR OWN → SOUNDSCAPE → ASYNC
+ * 1) Logo shrinks; shapes join mid-shrink
  */
 const INTRO_PHRASE_TOKENS = ['CREATE', 'YOUR OWN', 'SOUNDSCAPE']
 /** One chunk on screen at a time, then ASYNC logo (4th beat). */
-const INTRO_WORD_STAGGER_MS = 960
-const INTRO_WORD_IN_MS = 580
-const INTRO_WORD_OUT_MS = 620
-const INTRO_PHRASE_OUT_MS = 680
+const INTRO_WORD_STAGGER_MS = 880
+const INTRO_WORD_IN_MS = 520
+const INTRO_WORD_OUT_MS = 520
+const INTRO_PHRASE_OUT_MS = 520
 const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
-const INTRO_LOGO_REVEAL_MS = 720
-const INTRO_LOGO_SOLO_MS = 560
-const INTRO_PHRASE_FONT_PX = 106.628 * 2.55 * 0.92
-const INTRO_PHRASE_FONT = `400 ${INTRO_PHRASE_FONT_PX}px "Google Sans Flex", "Instrument Sans", Manrope, sans-serif`
+const INTRO_LOGO_REVEAL_MS = 560
+const INTRO_LOGO_SOLO_MS = 520
+/** Max Y rotation (deg) for the card flip. */
+const INTRO_FLIP_DEG = 88
 const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
 const INTRO_SHRINK_MS = 1680
 const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
@@ -287,11 +285,8 @@ export default function HomePage() {
   const viewportRef = useRef(null)
   const wordmarkScaleRef = useRef(null)
   const wordmarkRootRef = useRef(null)
-  const wordmarkSvgRef = useRef(null)
-  const logoDissolveCanvasRef = useRef(null)
-  const logoRasterRef = useRef(null)
-  const phraseCanvasRefs = useRef([])
-  const phraseRasterRef = useRef([])
+  const wordmarkFlipRef = useRef(null)
+  const phraseWordRefs = useRef([])
   const phraseRootRef = useRef(null)
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
@@ -413,37 +408,15 @@ export default function HomePage() {
     const introStart = performance.now()
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let gradientStarted = false
-    let logoRasterPending = false
-
-    const bakePhraseRasters = () => {
-      phraseRasterRef.current = INTRO_PHRASE_TOKENS.map((token) =>
-        rasterizeText(token, { font: INTRO_PHRASE_FONT, fill: '#282828', padding: 28 }),
-      )
-    }
-    bakePhraseRasters()
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(bakePhraseRasters)
-    }
-
-    const ensureLogoRaster = () => {
-      if (logoRasterRef.current || logoRasterPending) return
-      const svg = wordmarkSvgRef.current
-      if (!svg) return
-      logoRasterPending = true
-      const cssW = 456.834 * INTRO_LOGO_FROM
-      const cssH = 106.628 * INTRO_LOGO_FROM
-      rasterizeSvgEl(svg, cssW, cssH).then((canvas) => {
-        logoRasterRef.current = canvas
-        logoRasterPending = false
-      })
-    }
-    ensureLogoRaster()
 
     const easeOutCubic = (t) => 1 - (1 - t) ** 3
     const easeInOutCubic = (t) =>
       t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-    /** Soft in/out for pixel assemble & dissolve. */
+    /** Soft card-flip easing. */
     const easeSoft = (t) => t * t * t * (t * (t * 6 - 15) + 10)
+
+    /** rotateY: enter from +deg → 0, exit 0 → −deg. */
+    const flipRotateY = (inT, outT) => (1 - inT) * INTRO_FLIP_DEG + outT * -INTRO_FLIP_DEG
 
     const introProgress = (now, delayMs, durationMs, ease = easeOutCubic) => {
       if (reduceMotion) return 1
@@ -488,12 +461,11 @@ export default function HomePage() {
       const mouse = mouseRef.current
       const ease = 1 - Math.exp(-MAGNET_SMOOTH * dt)
 
-      // 0) Pixel assemble/dissolve chunks → 1) ASYNC logo → 2) shrink → 3) join.
+      // 0) 3D card-flip chunks → 1) ASYNC logo flip-in → 2) shrink → 3) join.
       let phraseAnyVisible = false
       for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
-        const canvas = phraseCanvasRefs.current[i]
-        const src = phraseRasterRef.current[i]
-        if (!canvas || !src) continue
+        const el = phraseWordRefs.current[i]
+        if (!el) continue
         const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS, easeSoft)
         const leaveAt =
           i === INTRO_PHRASE_TOKENS.length - 1
@@ -503,27 +475,15 @@ export default function HomePage() {
         const outT = introProgress(now, leaveAt, outMs, easeSoft)
         const active = inT > 0.01 && outT < 0.995
         if (active) phraseAnyVisible = true
-        canvas.style.visibility = active ? 'visible' : 'hidden'
+        el.style.visibility = active ? 'visible' : 'hidden'
         if (!active) continue
-        const pad = 80
-        const needW = src.width + pad
-        const needH = src.height + pad
-        if (canvas.width !== needW || canvas.height !== needH) {
-          canvas.width = needW
-          canvas.height = needH
-        }
-        const ctx = canvas.getContext('2d')
         if (reduceMotion) {
-          ctx.clearRect(0, 0, needW, needH)
-          ctx.globalAlpha = inT * (1 - outT)
-          ctx.drawImage(src, pad / 2, pad / 2)
-          ctx.globalAlpha = 1
+          el.style.opacity = String(inT * (1 - outT))
+          el.style.transform = 'none'
         } else {
-          paintPixelDissolve(ctx, src, src.width, src.height, {
-            appear: inT,
-            dissolve: outT,
-            seed: 11 + i * 17,
-          })
+          const rotY = flipRotateY(inT, outT)
+          el.style.opacity = Math.abs(rotY) > 86 ? '0' : '1'
+          el.style.transform = `rotateY(${rotY}deg)`
         }
       }
       if (phraseRootRef.current) {
@@ -534,7 +494,6 @@ export default function HomePage() {
       const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
       const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
       const boardReady = reduceMotion || now - introStart >= INTRO_BOARD_READY_AT
-      ensureLogoRaster()
 
       // Gradient one-shot starts when shapes begin joining mid-shrink (not at page load).
       if (!gradientStarted && (reduceMotion || now - introStart >= INTRO_JOIN_START)) {
@@ -584,37 +543,21 @@ export default function HomePage() {
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
       }
-      // Logo beat: assemble from pixels, then hand off to sharp SVG for shrink/magnet.
-      const logoCanvas = logoDissolveCanvasRef.current
-      const logoRaster = logoRasterRef.current
-      const logoPixelating =
-        !reduceMotion && logoReveal > 0.01 && logoReveal < 0.995 && !!logoRaster
-      const logoSharp = reduceMotion || logoReveal >= 0.995 || (logoReveal > 0.02 && !logoRaster)
-      if (logoCanvas) {
-        if (logoPixelating) {
-          const needW = logoRaster.width + 100
-          const needH = logoRaster.height + 100
-          if (logoCanvas.width !== needW || logoCanvas.height !== needH) {
-            logoCanvas.width = needW
-            logoCanvas.height = needH
-          }
-          const lctx = logoCanvas.getContext('2d')
-          paintPixelDissolve(lctx, logoRaster, logoRaster.width, logoRaster.height, {
-            appear: logoReveal,
-            dissolve: 0,
-            seed: 91,
-          })
-          logoCanvas.style.visibility = 'visible'
-          logoCanvas.style.opacity = String(1 - themeFade)
-        } else {
-          logoCanvas.style.visibility = 'hidden'
-        }
-      }
+      // Logo beat: flip in like the phrase cards, then stay for shrink/magnet.
       if (wordmarkRootRef.current) {
-        const showSvg = logoSharp && logoReveal > 0.02
-        wordmarkRootRef.current.style.opacity = String(showSvg ? 1 - themeFade : 0)
-        wordmarkRootRef.current.style.visibility = showSvg ? 'visible' : 'hidden'
-        wordmarkRootRef.current.style.clipPath = 'none'
+        const showLogo = logoReveal > 0.02
+        wordmarkRootRef.current.style.visibility = showLogo ? 'visible' : 'hidden'
+        wordmarkRootRef.current.style.opacity = String(showLogo ? 1 - themeFade : 0)
+      }
+      if (wordmarkFlipRef.current) {
+        if (reduceMotion) {
+          wordmarkFlipRef.current.style.transform = 'none'
+          wordmarkFlipRef.current.style.opacity = String(logoReveal)
+        } else {
+          const rotY = flipRotateY(logoReveal, 0)
+          wordmarkFlipRef.current.style.opacity = Math.abs(rotY) > 86 ? '0' : '1'
+          wordmarkFlipRef.current.style.transform = `rotateY(${rotY}deg)`
+        }
       }
 
       // Soften magnet until co-shrink has mostly finished.
@@ -788,22 +731,17 @@ export default function HomePage() {
 
         <div className="home-intro-phrase" ref={phraseRootRef} aria-hidden>
           {INTRO_PHRASE_TOKENS.map((token, i) => (
-            <canvas
+            <span
               key={`phrase-${i}`}
               ref={(el) => {
-                phraseCanvasRefs.current[i] = el
+                phraseWordRefs.current[i] = el
               }}
               className="home-intro-phrase-word"
-              aria-label={token}
-            />
+            >
+              {token}
+            </span>
           ))}
         </div>
-
-        <canvas
-          ref={logoDissolveCanvasRef}
-          className="home-logo-dissolve"
-          aria-hidden
-        />
 
         {PIXELS.map((px, i) => (
           <div
@@ -834,9 +772,9 @@ export default function HomePage() {
         ))}
 
         <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO, opacity: 0, visibility: 'hidden' }}>
+          <div className="home-wordmark-flip" ref={wordmarkFlipRef}>
           <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
-            ref={wordmarkSvgRef}
             className="home-wordmark-logo"
             viewBox="0 0 456.834 106.628"
             fill="none"
@@ -860,6 +798,7 @@ export default function HomePage() {
               <path d="M413.108 106.628C397.661 106.628 385.313 101.762 376.064 92.0286C366.815 82.2471 362.191 69.4633 362.191 53.6773C362.191 37.4555 367.057 24.4539 376.791 14.6724C386.572 4.89084 398.968 8.39233e-05 413.98 8.39233e-05C420.517 8.39233e-05 426.061 0.726432 430.613 2.17913C435.165 3.58341 439.232 5.39929 442.816 7.62676C446.399 9.85423 449.28 12.1301 451.459 14.4544C453.687 16.7303 454.801 17.8683 454.801 17.8683L447.247 24.8413C447.247 24.8413 446.302 23.8486 444.414 21.8632C442.574 19.8294 440.249 17.9651 437.441 16.2703C434.632 14.5271 431.339 13.0502 427.562 11.8396C423.834 10.629 419.33 10.0237 414.052 10.0237C402.479 10.0237 392.77 14.0671 384.926 22.1538C377.081 30.192 373.159 40.6999 373.159 53.6773C373.159 66.219 376.887 76.5089 384.345 84.5472C391.802 92.5855 401.535 96.6046 413.544 96.6046C419.161 96.6046 424.076 95.9993 428.289 94.7887C432.55 93.5297 436.133 91.8834 439.039 89.8496C441.993 87.7674 444.341 85.6125 446.084 83.3851C447.876 81.1576 448.772 80.0439 448.772 80.0439L456.834 86.1452C456.834 86.1452 455.672 87.5979 453.348 90.5033C451.024 93.3603 448.021 95.9993 444.341 98.4205C440.661 100.842 436.279 102.827 431.194 104.377C426.11 105.878 420.081 106.628 413.108 106.628Z" fill="#282828" />
             </g>
           </svg>
+          </div>
           </div>
         </div>
 
