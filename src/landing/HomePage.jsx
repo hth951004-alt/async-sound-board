@@ -38,29 +38,18 @@ const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
  * First-load intro:
- * 1) Pastel square / triangle / circle alone
- * 2) Those shapes morph into the ASYNC logo
- * 3) Field shapes appear large and settle into the board
+ * 1) ASYNC logo fades/settles in (star of the opening)
+ * 2) Field shapes appear and settle into the interactive board
  */
-const INTRO_PASTEL_HOLD_MS = 560
-const INTRO_MORPH_MS = 1080
-const INTRO_LOGO_SETTLE_MS = 720
-const INTRO_LOGO_FROM = 1.28
-const INTRO_SHAPES_AT = INTRO_PASTEL_HOLD_MS + INTRO_MORPH_MS + 160
+const INTRO_LOGO_MS = 1180
+const INTRO_LOGO_FROM = 1.12
+const INTRO_SHAPES_AT = 720
 const INTRO_SHAPES_MS = 1180
 const INTRO_STAGGER_SHAPE = 26
 const INTRO_SCALE_SHAPE = 1.15
 const INTRO_PIXELS_AT = INTRO_SHAPES_AT + 140
 const INTRO_STAGGER_PIXEL = 14
 const INTRO_SCALE_PIXEL = 0.55
-
-/** Opening beat — pastel primitives that morph into the wordmark. */
-const INTRO_PASTELS = [
-  { kind: 'square', x: 742, y: 438, size: 168, color: '#f9d3e0' },
-  { kind: 'triangle', x: 1008, y: 402, size: 178, color: '#caf0fe' },
-  { kind: 'circle', x: 878, y: 548, size: 156, color: '#d5ffdd' },
-]
-const INTRO_MORPH_TARGET = { x: FRAME_W / 2, y: FRAME_H / 2 }
 
 function asset(name) {
   return `${A}/${name}`
@@ -274,7 +263,6 @@ export default function HomePage() {
   const logoLetterRefs = useRef([])
   const wordmarkScaleRef = useRef(null)
   const wordmarkRootRef = useRef(null)
-  const introPastelRefs = useRef([])
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
   const mouseRef = useRef({ x: FRAME_W / 2, y: FRAME_H / 2, active: false })
@@ -479,31 +467,11 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
-      // Phase 1–2: pastel primitives hold → morph into ASYNC logo.
-      const morphT = introProgress(now, INTRO_PASTEL_HOLD_MS, INTRO_MORPH_MS, easeInOutCubic)
-      const settleT = introProgress(
-        now,
-        INTRO_PASTEL_HOLD_MS + INTRO_MORPH_MS * 0.72,
-        INTRO_LOGO_SETTLE_MS,
-        easeInOutCubic
-      )
-      const logoScale = 1 + (1 - settleT) * (INTRO_LOGO_FROM - 1)
-      const logoOpacity = reduceMotion ? 1 : Math.min(1, Math.max(0, (morphT - 0.18) / 0.55))
-
-      for (let i = 0; i < INTRO_PASTELS.length; i++) {
-        const el = introPastelRefs.current[i]
-        const p = INTRO_PASTELS[i]
-        if (!el) continue
-        const cx = p.x + p.size / 2
-        const cy = p.y + p.size / 2
-        const dx = INTRO_MORPH_TARGET.x - cx
-        const dy = INTRO_MORPH_TARGET.y - cy
-        const scale = 1 - morphT * 0.92
-        const opacity = 1 - morphT
-        el.style.transform = `translate(${dx * morphT}px, ${dy * morphT}px) scale(${Math.max(0.08, scale)}) rotate(${morphT * (i === 1 ? -28 : i === 0 ? 12 : 0)}deg)`
-        el.style.opacity = String(Math.max(0, opacity))
-        el.style.visibility = opacity < 0.02 ? 'hidden' : 'visible'
-      }
+      // Opening: ASYNC fades in and settles (subtle scale) — logo is the star.
+      const logoT = introProgress(now, 0, INTRO_LOGO_MS, easeInOutCubic)
+      const logoScale = 1 + (1 - logoT) * (INTRO_LOGO_FROM - 1)
+      // Opacity leads scale slightly so the mark reads before it finishes settling.
+      const logoOpacity = reduceMotion ? 1 : Math.min(1, easeOutCubic(Math.min(1, logoT / 0.72)))
 
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
@@ -512,8 +480,8 @@ export default function HomePage() {
         wordmarkRootRef.current.style.opacity = String(logoOpacity * (1 - themeFade))
       }
 
-      // Soften magnet until morph/settle has mostly finished.
-      const magnetGate = Math.min(1, settleT)
+      // Soften magnet until logo has mostly settled.
+      const magnetGate = logoT
 
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
@@ -659,25 +627,6 @@ export default function HomePage() {
         }}
       >
         <div className="home-dot-grid" aria-hidden />
-
-        <div className="home-intro-morph" aria-hidden>
-          {INTRO_PASTELS.map((p, i) => (
-            <div
-              key={`intro-${p.kind}`}
-              ref={(el) => {
-                introPastelRefs.current[i] = el
-              }}
-              className={`home-intro-shape home-intro-shape--${p.kind}`}
-              style={{
-                left: p.x,
-                top: p.y,
-                width: p.size,
-                height: p.size,
-                ['--intro-fill']: p.color,
-              }}
-            />
-          ))}
-        </div>
 
         {PIXELS.map((px, i) => (
           <div
