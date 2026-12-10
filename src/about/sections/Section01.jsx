@@ -4,14 +4,9 @@ import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
 import { Parallax } from "../Parallax";
 
-// Portrait runs left:64.1% top:20.8% width:33.4% height:79.2% — all the
-// way to the section's own bottom edge, the longest element in the
-// section (see globals.css's .sec01-portrait). Name/body sit to its
-// left, but both numerically cross the portrait's own 64.1% left edge
-// at their right edge (71.1%/67.2%) — the deliberate overlap the spec
-// calls for; z-index (2 on the text, 1 on the portrait, both in
-// globals.css) keeps the text on top of the image, not the other way
-// round.
+// Figma 2430:3537 — landscape mid-left, tall portrait right, name bridge,
+// EN/KR at independent left/top. Text z-index sits above the portrait
+// where boxes overlap (see about.css .sec01-*).
 export function Section01() {
   return (
     <StackSection id="about" index={0} tint="157,243,255">
@@ -23,10 +18,8 @@ export function Section01() {
           titleClassName="sec01-ttl band__el--r"
         />
 
-        {/* Everything but the header — hidden outright (see .band-body in
-            globals.css) until this card has actually risen, so the first
-            screen's peeking band can only ever show "01 / Inspired by",
-            never this photo or paragraph underneath it. */}
+        {/* Everything but the header — hidden until risen so the peek
+            band only shows "01 / Inspired by". */}
         <div className="band-body">
           <Parallax range={28} className="band__el sec01-bucket relative overflow-hidden">
             <FillImage
@@ -51,27 +44,19 @@ export function Section01() {
             </h3>
           </Reveal>
 
-          {/* EN and KR are two INDEPENDENT blocks here, not one shared
-              .copy column — Figma starts them at two different left
-              edges and top offsets (KR sits further right AND lower
-              than EN), not stacked flush under each other. */}
+          {/* EN: single flowing paragraph (Figma 2430:3546 width wrap). */}
           <Reveal delay={0.15} className="band__el sec01-en">
             <p className="band-body-en text-[#111111]">
-              <span className="line">
-                Ryuichi Sakamoto was a Japanese composer and artist who explored electronic and classical
-              </span>
-              <span className="line">
-                music, drawing inspiration from nature and everyday life. Fascinated by the irregular rhythms
-              </span>
-              <span className="line">
-                of wind, rain, and waves, he moved beyond conventional musical structures. Through field
-              </span>
-              <span className="line">
-                recordings, he transformed natural sounds into new forms of musical expression.
-              </span>
+              Ryuichi Sakamoto was a Japanese composer and artist who explored
+              electronic and classical music, drawing inspiration from nature and
+              everyday life. Fascinated by the irregular rhythms of wind, rain, and
+              waves, he moved beyond conventional musical structures. Through field
+              recordings, he transformed natural sounds into new forms of musical
+              expression.
             </p>
           </Reveal>
 
+          {/* KR: Figma 2430:3547 fixed line breaks + nowrap. */}
           <Reveal delay={0.2} className="band__el font-kr sec01-kr">
             <p className="band-body-kr text-[#111111]">
               <span className="line">

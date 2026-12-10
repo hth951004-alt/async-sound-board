@@ -538,12 +538,10 @@ html.about-route #root {
    for the ACTIVE full-height layout, not for the much shorter peek-h
    sliver that's actually on screen before the card rises — top:1.1% of
    a ~100vh box sits almost flush with the sliver's own top edge, while
-   top:4.3% (01's own value) happens to land closer to that sliver's
-   middle, which is why only 01 ever looked vertically centered. Fixing
-   that by hand per section would mean picking a different magic top%
-   for each one; flexbox centering inside a box sized to exactly one
-   peek-h band gets every section's header to the same true center
-   instead, no matter what its own active-state top% is.
+   an active-state top% would sit almost flush with the sliver edge.
+   Flexbox centering inside a box sized to exactly one peek-h band puts
+   every section's header at the same true center, independent of its
+   active-state top%.
    The title's own font-size never shrinks to fit this shorter band (see
    .band-heading above — one fixed, scroll-invariant size everywhere);
    overflow:hidden here is what keeps a title taller than --peek-h from
@@ -646,8 +644,9 @@ html.about-route #root {
 /* Section number/title headers — every section's own left/right/top     */
 /* ---------------------------------------------------------------------- */
 
-.sec01-num { left: 2.3%; top: 4.3%; }
-.sec01-ttl { right: 2.6%; top: 4.3%; }
+/* Figma 2430:3537 — 01 @ (44.26, 10.43), Inspired by @ (1444.59, 10.43) */
+.sec01-num { left: 2.305%; top: 0.966%; }
+.sec01-ttl { left: 75.239%; right: auto; top: 0.966%; }
 .sec02-ttl { left: 2.3%; top: 1.1%; }
 .sec02-num { right: 2.4%; top: 1.1%; }
 .sec03-num { left: 2.3%; top: 1.3%; }
@@ -702,58 +701,67 @@ html.about-route #root {
 }
 
 /* ---------------------------------------------------------------------- */
-/* 01 Inspired by — portrait runs all the way to the section's own bottom
-   edge, the longest element in the section; the name/body sit to its
-   left but both numerically cross into its column range at their right
-   edge (67.2%/71.1% past the portrait's own 64.1% left edge) — the
-   deliberate overlap the spec calls for, text on top via z-index. */
+/* 01 Inspired by — Figma 2430:3537 on 1920×1080. Landscape mid-left;
+   tall portrait flush-right; name bridges; EN/KR independent offsets;
+   text z-index above portrait where they overlap. */
 /* ---------------------------------------------------------------------- */
 
 .sec01-bucket {
-  left: 2.3%;
-  top: 28.0%;
-  width: 34.2%;
-  height: 34.2%;
+  left: 19.395%; /* 372.38 / 1920 */
+  top: 25.096%; /* 271.04 / 1080 */
+  width: 34.215%; /* 656.919 / 1920 */
+  height: 34.225%; /* 369.626 / 1080 */
 }
 
 .sec01-portrait {
-  left: 64.1%;
-  top: 20.8%;
-  width: 33.4%;
-  height: 79.2%;
+  left: 63.433%; /* 1217.91 / 1920 */
+  top: 17.877%; /* 193.07 / 1080 */
+  width: 34.613%; /* 664.561 / 1920 */
+  height: 82.123%; /* 886.926 / 1080 */
   z-index: 1;
 }
 
-/* white-space:nowrap (see .name-heading) does the actual single-line
-   work; width here only needs to roughly bound the box, never to force
-   a wrap. */
+/* white-space:nowrap (see .name-heading) — Figma 64px Medium */
 .sec01-name {
-  left: 44.2%;
-  top: 56.8%;
-  width: 26.5%;
+  left: 44.613%; /* 856.57 / 1920 */
+  top: 53.857%; /* 581.66 / 1080 */
+  width: auto;
   z-index: 2;
 }
 
-/* EN and KR are two INDEPENDENT blocks, not one shared .copy column —
-   Figma starts KR further right AND lower than EN (not stacked flush
-   under it with a fixed gap), so each needs its own literal left/top/
-   width instead of a shared top-left corner + gap.
-   z-index:2 on both — the portrait photo (.sec01-portrait, z-index:1)
-   runs from left:64.1%, and both of these blocks' own right edges
-   (25.9+41.4=67.3%, 29.7+38.0=67.7%) cross into it; without this the
-   photo would paint over, not under, this text. */
+.sec01-name .name-heading {
+  font-size: clamp(1.5rem, 3.333vw, 4rem); /* 64px @ 1920 */
+  font-weight: 500;
+  letter-spacing: -0.03em; /* -1.92px @ 64 */
+  line-height: 1.15;
+}
+
+/* EN + KR independent left/top (Figma). EN wraps in-box; KR uses fixed
+   .line breaks. Both overlap portrait column → z-index:2. */
 .sec01-en {
-  left: 25.9%;
-  top: 68.9%;
-  width: 41.4%;
+  left: 26.454%; /* 507.92 / 1920 */
+  top: 65.936%; /* 712.11 / 1080 */
+  width: 40.675%; /* 780.953 / 1920 */
   z-index: 2;
+}
+
+.sec01-en .band-body-en {
+  line-height: 1.45;
 }
 
 .sec01-kr {
-  left: 29.7%;
-  top: 81.5%;
-  width: 38.0%;
+  left: 30.196%; /* 579.77 / 1920 */
+  top: 79.455%; /* 858.11 / 1080 */
+  width: auto;
   z-index: 2;
+}
+
+.sec01-kr .band-body-kr {
+  font-family: "Pretendard", Pretendard, sans-serif;
+  font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 */
+  letter-spacing: -0.03em; /* -0.54px @ 18 */
+  line-height: 1.55;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------- */
