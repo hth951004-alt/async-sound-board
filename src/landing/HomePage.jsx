@@ -37,15 +37,20 @@ const MAGNET_FORCE = 18
 const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
- * First-load intro — large → shrink together:
- * Logo + field shapes/pixels start 짱 크게, then co-settle into the board.
+ * First-load intro:
+ * 1) ASYNC alone, very large
+ * 2) Logo begins shrinking
+ * 3) Mid-shrink, shapes/pixels join one-by-one (staggered), riding the same shrink
  */
-const INTRO_HOLD_MS = 320
-const INTRO_SHRINK_MS = 1380
+const INTRO_LOGO_SOLO_MS = 560
+const INTRO_SHRINK_AT = INTRO_LOGO_SOLO_MS
+const INTRO_SHRINK_MS = 1680
+const INTRO_JOIN_START = INTRO_SHRINK_AT + 260
+const INTRO_JOIN_STAGGER_SHAPE = 32
+const INTRO_JOIN_STAGGER_PIXEL = 18
+const INTRO_JOIN_FADE_MS = 200
 const INTRO_LOGO_FROM = 2.55
-const INTRO_STAGGER_SHAPE = 14
 const INTRO_SCALE_SHAPE = 1.85
-const INTRO_STAGGER_PIXEL = 10
 const INTRO_SCALE_PIXEL = 1.45
 
 function asset(name) {
@@ -464,9 +469,9 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
-      // Large co-shrink: logo + shapes/pixels start huge, settle together.
-      const settleT = introProgress(now, INTRO_HOLD_MS, INTRO_SHRINK_MS, easeInOutCubic)
-      const logoScale = 1 + (1 - settleT) * (INTRO_LOGO_FROM - 1)
+      // 1) Logo solo large → 2) logo shrinks → 3) shapes join mid-shrink, same ride down.
+      const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
+      const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
 
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
@@ -475,8 +480,8 @@ export default function HomePage() {
         wordmarkRootRef.current.style.opacity = String(1 - themeFade)
       }
 
-      // Soften magnet until the co-shrink has mostly finished.
-      const magnetGate = settleT
+      // Soften magnet until co-shrink has mostly finished.
+      const magnetGate = shrinkT
 
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
@@ -526,10 +531,14 @@ export default function HomePage() {
         const mag = shapeMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        // Present from frame one — light stagger only on the shared shrink.
-        const delay = INTRO_HOLD_MS + ((i * 17) % SHAPES.length) * INTRO_STAGGER_SHAPE
-        const intro = introProgress(now, delay, INTRO_SHRINK_MS, easeInOutCubic)
-        const scale = 1 + (1 - intro) * INTRO_SCALE_SHAPE
+        // Appear one-by-one after shrink has begun; scale follows shared shrinkT.
+        const joinRank = (i * 17) % SHAPES.length
+        const joinT = introProgress(
+          now,
+          INTRO_JOIN_START + joinRank * INTRO_JOIN_STAGGER_SHAPE,
+          INTRO_JOIN_FADE_MS
+        )
+        const scale = 1 + (1 - shrinkT) * INTRO_SCALE_SHAPE
         let keep = 1
         if (pinkFade > 0.001) {
           // polygon6 and other hideOnPink shapes vanish on bird/whale
@@ -541,7 +550,7 @@ export default function HomePage() {
         if (blueFade > 0.001) keep = Math.min(keep, s.blue ? 1 : 1 - blueFade)
         el.style.left = `${s.x + d.x + mag.x}px`
         el.style.top = `${s.y + d.y + mag.y}px`
-        el.style.opacity = String(keep)
+        el.style.opacity = String(joinT * keep)
         // Drop non-keepers from hit/paint once faded (e.g. polygon6 on pink)
         el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
         el.style.pointerEvents = keep < 0.02 ? 'none' : isTrigger ? 'auto' : 'none'
@@ -566,14 +575,18 @@ export default function HomePage() {
         const mag = pixelMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        const delay = INTRO_HOLD_MS + ((i * 13) % PIXELS.length) * INTRO_STAGGER_PIXEL
-        const intro = introProgress(now, delay, INTRO_SHRINK_MS, easeInOutCubic)
-        const scale = 1 + (1 - intro) * INTRO_SCALE_PIXEL
+        const joinRank = (i * 13) % PIXELS.length
+        const joinT = introProgress(
+          now,
+          INTRO_JOIN_START + 120 + joinRank * INTRO_JOIN_STAGGER_PIXEL,
+          INTRO_JOIN_FADE_MS
+        )
+        const scale = 1 + (1 - shrinkT) * INTRO_SCALE_PIXEL
         // Pixel squares always hide in theme modes.
         const keep = 1 - themeFade
         el.style.left = `${px.x + d.x + mag.x}px`
         el.style.top = `${px.y + d.y + mag.y}px`
-        el.style.opacity = String(keep)
+        el.style.opacity = String(joinT * keep)
         el.style.transform = `scale(${scale})`
         el.style.visibility = 'visible'
       }
