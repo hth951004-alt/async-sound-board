@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="146.538" height="211.533" viewBox="0 0 146.538 211.533" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Union" filter="url(#filter0_d_0_43)">
+<g clip-path="url(#paint0_diamond_0_43_clip_path)" data-figma-skip-parse="true"><g transform="matrix(0 0.0779995 -0.045502 0 73.2691 105.767)"><rect x="0" y="0" width="1010.61" height="1018.19" fill="url(#paint0_diamond_0_43)" opacity="1" shape-rendering="crispEdges"/><rect x="0" y="0" width="1010.61" height="1018.19" transform="scale(1 -1)" fill="url(#paint0_diamond_0_43)" opacity="1" shape-rendering="crispEdges"/><rect x="0" y="0" width="1010.61" height="1018.19" transform="scale(-1 1)" fill="url(#paint0_diamond_0_43)" opacity="1" shape-rendering="crispEdges"/><rect x="0" y="0" width="1010.61" height="1018.19" transform="scale(-1)" fill="url(#paint0_diamond_0_43)" opacity="1" shape-rendering="crispEdges"/></g></g><path d="M118.771 140.04H97.4957V169.585H77.4029V183.766H27.7672V67.9488H50.2232V50.2222H71.4986V27.7672H118.771V140.04Z" data-figma-gradient-fill="{&#34;type&#34;:&#34;GRADIENT_DIAMOND&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.65096455812454224,&#34;g&#34;:0.91025632619857788,&#34;b&#34;:0.56453394889831543,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.21341003477573395,&#34;g&#34;:0.73649716377258301,&#34;b&#34;:0.17604671418666840,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:5.5723824263654437e-15,&#34;m01&#34;:-91.003906250,&#34;m02&#34;:118.77106475830078,&#34;m10&#34;:155.99902343750,&#34;m11&#34;:9.5521853637646134e-15,&#34;m12&#34;:27.767160415649414},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.65096455812454224,&#34;g&#34;:0.91025632619857788,&#34;b&#34;:0.56453394889831543,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.21341003477573395,&#34;g&#34;:0.73649716377258301,&#34;b&#34;:0.17604671418666840,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;visible&#34;:true}"/>
+</g>
+<defs>
+<filter id="filter0_d_0_43" x="0" y="0" width="146.538" height="211.533" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="13.8836"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_43"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_43" result="shape"/>
+</filter>
+<clipPath id="paint0_diamond_0_43_clip_path"><path d="M118.771 140.04H97.4957V169.585H77.4029V183.766H27.7672V67.9488H50.2232V50.2222H71.4986V27.7672H118.771V140.04Z"/></clipPath><linearGradient id="paint0_diamond_0_43" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A6E890"/>
+<stop offset="1" stop-color="#36BC2D"/>
+</linearGradient>
+</defs>
+</svg>
