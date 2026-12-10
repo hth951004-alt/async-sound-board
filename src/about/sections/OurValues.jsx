@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SectionHeading } from "../SectionHeading";
+import { Reveal } from "../Reveal";
 import { useActiveCardIndex, useRegisterCardVisibility } from "../CardStackContext";
 import { useCardRise, useScrollStep } from "../useCardRise";
 import { TriangleOne, TriangleTwo, TriangleThree } from "../TriangleSVG";
@@ -75,19 +76,26 @@ const INTRO_COPY = {
 const CARD_COPY = [
   {
     label: "Observe",
-    en: "Transforming the characteristics of natural sounds into a visual language.",
+    // Figma 2442:3651 — two fixed lines
+    en: [
+      "Transforming the characteristics of",
+      "natural sounds into a visual language.",
+    ],
     kr: "자연의 소리가 지닌 특성을 시각적 언어로 재해석합니다.",
     posClassName: "values-card-1",
   },
   {
     label: "Translate",
-    en: "Simplifying complex forms into distinctive curves and structures.",
+    en: ["Simplifying complex forms into distinctive", "curves and structures."],
     kr: "복잡한 형상을 고유한 곡선과 구조로 단순화합니다.",
     posClassName: "values-card-2 band__el--r",
   },
   {
     label: "Compose",
-    en: "Combining individual sounds into a soundscape that is entirely your own.",
+    en: [
+      "Combining individual sounds into a soundscape",
+      "that is entirely your own.",
+    ],
     kr: "개별의 소리를 모아 자신만의 소리 풍경으로 완성합니다.",
     posClassName: "values-card-3 band__el--r",
   },
@@ -269,22 +277,27 @@ export function OurValues() {
           />
 
           <div className="band-body">
-            <div className="band__el copy sec04-copy">
-              <p className="en band-body-en text-[#111111]">
+            {/* EN 2442:3654 — independent absolute (not .copy / 72px gap) */}
+            <Reveal delay={0.1} y={0} className="band__el sec04-en">
+              <p className="band-body-en text-[#111111]">
                 {INTRO_COPY.en.map((line) => (
                   <span className="line" key={line}>
                     {line}
                   </span>
                 ))}
               </p>
-              <p className="kr font-kr band-body-kr text-[#111111]">
+            </Reveal>
+
+            {/* KR 2442:3655 */}
+            <Reveal delay={0.15} y={0} className="band__el font-kr sec04-kr">
+              <p className="band-body-kr text-[#111111]">
                 {INTRO_COPY.kr.map((line) => (
                   <span className="line" key={line}>
                     {line}
                   </span>
                 ))}
               </p>
-            </div>
+            </Reveal>
 
             <div className="band__el sec04-caption">
               <p className="band-caption">Three stages of creation</p>
@@ -312,10 +325,14 @@ export function OurValues() {
                     <Triangle className="fig" />
                   </div>
                   <div className="band__el step__copy">
-                    <p className="band-en leading-snug text-[#111111]">
-                      {copy.en}
+                    <p className="band-en text-[#111111]">
+                      {copy.en.map((line) => (
+                        <span className="line" key={line}>
+                          {line}
+                        </span>
+                      ))}
                     </p>
-                    <p className="font-kr band-kr mt-2 leading-snug text-[#111111]">
+                    <p className="font-kr band-kr text-[#111111]">
                       {copy.kr}
                     </p>
                   </div>
