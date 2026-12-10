@@ -8,9 +8,9 @@ import { TransitionLink } from './loading/PageTransition.jsx'
 import SoundOnButton from './SoundOnButton.jsx'
 import './site-nav.css'
 
-/** High-res PNG wordmark — black = inactive; white = active (selected) */
-const NAV_ASYNC_BLACK = `${import.meta.env.BASE_URL}nav/async-logo-black.png`
-const NAV_ASYNC_WHITE = `${import.meta.env.BASE_URL}nav/async-logo-white.png`
+/** Figma 2430:3551 wordmark — stroke 0.95 for optical weight; black inactive / white active */
+const NAV_ASYNC_BLACK = `${import.meta.env.BASE_URL}nav/async-wordmark-black-v5.svg`
+const NAV_ASYNC_WHITE = `${import.meta.env.BASE_URL}nav/async-wordmark-white-v5.svg`
 
 /** Same 16:9 frame the home stage uses — source of truth for nav size + position. */
 const FRAME_W = 1920

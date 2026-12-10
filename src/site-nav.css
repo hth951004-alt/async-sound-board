@@ -44,15 +44,19 @@
   height: 35px;
   padding: 0;
   z-index: 1;
+  color: #111;
+}
+
+.site-pill--brand.is-active {
+  color: #fff;
 }
 
 .site-pill--brand img {
   width: 55.717px;
   height: 13.207px;
   display: block;
-  filter: none;
-  /* Downscale 400×95 source — never upscale; keep smooth AA */
-  image-rendering: auto;
+  /* Subtle optical thicken on top of SVG stroke 0.95 */
+  filter: drop-shadow(0 0 0.35px currentColor);
   -webkit-user-drag: none;
   user-select: none;
 }
