@@ -1,4 +1,4 @@
-/* SiteNav — Figma 2430:3548 (Frame 328) */
+/* SiteNav — Figma 2430:3548; active = black fill, inactive = #fafafa + stroke */
 .site-nav {
   position: absolute;
   left: 50%;
@@ -11,7 +11,6 @@
   font-family: 'Google Sans Flex', 'Instrument Sans', 'Pretendard', sans-serif;
 }
 
-/* Fitted pages (product / board / shop): position + scale set inline to match home stage. */
 .site-nav--fit {
   position: fixed;
   z-index: 200;
@@ -36,18 +35,14 @@
   text-transform: capitalize;
   white-space: nowrap;
   box-sizing: border-box;
-  /* Separate capsules (Figma 2430:3548) — no negative-margin merge */
   margin: 0;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .site-pill--brand {
   width: 93px;
   height: 35px;
   padding: 0;
-  /* Always black wordmark pill — Figma 2430:3549 */
-  border: 0;
-  background: #111;
-  color: #fff;
   z-index: 1;
 }
 
@@ -74,24 +69,14 @@
   width: 84px;
 }
 
-/* Active page pill — black fill, white type (brand stays black) */
-.site-pill.is-active:not(.site-pill--brand) {
+/* Current page — black pill, white label (Figma active) */
+.site-pill.is-active {
   background: #111;
   color: #fff;
   border-color: #111;
   z-index: 2;
 }
 
-.site-pill--brand.is-active {
-  background: #111;
-  border: 0;
-}
-
-.site-pill--brand.is-active img {
-  filter: none;
-}
-
-/* Shared Sound On — home stage absolute; fitted pages get position via inline style */
 .site-sound-on {
   position: absolute;
   left: 50%;
@@ -121,7 +106,6 @@
 }
 
 .site-sound-on--fit {
-  /* position/transform set inline to match home stage placement */
   left: auto;
   top: auto;
 }

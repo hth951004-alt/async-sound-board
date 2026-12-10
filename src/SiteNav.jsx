@@ -8,8 +8,9 @@ import { TransitionLink } from './loading/PageTransition.jsx'
 import SoundOnButton from './SoundOnButton.jsx'
 import './site-nav.css'
 
-/** Figma 2430:3551 — white wordmark for always-black brand pill */
-const NAV_ASYNC = `${import.meta.env.BASE_URL}nav/async-wordmark-white.svg`
+/** Figma 2430:3551 — black wordmark on light pill; white when home is active */
+const NAV_ASYNC_BLACK = `${import.meta.env.BASE_URL}nav/async-wordmark-black.svg`
+const NAV_ASYNC_WHITE = `${import.meta.env.BASE_URL}nav/async-wordmark-white.svg`
 
 /** Same 16:9 frame the home stage uses — source of truth for nav size + position. */
 const FRAME_W = 1920
@@ -85,6 +86,7 @@ export default function SiteNav({ active = 'home', style, className = '', fit = 
     : undefined
 
   const showSound = active !== 'experience'
+  const homeActive = active === 'home'
 
   return (
     <>
@@ -94,33 +96,42 @@ export default function SiteNav({ active = 'home', style, className = '', fit = 
         style={fittedStyle}
       >
         <TransitionLink
-          className={`site-pill site-pill--brand${active === 'home' ? ' is-active' : ''}`}
+          className={`site-pill site-pill--brand${homeActive ? ' is-active' : ''}`}
           to="/"
           aria-label="ASYNC"
+          aria-current={homeActive ? 'page' : undefined}
         >
-          <img src={NAV_ASYNC} alt="" draggable={false} />
+          <img
+            src={homeActive ? NAV_ASYNC_WHITE : NAV_ASYNC_BLACK}
+            alt=""
+            draggable={false}
+          />
         </TransitionLink>
         <TransitionLink
           className={`site-pill site-pill--about${active === 'about' ? ' is-active' : ''}`}
           to="/about"
+          aria-current={active === 'about' ? 'page' : undefined}
         >
           about
         </TransitionLink>
         <TransitionLink
           className={`site-pill site-pill--product${active === 'product' ? ' is-active' : ''}`}
           to="/product"
+          aria-current={active === 'product' ? 'page' : undefined}
         >
           product
         </TransitionLink>
         <TransitionLink
           className={`site-pill site-pill--experience${active === 'experience' ? ' is-active' : ''}`}
           to="/board"
+          aria-current={active === 'experience' ? 'page' : undefined}
         >
           Experience
         </TransitionLink>
         <TransitionLink
           className={`site-pill site-pill--shop${active === 'shop' ? ' is-active' : ''}`}
           to="/shop"
+          aria-current={active === 'shop' ? 'page' : undefined}
         >
           shop
         </TransitionLink>
