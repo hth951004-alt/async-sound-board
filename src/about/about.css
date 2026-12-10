@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "restore-risen-frost-2109";
+  --sec01-layout-rev: "peek-translucent-rest-2114";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -268,21 +268,12 @@ html.about-route #root {
   pointer-events: auto;
 }
 
-/* Flat solid tint while peeking — no translucent glass over lower-card
-   photos (card 04 mint was picking up foliage bleed from 03). */
-.stack-card--peeking > .stack-card__bg {
-  --bg-alpha: 1;
-  background: rgb(var(--tint));
-}
+/* First-screen peeks use default .stack-card__bg translucent gradient
+   (--bg-alpha 0.8) so photos/colors show through — not flat opaque. */
 
 @media (hover: hover) and (pointer: fine) {
   .stack-card--peeking:hover {
     --hover-y: -16px;
-  }
-
-  .stack-card--peeking:hover > .stack-card__bg {
-    --bg-alpha: 1;
-    background: rgb(var(--tint));
   }
 }
 
