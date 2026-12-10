@@ -1,24 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-/** Soft pastels in hue order (blush → cool → lemon) for harmonic wash. */
-const HERO_PASTEL_FILLS = [
-  '#f9d3e0', // blush
-  '#ffecf4', // soft pink
-  '#f1c9fe', // lavender
-  '#d4e3fe', // periwinkle
-  '#caf0fe', // sky
-  '#d5ffdd', // mint
-  '#f8fadb', // butter
-  '#fff995', // lemon
-]
-
-/** Spatial band index — neighbors share a pastel; no hash scramble. */
-function pastelIndexAt(i, j, n) {
-  // Gentle diagonal bands (~3 cells wide) through the ordered palette.
-  return Math.floor((i + j) / 3) % n
-}
-
-/** User Dot pattern state — Layer 6 (Dot / Fractal) is the visible hero circle field. */
+/** User Dot pattern state — Layer 6 (Dot / Fractal / #f1c9fe) is the visible hero circle field. */
 export const DOT_PATTERN_STATE = {
   W: 1024,
   H: 768,
@@ -176,7 +158,6 @@ export const DOT_PATTERN_STATE = {
       shape: 'Dot',
       mode: 'Fractal',
       fill: '#f1c9fe',
-      fills: HERO_PASTEL_FILLS,
       stroke: '#17271d',
       width: 0,
       union: false,
@@ -418,8 +399,6 @@ export function mountDotPattern(art, state = DOT_PATTERN_STATE, options = {}) {
       return d2 < radiusSq ? strength * (1 - Math.sqrt(d2) / radius) ** 2 : 0
     }
 
-    const pastelFills = Array.isArray(l.fills) && l.fills.length > 0 ? l.fills : null
-
     function addMark(x, y, i, j, threshold) {
       const f = field(l, x, y, s, i, j)
       if (f < threshold) return
@@ -433,15 +412,6 @@ export function mountDotPattern(art, state = DOT_PATTERN_STATE, options = {}) {
           Math.max(1, Math.round(h * k)),
           w * k,
         ])
-        return
-      }
-      // Harmonic pastel wash: spatial/index bands (not hash scramble).
-      if (pastelFills) {
-        const p = new Path2D()
-        mark(p, l, x, y, w * k, h * k)
-        g.fillStyle = pastelFills[pastelIndexAt(i, j, pastelFills.length)]
-        paint(p)
-        g.fillStyle = l.fill
         return
       }
       mark(path, l, x, y, w * k, h * k)
