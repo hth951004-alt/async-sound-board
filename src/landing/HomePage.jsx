@@ -15,7 +15,13 @@ import {
   registerThemeVideo,
   unlockThemeVideos,
 } from '../themeVideos.js'
-import { paintPixelDissolve, rasterizeSvgEl, rasterizeText } from './pixelDissolve.js'
+import {
+  DISSOLVE_PALETTE_BY_STEP,
+  DISSOLVE_PALETTE_BLUE,
+  paintPixelDissolve,
+  rasterizeSvgEl,
+  rasterizeText,
+} from './pixelDissolve.js'
 import './home.css'
 
 const A = `${import.meta.env.BASE_URL}landing/slide44`
@@ -528,6 +534,7 @@ export default function HomePage() {
             dissolve: outT,
             seed: 11 + i * 17,
             blockScale: 1.4,
+            colors: DISSOLVE_PALETTE_BY_STEP[i] ?? DISSOLVE_PALETTE_BY_STEP[0],
           })
         }
       }
@@ -613,6 +620,8 @@ export default function HomePage() {
             appear: logoReveal,
             dissolve: 0,
             seed: 91,
+            blockScale: 1.4,
+            colors: DISSOLVE_PALETTE_BLUE,
           })
           logoCanvas.style.visibility = 'visible'
           logoCanvas.style.opacity = String(1 - themeFade)

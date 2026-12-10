@@ -6,24 +6,66 @@ export function hash2(x, y, seed = 0) {
 
 /**
  * Pastel-friendly but higher chroma — readable mid-crackle (not washed-out, not neon).
+ * Per-phrase families: CREATE pink → YOUR OWN green → SOUNDSCAPE orange/yellow → ASYNC blue.
  */
-export const DISSOLVE_PALETTE = [
-  [72, 220, 170], // mint
-  [145, 140, 245], // lavender
+export const DISSOLVE_PALETTE_PINK = [
   [245, 125, 175], // blush
-  [220, 230, 72], // butter lime
-  [55, 220, 200], // aqua
-  [160, 130, 250], // periwinkle
-  [70, 185, 245], // sky
-  [250, 155, 105], // peach
-  [185, 145, 245], // lilac
   [245, 100, 160], // rose
+  [250, 140, 190], // soft pink
+  [235, 115, 165], // candy
+  [255, 155, 195], // cotton
+  [230, 95, 150], // deep blush
+  [248, 170, 200], // petal
+  [240, 130, 180], // flamingo
+]
+
+export const DISSOLVE_PALETTE_GREEN = [
+  [72, 220, 170], // mint
   [55, 215, 170], // seafoam
-  [235, 175, 120], // sand
+  [90, 225, 150], // spring
+  [120, 210, 130], // leaf
+  [70, 200, 160], // jade
+  [145, 225, 115], // lime leaf
+  [55, 190, 140], // teal mint
+  [100, 230, 180], // aqua green
+]
+
+export const DISSOLVE_PALETTE_WARM = [
+  [250, 155, 105], // peach
+  [245, 175, 80], // amber
+  [255, 200, 90], // butter
+  [240, 140, 90], // apricot
+  [235, 190, 70], // gold
+  [255, 165, 115], // coral peach
+  [230, 160, 70], // mango
+  [250, 210, 100], // sun
+]
+
+export const DISSOLVE_PALETTE_BLUE = [
+  [70, 185, 245], // sky
   [100, 170, 245], // powder blue
-  [170, 220, 90], // celery
-  [245, 135, 125], // apricot
   [115, 165, 235], // cool blue
+  [80, 155, 240], // clear blue
+  [130, 190, 250], // ice
+  [90, 140, 230], // cornflower
+  [60, 175, 235], // aqua sky
+  [145, 175, 245], // soft periwinkle blue
+]
+
+/** Mixed fallback (unused by phrase steps; kept for callers). */
+export const DISSOLVE_PALETTE = [
+  ...DISSOLVE_PALETTE_PINK.slice(0, 2),
+  ...DISSOLVE_PALETTE_GREEN.slice(0, 2),
+  ...DISSOLVE_PALETTE_WARM.slice(0, 2),
+  ...DISSOLVE_PALETTE_BLUE.slice(0, 2),
+]
+
+/** Phrase step 0..2 → family; logo uses blue. */
+export const DISSOLVE_PALETTE_BY_STEP = [
+  DISSOLVE_PALETTE_PINK,
+  DISSOLVE_PALETTE_GREEN,
+  DISSOLVE_PALETTE_WARM,
+  DISSOLVE_PALETTE_BLUE,
 ]
 
 function parsePalette(colors) {
