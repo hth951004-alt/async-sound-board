@@ -51,6 +51,10 @@
   height: 13.207px;
   display: block;
   filter: none;
+  /* Downscale 400×95 source — never upscale; keep smooth AA */
+  image-rendering: auto;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .site-pill--about {

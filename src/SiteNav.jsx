@@ -8,9 +8,9 @@ import { TransitionLink } from './loading/PageTransition.jsx'
 import SoundOnButton from './SoundOnButton.jsx'
 import './site-nav.css'
 
-/** User PNG wordmark — black on light pill; white when home is active */
-const NAV_ASYNC_BLACK = `${import.meta.env.BASE_URL}nav/async-logo-user.png`
-const NAV_ASYNC_WHITE = `${import.meta.env.BASE_URL}nav/async-logo-user-white.png`
+/** High-res PNG wordmark — black = inactive; white = active (selected) */
+const NAV_ASYNC_BLACK = `${import.meta.env.BASE_URL}nav/async-logo-black.png`
+const NAV_ASYNC_WHITE = `${import.meta.env.BASE_URL}nav/async-logo-white.png`
 
 /** Same 16:9 frame the home stage uses — source of truth for nav size + position. */
 const FRAME_W = 1920
