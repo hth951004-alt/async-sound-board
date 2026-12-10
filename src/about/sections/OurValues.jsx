@@ -19,43 +19,18 @@ import { TriangleOne, TriangleTwo, TriangleThree } from "../TriangleSVG";
 // is what keeps all four bands physically on screen together the whole
 // time.
 //
-// Once risen (index(4) <= step, i.e. scrollY has passed roughly
-// ENTRANCE_STEPS * 100vh — see cardStepFromScroll/riseFor), this card
-// stays the front layer for a further PIN_STEPS * 100svh of scroll-
-// through (.cards-stage-wrap's own height is ENTRANCE_STEPS*100svh +
-// PIN_STEPS*100svh — see globals.css), during which its OWN progress
-// (0→1 across that range, read straight off window.scrollY — never a
-// separate element's rect) drives which of the 3 sub-cards is current.
-const ENTRANCE_STEPS = 4;
-const PIN_STEPS = 4.2; // 420svh
+// Sticky runway for card 04 still comes from about.css (.cards-stage-wrap
+// PIN_STEPS). Sub-card Observe→Translate→Compose motion is automatic
+// (RAF clock once risen), not scroll-scrubbed.
 
-// Content swaps in discrete steps, not a continuous scroll-scrubbed
-// reveal: p<0.20 shows step 0 (Observe), 0.20–0.37 step 1 (Translate),
-// 0.37–0.54 step 2 (Compose), and the last 46% (0.54–1.00) holds step 2
-// complete before the stage releases — long enough that all three cards
-// are clearly visible together before the footer takes over.
-const STEP_BOUNDARIES = [0.2, 0.37, 0.54];
-
-// Each card's own line-drawing window, as a [start, end) slice of the
-// exact same pin progress p that STEP_BOUNDARIES itself already uses —
-// reusing those same boundaries as every window's end, so a triangle
-// finishes drawing at the exact instant its card stops being .is-on.
-// Card 0 starts a little after p=0 (0.03), not at 0, so there is a brief
-// settle beat right as the pin engages before its lines begin.
-const DRAW_WINDOWS = [
-  [0.03, STEP_BOUNDARIES[0]],
-  [STEP_BOUNDARIES[0], STEP_BOUNDARIES[1]],
-  [STEP_BOUNDARIES[1], STEP_BOUNDARIES[2]],
-];
+// Auto timeline: settle → draw/activate each box in turn → hold → loop.
+const AUTO_SETTLE_MS = 400;
+const AUTO_STEP_MS = 2600; // per box (draw + hold)
+const AUTO_DRAW_MS = 2000; // triangle/title draw within each step
+const AUTO_LOOP = true;
 
 function clamp01(v) {
   return Math.min(Math.max(v, 0), 1);
-}
-
-function stepFromProgress(p) {
-  if (p < STEP_BOUNDARIES[0]) return 0;
-  if (p < STEP_BOUNDARIES[1]) return 1;
-  return 2;
 }
 
 // One array entry per Figma line — matches its own rendered wrap at
@@ -121,15 +96,13 @@ export function OurValues() {
   const isFront = risen && !covered;
   const peeking = !risen;
 
-  // One ref per sub-card, both read and written imperatively by the
-  // scroll tick below (never through React state — this runs every
-  // scroll frame, too often to re-render for): stepRefs for the --draw
-  // custom property the title/copy opacity read (see globals.css),
-  // triangleRefs for querying each card's own .tri-path/.tri-dot
-  // elements straight out of the DOM once, on mount.
+  // One ref per sub-card, written by the auto RAF tick (not scroll):
+  // stepRefs for --draw (title/copy opacity), triangleRefs for paths.
   const stepRefs = useRef([null, null, null]);
   const triangleRefs = useRef([null, null, null]);
   const triangleDataRef = useRef([]);
+  const risenRef = useRef(risen);
+  risenRef.current = risen;
 
   useCardRise(cardRef, 4, 3);
 
@@ -149,25 +122,13 @@ export function OurValues() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     const isMobile = window.matchMedia("(max-width: 900px)").matches;
-    // Both the pin and the step-by-step swap are skipped outright: the
-    // CSS fallback (see globals.css's reduced-motion/900px blocks) lays
-    // every step out side by side, fully visible, with no scroll tracking
-    // needed at all.
+    // CSS fallback lays every step out side by side — no auto clock.
     if (reduceMotion || isMobile) return;
 
-    // Measured once, on mount: each triangle's own path lengths, then
-    // every path collapsed to hidden (dasharray = dashoffset = its own
-    // length) and every vertex dot hidden — see .tri-path/.tri-dot in
-    // globals.css for why the CSS itself never defaults to this hidden
-    // state (so a skipped/failed effect still shows complete lines).
     triangleDataRef.current = triangleRefs.current.map((container) => {
       if (!container) return { paths: [], lengths: [], dots: [] };
-      const paths = Array.from(
-        container.querySelectorAll(".tri-path")
-      );
-      const dots = Array.from(
-        container.querySelectorAll(".tri-dot")
-      );
+      const paths = Array.from(container.querySelectorAll(".tri-path"));
+      const dots = Array.from(container.querySelectorAll(".tri-dot"));
       const lengths = paths.map((path) => path.getTotalLength());
       paths.forEach((path, i) => {
         path.style.strokeDasharray = `${lengths[i]}`;
@@ -179,72 +140,101 @@ export function OurValues() {
       return { paths, lengths, dots };
     });
 
-    // Draws (or, scrolling up, un-draws) all three triangles from this
-    // one shared p — recomputed fresh every frame, never accumulated,
-    // so reversing scroll direction reverses the lines exactly as it
-    // reverses everything else driven by p. Runs on every tick
-    // regardless of whether the discrete step itself changed, since a
-    // line's own progress moves continuously within one step's window.
-    function updateTriangles(p) {
-      DRAW_WINDOWS.forEach(([start, end], i) => {
-        const local = clamp01((p - start) / (end - start));
-        stepRefs.current[i]?.style.setProperty("--draw", `${local}`);
-
-        const { paths, lengths, dots } = triangleDataRef.current[i] ?? {
-          paths: [],
-          lengths: [],
-          dots: [],
-        };
-        const n = paths.length;
-        paths.forEach((path, j) => {
-          const segStart = j / n;
-          const segEnd = (j + 1) / n;
-          const pathProgress = clamp01((local - segStart) / (segEnd - segStart));
-          path.style.strokeDashoffset = `${lengths[j] * (1 - pathProgress)}`;
-        });
-        // Vertex dots only ever appear once every one of this
-        // triangle's own lines has finished drawing — never before.
-        dots.forEach((dot) => {
-          dot.style.opacity = local >= 1 ? "1" : "0";
-        });
+    function paintStep(i, local) {
+      const draw = clamp01(local);
+      stepRefs.current[i]?.style.setProperty("--draw", `${draw}`);
+      const { paths, lengths, dots } = triangleDataRef.current[i] ?? {
+        paths: [],
+        lengths: [],
+        dots: [],
+      };
+      const n = paths.length || 1;
+      paths.forEach((path, j) => {
+        const segStart = j / n;
+        const segEnd = (j + 1) / n;
+        const pathProgress = clamp01((draw - segStart) / (segEnd - segStart));
+        path.style.strokeDashoffset = `${lengths[j] * (1 - pathProgress)}`;
+      });
+      dots.forEach((dot) => {
+        dot.style.opacity = draw >= 1 ? "1" : "0";
       });
     }
 
-    let ticking = false;
+    function resetAll() {
+      for (let i = 0; i < 3; i++) paintStep(i, 0);
+    }
+
+    let raf = 0;
+    let clockStart = null;
+    let wasRisen = false;
     let lastStep = -1;
+    const cycleMs = AUTO_SETTLE_MS + AUTO_STEP_MS * 3;
 
-    // Reads only — window.scrollY, nothing else — then writes the
-    // discrete step only if it actually changed, so re-entering the
-    // same step while scrolling doesn't re-trigger its CSS cross-fade;
-    // the continuous triangle draw below always updates regardless.
-    function tick() {
-      ticking = false;
-      const vh = window.innerHeight;
-      if (vh <= 0) return;
-      const p = clamp01(
-        (window.scrollY - ENTRANCE_STEPS * vh) / (PIN_STEPS * vh)
-      );
-      const next = stepFromProgress(p);
-      if (next !== lastStep) {
-        lastStep = next;
-        setStep(next);
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      const active = risenRef.current;
+      if (!active) {
+        if (wasRisen) {
+          wasRisen = false;
+          clockStart = null;
+          lastStep = -1;
+          resetAll();
+          setStep(0);
+        }
+        return;
       }
-      updateTriangles(p);
+      if (!wasRisen) {
+        wasRisen = true;
+        clockStart = now;
+        lastStep = -1;
+        resetAll();
+      }
+      if (clockStart == null) clockStart = now;
+
+      let elapsed = now - clockStart;
+      if (AUTO_LOOP && elapsed >= cycleMs) {
+        // Brief hold on last, then restart cycle.
+        const hold = 900;
+        if (elapsed >= cycleMs + hold) {
+          clockStart = now;
+          elapsed = 0;
+          lastStep = -1;
+          resetAll();
+        } else {
+          elapsed = cycleMs - 1;
+        }
+      }
+
+      if (elapsed < AUTO_SETTLE_MS) {
+        if (lastStep !== 0) {
+          lastStep = 0;
+          setStep(0);
+        }
+        paintStep(0, 0);
+        paintStep(1, 0);
+        paintStep(2, 0);
+        return;
+      }
+
+      const t = elapsed - AUTO_SETTLE_MS;
+      const idx = Math.min(2, Math.floor(t / AUTO_STEP_MS));
+      const localT = t - idx * AUTO_STEP_MS;
+      const local = clamp01(localT / AUTO_DRAW_MS);
+
+      if (idx !== lastStep) {
+        lastStep = idx;
+        setStep(idx);
+      }
+
+      for (let i = 0; i < 3; i++) {
+        if (i < idx) paintStep(i, 1);
+        else if (i === idx) paintStep(i, local);
+        else paintStep(i, 0);
+      }
     }
 
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(tick);
-    }
-
-    tick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", tick);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", tick);
-    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const triangles = [TriangleOne, TriangleTwo, TriangleThree];

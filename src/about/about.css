@@ -1138,7 +1138,9 @@ html.about-route #root {
 
 .sec04-kr {
   left: 26.913%; /* 516.73 / 1920 — 2442:3655 */
-  top: 29.433%; /* 317.87 / 1080 */
+  /* Match card 01 clear gap (~5.2%): EN@19.433% + ~3 lines×lh1.3 (~7.2%)
+     → bottom ~26.6%; +5.2% ≈ 31.9%. Cards 01–03 untouched. */
+  top: 31.9%;
   width: 44.688%; /* 858 / 1920 */
   z-index: 2;
   padding: 0;
@@ -1397,7 +1399,7 @@ html.about-route #root {
 
 .step__title {
   left: 0;
-  top: 5.0%;
+  top: 2.2%; /* raised inside each values box (was 5%) */
   width: 100%;
   text-align: center;
   opacity: 0;
@@ -1489,14 +1491,10 @@ html.about-route #root {
   letter-spacing: -0.03em; /* −1.2px @ 40 */
 }
 
-/* --draw (0–1, set per-frame by OurValues.tsx's scroll tick, straight
-   off this card's own slice of the pin's scroll progress — never
-   accumulated) is what actually drives this fade while the card is on,
-   so it rises and falls exactly in step with the triangle's own line-
-   draw below, not on a fixed timer. Falls back to 1 so nothing but
-   .is-on itself gates the opacity if the JS effect is ever skipped
-   (reduced motion / mobile — see the fallback blocks, which already
-   force these to 1 outright). */
+/* --draw (0–1, set per-frame by OurValues auto RAF once card 04 is
+   risen) drives title/copy fade in step with each triangle line-draw.
+   Falls back to 1 so .is-on alone gates opacity if JS is skipped
+   (reduced motion / mobile — fallback blocks force these to 1). */
 .step.is-on .step__title,
 .step.is-on .step__copy {
   opacity: var(--draw, 1);
