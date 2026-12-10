@@ -7,25 +7,6 @@
   cursor: default;
 }
 
-/* Soft stop colors — animated after the one-shot fade-in. */
-@property --home-g1 {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #cae6ea;
-}
-
-@property --home-g2 {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #fdf0ff;
-}
-
-@property --home-g3 {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #f7efe6;
-}
-
 /* One-shot: white → gradient, triggered mid-shrink when shapes join (JS class). */
 .home-viewport::before {
   content: '';
@@ -33,53 +14,46 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  --home-g1: #cae6ea;
-  --home-g2: #fdf0ff;
-  --home-g3: #f7efe6;
-  background: linear-gradient(180deg, var(--home-g1) 0%, var(--home-g2) 43.75%, var(--home-g3) 100%);
+  background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
   opacity: 0;
+  filter: hue-rotate(0deg);
+  will-change: filter, opacity;
 }
 
 .home-viewport.is-gradient-in::before {
   animation: home-gradient-in 2.6s ease-out forwards;
 }
 
-/* Follow-on: slow continuous hue drift at similar saturation/brightness. */
+/* Follow-on: clearly visible soft hue drift (sat/brightness preserved via hue-rotate). */
 .home-viewport.is-gradient-in.is-gradient-drift::before {
   opacity: 1;
-  animation: home-gradient-drift 42s ease-in-out infinite;
+  animation: home-gradient-drift 28s ease-in-out infinite;
 }
 
 @keyframes home-gradient-in {
   from {
     opacity: 0;
+    filter: hue-rotate(0deg);
   }
   to {
     opacity: 1;
+    filter: hue-rotate(0deg);
   }
 }
 
 @keyframes home-gradient-drift {
   0%,
   100% {
-    --home-g1: #cae6ea;
-    --home-g2: #fdf0ff;
-    --home-g3: #f7efe6;
+    filter: hue-rotate(0deg);
   }
-  25% {
-    --home-g1: #d0eae3;
-    --home-g2: #f8eefc;
-    --home-g3: #f8ebe0;
+  20% {
+    filter: hue-rotate(72deg);
   }
-  50% {
-    --home-g1: #d2e4f0;
-    --home-g2: #fff0f6;
-    --home-g3: #f6f0e6;
+  45% {
+    filter: hue-rotate(148deg);
   }
-  75% {
-    --home-g1: #cee9df;
-    --home-g2: #f4f0ff;
-    --home-g3: #f7ecd8;
+  70% {
+    filter: hue-rotate(-58deg);
   }
 }
 
@@ -144,6 +118,7 @@
 .home-viewport.is-drop::before {
   opacity: 0;
   animation: none;
+  filter: none;
 }
 
 /* Hover video scrim — fully transparent (0% black overlay). */
@@ -435,6 +410,7 @@
   .home-viewport.is-gradient-in.is-gradient-drift::before {
     opacity: 1;
     animation: none;
+    filter: none;
   }
 
   .home-tri,
