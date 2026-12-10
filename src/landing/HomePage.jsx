@@ -37,19 +37,16 @@ const MAGNET_FORCE = 18
 const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
- * First-load intro:
- * 1) ASYNC logo fades/settles in (star of the opening)
- * 2) Field shapes appear and settle into the interactive board
+ * First-load intro — large → shrink together:
+ * Logo + field shapes/pixels start 짱 크게, then co-settle into the board.
  */
-const INTRO_LOGO_MS = 1180
-const INTRO_LOGO_FROM = 1.12
-const INTRO_SHAPES_AT = 720
-const INTRO_SHAPES_MS = 1180
-const INTRO_STAGGER_SHAPE = 26
-const INTRO_SCALE_SHAPE = 1.15
-const INTRO_PIXELS_AT = INTRO_SHAPES_AT + 140
-const INTRO_STAGGER_PIXEL = 14
-const INTRO_SCALE_PIXEL = 0.55
+const INTRO_HOLD_MS = 320
+const INTRO_SHRINK_MS = 1380
+const INTRO_LOGO_FROM = 2.55
+const INTRO_STAGGER_SHAPE = 14
+const INTRO_SCALE_SHAPE = 1.85
+const INTRO_STAGGER_PIXEL = 10
+const INTRO_SCALE_PIXEL = 1.45
 
 function asset(name) {
   return `${A}/${name}`
@@ -467,21 +464,19 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
-      // Opening: ASYNC fades in and settles (subtle scale) — logo is the star.
-      const logoT = introProgress(now, 0, INTRO_LOGO_MS, easeInOutCubic)
-      const logoScale = 1 + (1 - logoT) * (INTRO_LOGO_FROM - 1)
-      // Opacity leads scale slightly so the mark reads before it finishes settling.
-      const logoOpacity = reduceMotion ? 1 : Math.min(1, easeOutCubic(Math.min(1, logoT / 0.72)))
+      // Large co-shrink: logo + shapes/pixels start huge, settle together.
+      const settleT = introProgress(now, INTRO_HOLD_MS, INTRO_SHRINK_MS, easeInOutCubic)
+      const logoScale = 1 + (1 - settleT) * (INTRO_LOGO_FROM - 1)
 
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
       }
       if (wordmarkRootRef.current) {
-        wordmarkRootRef.current.style.opacity = String(logoOpacity * (1 - themeFade))
+        wordmarkRootRef.current.style.opacity = String(1 - themeFade)
       }
 
-      // Soften magnet until logo has mostly settled.
-      const magnetGate = logoT
+      // Soften magnet until the co-shrink has mostly finished.
+      const magnetGate = settleT
 
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
@@ -531,9 +526,9 @@ export default function HomePage() {
         const mag = shapeMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        // Phase 3: appear large after logo shrink, then settle with the board.
-        const delay = INTRO_SHAPES_AT + ((i * 17) % SHAPES.length) * INTRO_STAGGER_SHAPE
-        const intro = introProgress(now, delay, INTRO_SHAPES_MS)
+        // Present from frame one — light stagger only on the shared shrink.
+        const delay = INTRO_HOLD_MS + ((i * 17) % SHAPES.length) * INTRO_STAGGER_SHAPE
+        const intro = introProgress(now, delay, INTRO_SHRINK_MS, easeInOutCubic)
         const scale = 1 + (1 - intro) * INTRO_SCALE_SHAPE
         let keep = 1
         if (pinkFade > 0.001) {
@@ -546,7 +541,7 @@ export default function HomePage() {
         if (blueFade > 0.001) keep = Math.min(keep, s.blue ? 1 : 1 - blueFade)
         el.style.left = `${s.x + d.x + mag.x}px`
         el.style.top = `${s.y + d.y + mag.y}px`
-        el.style.opacity = String(intro * keep)
+        el.style.opacity = String(keep)
         // Drop non-keepers from hit/paint once faded (e.g. polygon6 on pink)
         el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
         el.style.pointerEvents = keep < 0.02 ? 'none' : isTrigger ? 'auto' : 'none'
@@ -571,19 +566,18 @@ export default function HomePage() {
         const mag = pixelMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        const delay = INTRO_PIXELS_AT + ((i * 13) % PIXELS.length) * INTRO_STAGGER_PIXEL
-        const intro = introProgress(now, delay, INTRO_SHAPES_MS)
+        const delay = INTRO_HOLD_MS + ((i * 13) % PIXELS.length) * INTRO_STAGGER_PIXEL
+        const intro = introProgress(now, delay, INTRO_SHRINK_MS, easeInOutCubic)
         const scale = 1 + (1 - intro) * INTRO_SCALE_PIXEL
         // Pixel squares always hide in theme modes.
         const keep = 1 - themeFade
         el.style.left = `${px.x + d.x + mag.x}px`
         el.style.top = `${px.y + d.y + mag.y}px`
-        el.style.opacity = String(intro * keep)
+        el.style.opacity = String(keep)
         el.style.transform = `scale(${scale})`
         el.style.visibility = 'visible'
       }
 
-      // Letter opacity stays full; whole wordmark fades via root (theme + morph).
       for (const letter of logoLetterRefs.current) {
         if (!letter) continue
         letter.style.opacity = '1'
@@ -656,7 +650,7 @@ export default function HomePage() {
           />
         ))}
 
-        <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO, opacity: 0 }}>
+        <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO }}>
           <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
             className="home-wordmark-logo"
