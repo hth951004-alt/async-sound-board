@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "stack-peek-hover-click-2058";
+  --sec01-layout-rev: "peek-hit-solid-tint-2104";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -255,9 +255,24 @@ html.about-route #root {
   initial-value: 0.9;
 }
 
-/* Peek/rest only: hover lifts the band slightly; click expands via JS. */
+/* Peek/rest only: hover lifts the band slightly; click expands via JS.
+   Full-viewport sections stack by z-index, so without this every pixel
+   would hit card 04 only. Disable hits on the section; re-enable on
+   __inner so each card's own translated peek strip receives hover/click. */
 .stack-card--peeking {
   cursor: pointer;
+  pointer-events: none;
+}
+
+.stack-card--peeking > .stack-card__inner {
+  pointer-events: auto;
+}
+
+/* Flat solid tint while peeking — no translucent glass over lower-card
+   photos (card 04 mint was picking up foliage bleed from 03). */
+.stack-card--peeking > .stack-card__bg {
+  --bg-alpha: 1;
+  background: rgb(var(--tint));
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -266,7 +281,8 @@ html.about-route #root {
   }
 
   .stack-card--peeking:hover > .stack-card__bg {
-    --bg-alpha: 0.88;
+    --bg-alpha: 1;
+    background: rgb(var(--tint));
   }
 }
 
