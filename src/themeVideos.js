@@ -5,6 +5,17 @@
  * (first click / Sound On).
  */
 
+const themeVideoBase = `${import.meta.env.BASE_URL}theme-videos`
+
+/** Home hover theme mp4s (public/theme-videos). */
+export const THEME_VIDEOS = {
+  soil: `${themeVideoBase}/soil.mp4`,
+  water: `${themeVideoBase}/water.mp4`,
+  bamboo: `${themeVideoBase}/bamboo.mp4`,
+  reed: `${themeVideoBase}/reed.mp4`,
+  bird: `${themeVideoBase}/bird.mp4`,
+}
+
 /** @type {Set<HTMLVideoElement>} */
 const registry = new Set()
 

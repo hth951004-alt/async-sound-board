@@ -8,6 +8,7 @@ import {
   unlockAudibleChipAudio,
 } from '../chipAudio.js'
 import {
+  THEME_VIDEOS,
   attachThemeVideoSrc,
   pauseThemeVideo,
   playThemeVideo,
@@ -82,7 +83,7 @@ const SHAPES = [
 
   // —— Group 391 leaf / green ——
   { kind: 'img', src: 'union1.svg', w: 73, h: 91.5, x: 974.37, y: 398, front: true, inset: '-31.43% -39.34%', green: true, leafTrigger: true },
-  { kind: 'img', src: 'union2.svg', w: 91.004, h: 155.999, x: 679.12, y: 542, front: true, inset: '-17.8% -30.51%', green: true },
+  { kind: 'img', src: 'union2.svg', w: 91.004, h: 155.999, x: 679.12, y: 542, front: true, inset: '-17.8% -30.51%', green: true, bambooTrigger: true },
   { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 1197.57, y: 312.19, front: true, inset: '-115.71%', green: true },
   { kind: 'circle', src: 'ellipse12.png', size: 20.568, x: 908.2, y: 301.55, front: true, inset: '-115.71%', green: true },
   { kind: 'img', src: 'union5.svg', w: 199.918, h: 157.999, x: 771.74, y: 698, front: true, inset: '-19.79% -15.64%', green: true },
@@ -109,14 +110,17 @@ const SHAPES = [
 
 const WHALE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.whaleTrigger)
 const LEAF_TRIGGER_INDEX = SHAPES.findIndex((s) => s.leafTrigger)
+const BAMBOO_TRIGGER_INDEX = SHAPES.findIndex((s) => s.bambooTrigger)
 const STONE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.stoneTrigger)
 const WAVE_TRIGGER_INDEX = SHAPES.findIndex((s) => s.waveTrigger)
 const THEME_HOVER_R = 108
 const THEME_FADE_SPEED = 4.2
-const WHALE_VIDEO = `${import.meta.env.BASE_URL}landing/whale-bg.mp4`
-const LEAF_VIDEO = `${import.meta.env.BASE_URL}landing/leaf-bg.mp4`
-const STONE_VIDEO = `${import.meta.env.BASE_URL}landing/stone-bg.mp4`
-const WAVE_VIDEO = `${import.meta.env.BASE_URL}landing/wave-bg.mp4`
+// bird / reed / bamboo / soil / water → existing whale/leaf/bamboo/stone/wave motion modes
+const WHALE_VIDEO = THEME_VIDEOS.bird
+const LEAF_VIDEO = THEME_VIDEOS.reed
+const BAMBOO_VIDEO = THEME_VIDEOS.bamboo
+const STONE_VIDEO = THEME_VIDEOS.soil
+const WAVE_VIDEO = THEME_VIDEOS.water
 
 /**
  * Colored 22px pixels — Figma 2156:1803…1850.
@@ -193,7 +197,11 @@ function FieldShape({ shape, elRef }) {
     shape.brown ? 'home-shape--brown' : '',
     shape.blue ? 'home-shape--blue' : '',
     shape.hideOnWhale ? 'home-shape--hide-whale' : '',
-    shape.whaleTrigger || shape.leafTrigger || shape.stoneTrigger || shape.waveTrigger
+    shape.whaleTrigger ||
+    shape.leafTrigger ||
+    shape.bambooTrigger ||
+    shape.stoneTrigger ||
+    shape.waveTrigger
       ? 'home-shape--theme-trigger'
       : '',
   ]
@@ -235,16 +243,18 @@ function FieldShape({ shape, elRef }) {
 
 export default function HomePage() {
   const [scale, setScale] = useState(1)
-  const [themeMode, setThemeMode] = useState(null) // 'whale' | 'leaf' | 'stone' | 'wave' | null
+  const [themeMode, setThemeMode] = useState(null) // 'whale' | 'leaf' | 'bamboo' | 'stone' | 'wave' | null
   const scaleRef = useRef(1)
   const stageRef = useRef(null)
   const whaleVideoRef = useRef(null)
   const leafVideoRef = useRef(null)
+  const bambooVideoRef = useRef(null)
   const stoneVideoRef = useRef(null)
   const waveVideoRef = useRef(null)
   const themeActiveRef = useRef(null)
   const whaleFadeRef = useRef(0)
   const leafFadeRef = useRef(0)
+  const bambooFadeRef = useRef(0)
   const stoneFadeRef = useRef(0)
   const waveFadeRef = useRef(0)
   const logoLetterRefs = useRef([])
@@ -274,6 +284,7 @@ export default function HomePage() {
     const pairs = [
       [whaleVideoRef.current, WHALE_VIDEO],
       [leafVideoRef.current, LEAF_VIDEO],
+      [bambooVideoRef.current, BAMBOO_VIDEO],
       [stoneVideoRef.current, STONE_VIDEO],
       [waveVideoRef.current, WAVE_VIDEO],
     ]
@@ -314,6 +325,7 @@ export default function HomePage() {
     const byMode = {
       whale: whaleVideoRef.current,
       leaf: leafVideoRef.current,
+      bamboo: bambooVideoRef.current,
       stone: stoneVideoRef.current,
       wave: waveVideoRef.current,
     }
@@ -433,6 +445,7 @@ export default function HomePage() {
       let wantTheme = null
       if (nearTrigger(WHALE_TRIGGER_INDEX)) wantTheme = 'whale'
       else if (nearTrigger(LEAF_TRIGGER_INDEX)) wantTheme = 'leaf'
+      else if (nearTrigger(BAMBOO_TRIGGER_INDEX)) wantTheme = 'bamboo'
       else if (nearTrigger(STONE_TRIGGER_INDEX)) wantTheme = 'stone'
       else if (nearTrigger(WAVE_TRIGGER_INDEX)) wantTheme = 'wave'
       if (wantTheme !== themeActiveRef.current) {
@@ -442,6 +455,7 @@ export default function HomePage() {
         const byMode = {
           whale: whaleVideoRef.current,
           leaf: leafVideoRef.current,
+          bamboo: bambooVideoRef.current,
           stone: stoneVideoRef.current,
           wave: waveVideoRef.current,
         }
@@ -454,21 +468,25 @@ export default function HomePage() {
       const fadeEase = 1 - Math.exp(-THEME_FADE_SPEED * dt)
       const whaleTarget = wantTheme === 'whale' ? 1 : 0
       const leafTarget = wantTheme === 'leaf' ? 1 : 0
+      const bambooTarget = wantTheme === 'bamboo' ? 1 : 0
       const stoneTarget = wantTheme === 'stone' ? 1 : 0
       const waveTarget = wantTheme === 'wave' ? 1 : 0
       whaleFadeRef.current += (whaleTarget - whaleFadeRef.current) * fadeEase
       leafFadeRef.current += (leafTarget - leafFadeRef.current) * fadeEase
+      bambooFadeRef.current += (bambooTarget - bambooFadeRef.current) * fadeEase
       stoneFadeRef.current += (stoneTarget - stoneFadeRef.current) * fadeEase
       waveFadeRef.current += (waveTarget - waveFadeRef.current) * fadeEase
       if (Math.abs(whaleFadeRef.current - whaleTarget) < 0.001) whaleFadeRef.current = whaleTarget
       if (Math.abs(leafFadeRef.current - leafTarget) < 0.001) leafFadeRef.current = leafTarget
+      if (Math.abs(bambooFadeRef.current - bambooTarget) < 0.001) bambooFadeRef.current = bambooTarget
       if (Math.abs(stoneFadeRef.current - stoneTarget) < 0.001) stoneFadeRef.current = stoneTarget
       if (Math.abs(waveFadeRef.current - waveTarget) < 0.001) waveFadeRef.current = waveTarget
       const whaleFade = whaleFadeRef.current
       const leafFade = leafFadeRef.current
+      const bambooFade = bambooFadeRef.current
       const stoneFade = stoneFadeRef.current
       const waveFade = waveFadeRef.current
-      const themeFade = Math.max(whaleFade, leafFade, stoneFade, waveFade)
+      const themeFade = Math.max(whaleFade, leafFade, bambooFade, stoneFade, waveFade)
 
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
@@ -509,7 +527,14 @@ export default function HomePage() {
         let mx = 0
         let my = 0
         // Keep theme triggers still under the cursor so hover doesn't flick.
-        if (mouse.active && !s.whaleTrigger && !s.leafTrigger && !s.stoneTrigger && !s.waveTrigger) {
+        if (
+          mouse.active &&
+          !s.whaleTrigger &&
+          !s.leafTrigger &&
+          !s.bambooTrigger &&
+          !s.stoneTrigger &&
+          !s.waveTrigger
+        ) {
           const push = pushAway(cx, cy, mouse.x, mouse.y, MAGNET_R, MAGNET_FORCE)
           mx = push.x
           my = push.y
@@ -528,6 +553,7 @@ export default function HomePage() {
           else keep = Math.min(keep, s.pink ? 1 : 1 - whaleFade)
         }
         if (leafFade > 0.001) keep = Math.min(keep, s.green ? 1 : 1 - leafFade)
+        if (bambooFade > 0.001) keep = Math.min(keep, s.green ? 1 : 1 - bambooFade)
         if (stoneFade > 0.001) keep = Math.min(keep, s.brown ? 1 : 1 - stoneFade)
         if (waveFade > 0.001) keep = Math.min(keep, s.blue ? 1 : 1 - waveFade)
         el.style.left = `${s.x + d.x + mag.x}px`
@@ -535,7 +561,8 @@ export default function HomePage() {
         el.style.opacity = String(intro * keep)
         // Drop non-keepers from hit/paint once faded (e.g. polygon6 on whale)
         el.style.visibility = keep < 0.02 ? 'hidden' : 'visible'
-        const isTrigger = s.whaleTrigger || s.leafTrigger || s.stoneTrigger || s.waveTrigger
+        const isTrigger =
+          s.whaleTrigger || s.leafTrigger || s.bambooTrigger || s.stoneTrigger || s.waveTrigger
         el.style.pointerEvents = keep < 0.02 ? 'none' : isTrigger ? 'auto' : 'none'
         el.style.transform = `scale(${scale})`
       }
@@ -584,7 +611,7 @@ export default function HomePage() {
 
   return (
     <div
-      className={`home-viewport${themeMode === 'whale' ? ' is-whale' : ''}${themeMode === 'leaf' ? ' is-leaf' : ''}${themeMode === 'stone' ? ' is-stone' : ''}${themeMode === 'wave' ? ' is-wave' : ''}`}
+      className={`home-viewport${themeMode === 'whale' ? ' is-whale' : ''}${themeMode === 'leaf' ? ' is-leaf' : ''}${themeMode === 'bamboo' ? ' is-bamboo' : ''}${themeMode === 'stone' ? ' is-stone' : ''}${themeMode === 'wave' ? ' is-wave' : ''}`}
     >
       {/* src assigned after muted/playsInline attrs — Safari order matters */}
       <video
@@ -600,6 +627,16 @@ export default function HomePage() {
       <video
         ref={leafVideoRef}
         className="home-theme-bg home-theme-bg--leaf"
+        muted
+        defaultMuted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+      />
+      <video
+        ref={bambooVideoRef}
+        className="home-theme-bg home-theme-bg--bamboo"
         muted
         defaultMuted
         loop
