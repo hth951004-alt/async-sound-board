@@ -104,6 +104,8 @@ a {
 
 .experience-copy {
   padding-top: 72px;
+  /* Nudge HOW TO EXPERIENCE block toward the board */
+  padding-left: 40px;
 }
 
 .experience-copy-title {
