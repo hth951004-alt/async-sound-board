@@ -6,14 +6,17 @@
  */
 
 const themeVideoBase = `${import.meta.env.BASE_URL}theme-videos`
+const landingVideoBase = `${import.meta.env.BASE_URL}landing`
 
-/** Home hover theme mp4s (public/theme-videos). */
+/** Home hover theme mp4s. */
 export const THEME_VIDEOS = {
   soil: `${themeVideoBase}/soil.mp4`,
   water: `${themeVideoBase}/water.mp4`,
   bamboo: `${themeVideoBase}/bamboo.mp4`,
   reed: `${themeVideoBase}/reed.mp4`,
   bird: `${themeVideoBase}/bird.mp4`,
+  /** Leaf object keeps the original leaf clip — never reed. */
+  leaf: `${landingVideoBase}/leaf-bg.mp4`,
 }
 
 /** @type {Set<HTMLVideoElement>} */

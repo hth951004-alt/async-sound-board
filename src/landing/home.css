@@ -31,6 +31,7 @@
 
 .home-theme-bg--leaf,
 .home-theme-bg--bamboo,
+.home-theme-bg--reed,
 .home-theme-bg--stone {
   /* Crop side letterboxing / black bars */
   object-position: center center;
@@ -41,6 +42,7 @@
 .home-viewport.is-whale .home-theme-bg--whale,
 .home-viewport.is-leaf .home-theme-bg--leaf,
 .home-viewport.is-bamboo .home-theme-bg--bamboo,
+.home-viewport.is-reed .home-theme-bg--reed,
 .home-viewport.is-stone .home-theme-bg--stone,
 .home-viewport.is-wave .home-theme-bg--wave {
   opacity: 1;
@@ -61,6 +63,7 @@
 .home-viewport.is-whale .home-theme-dim,
 .home-viewport.is-leaf .home-theme-dim,
 .home-viewport.is-bamboo .home-theme-dim,
+.home-viewport.is-reed .home-theme-dim,
 .home-viewport.is-stone .home-theme-dim,
 .home-viewport.is-wave .home-theme-dim {
   opacity: 1;
@@ -84,6 +87,7 @@
 .home-viewport.is-whale .home-stage,
 .home-viewport.is-leaf .home-stage,
 .home-viewport.is-bamboo .home-stage,
+.home-viewport.is-reed .home-stage,
 .home-viewport.is-stone .home-stage,
 .home-viewport.is-wave .home-stage {
   background: transparent;
@@ -95,6 +99,8 @@
 .home-viewport.is-leaf .home-axis,
 .home-viewport.is-bamboo .home-dot-grid,
 .home-viewport.is-bamboo .home-axis,
+.home-viewport.is-reed .home-dot-grid,
+.home-viewport.is-reed .home-axis,
 .home-viewport.is-stone .home-dot-grid,
 .home-viewport.is-stone .home-axis,
 .home-viewport.is-wave .home-dot-grid,
@@ -239,6 +245,7 @@
 .home-viewport.is-whale .home-shape--pink,
 .home-viewport.is-leaf .home-shape--green,
 .home-viewport.is-bamboo .home-shape--green,
+.home-viewport.is-reed .home-shape--green,
 .home-viewport.is-stone .home-shape--brown,
 .home-viewport.is-wave .home-shape--blue {
   filter: saturate(1.08) brightness(1.12);
@@ -264,6 +271,10 @@
 .home-viewport.is-bamboo .home-circle:not(.home-shape--green),
 .home-viewport.is-bamboo .home-grad:not(.home-shape--green),
 .home-viewport.is-bamboo .home-blob:not(.home-shape--green),
+.home-viewport.is-reed .home-tri:not(.home-shape--green),
+.home-viewport.is-reed .home-circle:not(.home-shape--green),
+.home-viewport.is-reed .home-grad:not(.home-shape--green),
+.home-viewport.is-reed .home-blob:not(.home-shape--green),
 .home-viewport.is-stone .home-tri:not(.home-shape--brown),
 .home-viewport.is-stone .home-circle:not(.home-shape--brown),
 .home-viewport.is-stone .home-grad:not(.home-shape--brown),
