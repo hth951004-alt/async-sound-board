@@ -331,22 +331,28 @@
   border-radius: 50%;
 }
 
-/* Shared intro center — CREATE / YOUR OWN / SOUNDSCAPE / ASYNC share one spot. */
-.home-intro-phrase,
-.home-wordmark {
+/* True viewport center for CREATE / YOUR OWN / SOUNDSCAPE / ASYNC. */
+.home-intro-anchor {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-/* Opening chunks — hard cuts, slightly larger than ASYNC logo. */
-.home-intro-phrase {
+  inset: 0;
   z-index: 70;
   display: grid;
   place-items: center;
-  width: min(1600px, 94%);
-  height: calc(108.93px * 2.55 * 1.12);
+  pointer-events: none;
+}
+
+.home-intro-phrase,
+.home-wordmark {
+  grid-area: 1 / 1;
+  position: relative;
+  margin: 0;
+}
+
+/* Opening chunks — hard color cuts + rise, slightly larger than ASYNC logo. */
+.home-intro-phrase {
+  display: grid;
+  place-items: center;
+  width: min(1600px, 94vw);
   margin: 0;
   pointer-events: none;
   font-family: 'Google Sans Flex', 'Instrument Sans', 'Manrope', sans-serif;
@@ -366,6 +372,7 @@
   visibility: hidden;
   opacity: 0;
   white-space: nowrap;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -398,17 +405,26 @@
 }
 
 .home-wordmark {
-  width: 459.548px;
-  height: 108.93px;
+  width: calc(459.548px * 2.55);
+  height: calc(108.93px * 2.55);
   pointer-events: none;
   z-index: 50;
   overflow: visible;
 }
 
-.home-wordmark-scale {
+.home-wordmark-rise {
   position: absolute;
   inset: 0;
-  transform: scale(2.55);
+  will-change: transform;
+}
+
+.home-wordmark-scale {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 459.548px;
+  height: 108.93px;
+  transform: translate(-50%, -50%) scale(2.55);
   transform-origin: center center;
   will-change: transform;
 }
