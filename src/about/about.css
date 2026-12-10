@@ -767,11 +767,11 @@ html.about-route #root {
   line-height: 1.45;
 }
 
-/* KR — card 01 OFF LIMITS for gap-widening; restore b0f93a8 top
-   so Sound On does not overlap KR (90.3% pushed into the button). */
+/* Card 01 layout locked to 5c5b62b / b0f93a8 (gap experiments reverted).
+   CDN cache-bust 2026-12-10T18:42+09 — do not raise KR top again. */
 .sec01-kr {
   left: 34.25%;
-  top: 81.9%; /* pre-b3bb7cb / pre-ebaaa90 */
+  top: 81.9%;
   width: 36.979%; /* 710 / 1920 */
   z-index: 2;
   padding: 0;
