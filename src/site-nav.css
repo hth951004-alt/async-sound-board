@@ -85,6 +85,45 @@
   z-index: 2;
 }
 
+/* Per-route hover accents — ASYNC pink, About orange, Product green, Experience blue.
+   Shop stays a mild neutral lift. Active page keeps black. */
+@media (hover: hover) and (pointer: fine) {
+  .site-pill--brand:hover:not(.is-active) {
+    background: #f4a0c0;
+    border-color: #f4a0c0;
+    color: #fff;
+  }
+
+  .site-pill--brand:hover:not(.is-active) img {
+    /* Black wordmark → white on pink fill */
+    filter: brightness(0) invert(1);
+  }
+
+  .site-pill--about:hover:not(.is-active) {
+    background: #f4a06a;
+    border-color: #f4a06a;
+    color: #fff;
+  }
+
+  .site-pill--product:hover:not(.is-active) {
+    background: #7ed9a8;
+    border-color: #7ed9a8;
+    color: #fff;
+  }
+
+  .site-pill--experience:hover:not(.is-active) {
+    background: #7eb8f0;
+    border-color: #7eb8f0;
+    color: #fff;
+  }
+
+  .site-pill--shop:hover:not(.is-active) {
+    background: #ececec;
+    border-color: #111;
+    color: #111;
+  }
+}
+
 .site-sound-on {
   position: absolute;
   left: 50%;
