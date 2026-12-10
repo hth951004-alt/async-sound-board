@@ -85,7 +85,7 @@
   z-index: 2;
 }
 
-/* Per-route hover: black text + border; fill = solid brand → white.
+/* Per-route hover: no fill change — border + text/logo color only.
    ASYNC pink, About orange, Product green, Experience blue, Shop purple.
    Active page keeps black fill. */
 @media (hover: hover) and (pointer: fine) {
@@ -94,33 +94,38 @@
   .site-pill--product:hover:not(.is-active),
   .site-pill--experience:hover:not(.is-active),
   .site-pill--shop:hover:not(.is-active) {
-    color: #111;
-    border-color: #111;
-  }
-
-  .site-pill--brand:hover:not(.is-active) img {
-    /* Keep black wordmark on light gradient fill */
-    filter: drop-shadow(0 0 0.35px currentColor);
+    background: #fafafa;
   }
 
   .site-pill--brand:hover:not(.is-active) {
-    background: linear-gradient(180deg, #f4a0c0 0%, #ffffff 100%);
+    color: #f4a0c0;
+    border-color: #f4a0c0;
+  }
+
+  /* Recolor black wordmark → pink (no fill behind it) */
+  .site-pill--brand:hover:not(.is-active) img {
+    filter: brightness(0) saturate(100%) invert(72%) sepia(28%) saturate(1200%)
+      hue-rotate(298deg) brightness(1.02);
   }
 
   .site-pill--about:hover:not(.is-active) {
-    background: linear-gradient(180deg, #f4a06a 0%, #ffffff 100%);
+    color: #f4a06a;
+    border-color: #f4a06a;
   }
 
   .site-pill--product:hover:not(.is-active) {
-    background: linear-gradient(180deg, #7ed9a8 0%, #ffffff 100%);
+    color: #3cae6e;
+    border-color: #3cae6e;
   }
 
   .site-pill--experience:hover:not(.is-active) {
-    background: linear-gradient(180deg, #7eb8f0 0%, #ffffff 100%);
+    color: #4a9ee0;
+    border-color: #4a9ee0;
   }
 
   .site-pill--shop:hover:not(.is-active) {
-    background: linear-gradient(180deg, #c4a8f0 0%, #ffffff 100%);
+    color: #9b7ad4;
+    border-color: #9b7ad4;
   }
 }
 
