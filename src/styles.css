@@ -39,6 +39,24 @@ a {
   font: inherit;
 }
 
+@property --exp-bg-a {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #cae6ea;
+}
+
+@property --exp-bg-b {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #fdf0ff;
+}
+
+@property --exp-bg-c {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #f7efe6;
+}
+
 .experience-page {
   position: relative;
   display: flex;
@@ -47,7 +65,19 @@ a {
   height: 100%;
   min-height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #cae6ea 0%, #fdf0ff 43.75%, #f7efe6 100%);
+  --exp-bg-a: #cae6ea;
+  --exp-bg-b: #fdf0ff;
+  --exp-bg-c: #f7efe6;
+  background: linear-gradient(
+    180deg,
+    var(--exp-bg-a) 0%,
+    var(--exp-bg-b) 43.75%,
+    var(--exp-bg-c) 100%
+  );
+  transition:
+    --exp-bg-a 560ms ease,
+    --exp-bg-b 560ms ease,
+    --exp-bg-c 560ms ease;
 }
 
 .experience-bg {

@@ -11,6 +11,7 @@ import {
   syncChipAudio,
   unlockChipAudio,
 } from './chipAudio.js'
+import { DEFAULT_EXP_STOPS, experienceStopsFromSources } from './chipBgColors.js'
 import './landing/home.css'
 import './site-nav.css'
 
@@ -374,6 +375,14 @@ export default function App() {
   const selectedChip = FEATURED_CHIPS.find((chip) => chip.id === selectedChipId) ?? null
   const railChips = useMemo(() => [...FEATURED_CHIPS, ...FEATURED_CHIPS], [])
 
+  const experienceBgStops = useMemo(() => {
+    const sources = placements
+      .filter((item) => !item.exiting)
+      .map((item) => FEATURED_CHIPS.find((chip) => chip.id === item.chipId)?.source)
+      .filter(Boolean)
+    return experienceStopsFromSources(sources) ?? DEFAULT_EXP_STOPS
+  }, [placements])
+
   useEffect(() => {
     let cancelled = false
     ;(async () => {
@@ -453,7 +462,14 @@ export default function App() {
   }
 
   return (
-    <main className="experience-page">
+    <main
+      className="experience-page"
+      style={{
+        '--exp-bg-a': experienceBgStops.a,
+        '--exp-bg-b': experienceBgStops.b,
+        '--exp-bg-c': experienceBgStops.c,
+      }}
+    >
       <div className="experience-bg" aria-hidden />
 
       <SiteNav active="experience" />
