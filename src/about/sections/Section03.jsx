@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import { StackSection } from "../StackSection";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
-import { Parallax } from "../Parallax";
 import { useScrollStep } from "../useCardRise";
 
 // Figma 2430:3537 / 2440:3603–3612 — 22px markers on image 1996
@@ -151,13 +150,18 @@ export function Section03() {
               isActive ? " is-active" : ""
             }`}
           >
-            <Parallax range={36} className="relative h-full w-full overflow-hidden">
+            <Reveal
+              delay={0.06}
+              y={28}
+              duration={0.95}
+              className="relative h-full w-full overflow-hidden"
+            >
               <FillImage
                 src="/assets/image-1996.webp"
                 alt="자연 속 사운드 레코딩"
                 className="object-cover"
               />
-            </Parallax>
+            </Reveal>
 
             <div className="sec03-squares" aria-hidden="true">
               {SQUARES.map((sq, i) => (
@@ -191,15 +195,18 @@ export function Section03() {
             </div>
           </div>
 
-          <div className="band__el sec03-water relative overflow-hidden">
-            <Parallax range={24} className="relative h-full w-full overflow-hidden">
-              <FillImage
-                src="/assets/rectangle-326.webp"
-                alt="숲의 질감"
-                className="object-cover"
-              />
-            </Parallax>
-          </div>
+          <Reveal
+            delay={0.12}
+            y={26}
+            duration={0.9}
+            className="band__el sec03-water relative overflow-hidden"
+          >
+            <FillImage
+              src="/assets/rectangle-326.webp"
+              alt="숲의 질감"
+              className="object-cover"
+            />
+          </Reveal>
 
           <Reveal delay={0.2} y={0} className="band__el band__el--r sec03-quote">
             <p className="band-quote font-light text-[#5b5a57]">

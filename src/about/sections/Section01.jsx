@@ -3,7 +3,6 @@ import { FillVideo } from "../FillVideo";
 import { StackSection } from "../StackSection";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
-import { Parallax } from "../Parallax";
 
 // Figma 2430:3537 — landscape x=43.92, portrait x=1217.91, name bridge.
 // EN + KR are independent absolute boxes (not a flush .copy column) so
@@ -20,22 +19,32 @@ export function Section01() {
         />
 
         <div className="band-body">
-          <Parallax range={28} className="band__el sec01-bucket relative overflow-hidden">
+          <Reveal
+            delay={0.05}
+            y={28}
+            duration={0.95}
+            className="band__el sec01-bucket relative overflow-hidden"
+          >
             <FillVideo
               src="/assets/sec01-rain.mp4"
               aria-label="자연의 사운드 오브제"
               className="object-cover"
             />
-          </Parallax>
+          </Reveal>
 
-          <Parallax range={40} className="band__el band__el--r sec01-portrait relative overflow-hidden">
+          <Reveal
+            delay={0.14}
+            y={32}
+            duration={1}
+            className="band__el band__el--r sec01-portrait relative overflow-hidden"
+          >
             <FillImage
               src="/assets/image-697.webp"
               alt="Ryuichi Sakamoto"
               className="object-cover"
               priority
             />
-          </Parallax>
+          </Reveal>
 
           <Reveal delay={0.1} y={0} className="band__el sec01-name">
             <h3 className="name-heading font-medium text-[#111111]">

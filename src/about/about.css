@@ -12,6 +12,7 @@
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
   --sec01-layout-rev: "peek-translucent-pastel-hero-2125";
+  --about-media-reveal-rev: "fade-rise-cards-01-03";
   /* Transparent so the fixed light-gray dot grid shows through */
   background: transparent;
   color: var(--foreground);

@@ -3,7 +3,6 @@ import { FillVideo } from "../FillVideo";
 import { StackSection } from "../StackSection";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
-import { Parallax } from "../Parallax";
 
 // Figma 2430:3537 (Natural Rhythms) — whale left; wave + leaf top-right;
 // EN/KR independent absolute boxes (KR further left than EN).
@@ -19,32 +18,47 @@ export function Section02() {
         />
 
         <div className="band-body">
-          <Parallax range={32} className="band__el sec02-whale relative overflow-hidden">
+          <Reveal
+            delay={0.05}
+            y={28}
+            duration={0.95}
+            className="band__el sec02-whale relative overflow-hidden"
+          >
             <FillVideo
               src="/images/sec02-whale.mp4"
               aria-label="바다와 고래, 눈 덮인 산"
               className="object-cover"
             />
-          </Parallax>
+          </Reveal>
 
           {/* Figma crop: source wider than box; right edge flush */}
-          <div className="band__el band__el--r sec02-wave relative overflow-hidden">
+          <Reveal
+            delay={0.12}
+            y={24}
+            duration={0.9}
+            className="band__el band__el--r sec02-wave relative overflow-hidden"
+          >
             <FillImage
               src="/images/sec02-wave.png"
               alt="파도"
               className="object-cover"
               style={{ objectPosition: "100% 50%" }}
             />
-          </div>
+          </Reveal>
 
-          <div className="band__el band__el--r sec02-leaf relative overflow-hidden">
+          <Reveal
+            delay={0.18}
+            y={26}
+            duration={0.95}
+            className="band__el band__el--r sec02-leaf relative overflow-hidden"
+          >
             <FillImage
               src="/images/sec02-leaf.png"
               alt="연잎"
               className="object-cover"
               style={{ objectPosition: "50% 40%" }}
             />
-          </div>
+          </Reveal>
 
           <Reveal delay={0.15} y={0} className="band__el sec02-en">
             <p className="band-body-en text-[#111111]">
