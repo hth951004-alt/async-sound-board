@@ -43,17 +43,17 @@ const MAGNET_SMOOTH = 3.2
  * 1) ASYNC logo beat (large) — phrase clears into the logo
  * 2) Logo begins shrinking; shapes join mid-shrink
  */
-const INTRO_PHRASE_TOKENS = ['Create', 'Your Own', 'Soundscape']
+const INTRO_PHRASE_TOKENS = ['CREATE', 'YOUR OWN', 'SOUNDSCAPE']
 /** One chunk on screen at a time, then ASYNC logo (4th beat). */
-const INTRO_WORD_STAGGER_MS = 780
-const INTRO_WORD_IN_MS = 360
-const INTRO_WORD_OUT_MS = 420
-const INTRO_PHRASE_OUT_MS = 480
+const INTRO_WORD_STAGGER_MS = 920
+const INTRO_WORD_IN_MS = 520
+const INTRO_WORD_OUT_MS = 580
+const INTRO_PHRASE_OUT_MS = 640
 const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
-const INTRO_LOGO_REVEAL_MS = 520
-const INTRO_LOGO_SOLO_MS = 560
+const INTRO_LOGO_REVEAL_MS = 680
+const INTRO_LOGO_SOLO_MS = 640
 const INTRO_PHRASE_FONT_PX = 106.628 * 2.55 * 0.92
 const INTRO_PHRASE_FONT = `400 ${INTRO_PHRASE_FONT_PX}px "Google Sans Flex", "Instrument Sans", Manrope, sans-serif`
 const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
@@ -442,6 +442,8 @@ export default function HomePage() {
     const easeOutCubic = (t) => 1 - (1 - t) ** 3
     const easeInOutCubic = (t) =>
       t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+    /** Soft in/out for phrase pixel assemble & dissolve. */
+    const easeSoft = (t) => t * t * t * (t * (t * 6 - 15) + 10)
 
     const introProgress = (now, delayMs, durationMs, ease = easeOutCubic) => {
       if (reduceMotion) return 1
@@ -492,13 +494,13 @@ export default function HomePage() {
         const canvas = phraseCanvasRefs.current[i]
         const src = phraseRasterRef.current[i]
         if (!canvas || !src) continue
-        const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS)
+        const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS, easeSoft)
         const leaveAt =
           i === INTRO_PHRASE_TOKENS.length - 1
             ? INTRO_PHRASE_CLEAR_AT
             : (i + 1) * INTRO_WORD_STAGGER_MS
         const outMs = i === INTRO_PHRASE_TOKENS.length - 1 ? INTRO_PHRASE_OUT_MS : INTRO_WORD_OUT_MS
-        const outT = introProgress(now, leaveAt, outMs, easeInOutCubic)
+        const outT = introProgress(now, leaveAt, outMs, easeSoft)
         const active = inT > 0.01 && outT < 0.995
         if (active) phraseAnyVisible = true
         canvas.style.visibility = active ? 'visible' : 'hidden'

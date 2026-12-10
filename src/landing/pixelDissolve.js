@@ -4,24 +4,24 @@ export function hash2(x, y, seed = 0) {
   return n - Math.floor(n)
 }
 
-/** 알록달록 chip-pixel palette for assemble/dissolve blocks. */
+/** Soft pastel palette for assemble/dissolve blocks (low saturation). */
 export const DISSOLVE_PALETTE = [
-  [65, 248, 154],
-  [130, 133, 252],
-  [247, 180, 202],
-  [230, 252, 90],
-  [55, 254, 196],
-  [79, 69, 255],
-  [54, 205, 255],
-  [249, 141, 91],
-  [194, 183, 250],
-  [239, 25, 109],
-  [39, 186, 248],
-  [244, 124, 166],
-  [247, 121, 56],
-  [161, 239, 210],
-  [236, 254, 127],
-  [70, 250, 203],
+  [186, 228, 214], // mint
+  [206, 208, 236], // lavender
+  [240, 214, 224], // blush
+  [230, 236, 196], // butter lime
+  [188, 230, 224], // aqua
+  [214, 210, 242], // periwinkle
+  [198, 222, 238], // sky
+  [242, 216, 200], // peach
+  [224, 218, 236], // lilac mist
+  [236, 204, 218], // rose
+  [204, 232, 220], // seafoam
+  [232, 222, 210], // sand
+  [216, 226, 242], // powder blue
+  [228, 236, 210], // pale celery
+  [238, 212, 206], // apricot
+  [210, 218, 232], // cool gray-blue
 ]
 
 function parsePalette(colors) {
@@ -65,10 +65,11 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
     return
   }
 
-  const block = Math.max(2, Math.round(2 + pixelAmt * 28))
-  const scatter = dissolve * dissolve * Math.min(cw, ch) * 0.22
-  // Stay colorful while chunky; ease toward source ink only as it sharpens.
-  const colorAmt = Math.min(1, Math.max(dissolve * 1.15, pixelAmt * 1.35))
+  // Gentler block growth + softer scatter for smoother motion.
+  const block = Math.max(2, Math.round(2 + pixelAmt * pixelAmt * 22))
+  const scatter = dissolve * dissolve * Math.min(cw, ch) * 0.11
+  // Pastels stay present while chunky; ease toward ink as it sharpens.
+  const colorAmt = Math.min(1, Math.max(dissolve * 0.95, pixelAmt * 1.1))
 
   // Sample via temp draw if we need getImageData from HTMLCanvasElement only
   let srcCanvas = source
