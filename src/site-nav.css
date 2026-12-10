@@ -1,4 +1,4 @@
-/* SiteNav — Figma 2059:8016 / Group 290 (511.76×36 @ top ~36) */
+/* SiteNav — Figma 2430:3548 (Frame 328) */
 .site-nav {
   position: absolute;
   left: 50%;
@@ -24,7 +24,7 @@
   height: 35px;
   padding: 4px 21px 3px 20px;
   border-radius: 50px;
-  border: 0.5px solid #000;
+  border: 0.5px solid #111;
   background: #fafafa;
   color: #111;
   font-family: inherit;
@@ -36,21 +36,18 @@
   text-transform: capitalize;
   white-space: nowrap;
   box-sizing: border-box;
-  /* Seamless segmented bar — Figma pills abut / slight overlap */
-  margin-left: -0.5px;
-}
-
-.site-pill:first-child {
-  margin-left: 0;
+  /* Separate capsules (Figma 2430:3548) — no negative-margin merge */
+  margin: 0;
 }
 
 .site-pill--brand {
   width: 93px;
   height: 35px;
   padding: 0;
-  /* Figma Group 290 Frame 260 — same 0.5px stroke as sibling pills */
-  border: 0.5px solid #000;
-  background: #fafafa;
+  /* Always black wordmark pill — Figma 2430:3549 */
+  border: 0;
+  background: #111;
+  color: #fff;
   z-index: 1;
 }
 
@@ -58,13 +55,11 @@
   width: 55.717px;
   height: 13.207px;
   display: block;
-  /* Logo SVG stroke 0.39 (subtle thicken vs original 0.15) */
   filter: none;
 }
 
 .site-pill--about {
   width: 96px;
-  height: 36px;
 }
 
 .site-pill--product {
@@ -79,20 +74,21 @@
   width: 84px;
 }
 
-.site-pill.is-active {
-  background: #000;
+/* Active page pill — black fill, white type (brand stays black) */
+.site-pill.is-active:not(.site-pill--brand) {
+  background: #111;
   color: #fff;
-  border-color: #000;
+  border-color: #111;
   z-index: 2;
 }
 
 .site-pill--brand.is-active {
-  background: #000;
+  background: #111;
+  border: 0;
 }
 
 .site-pill--brand.is-active img {
-  /* Black logo → white on active black pill */
-  filter: invert(1);
+  filter: none;
 }
 
 /* Shared Sound On — home stage absolute; fitted pages get position via inline style */

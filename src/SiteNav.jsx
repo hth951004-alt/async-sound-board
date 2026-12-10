@@ -8,7 +8,8 @@ import { TransitionLink } from './loading/PageTransition.jsx'
 import SoundOnButton from './SoundOnButton.jsx'
 import './site-nav.css'
 
-const NAV_ASYNC = `${import.meta.env.BASE_URL}product/nav-async.svg`
+/** Figma 2430:3551 — white wordmark for always-black brand pill */
+const NAV_ASYNC = `${import.meta.env.BASE_URL}nav/async-wordmark-white.svg`
 
 /** Same 16:9 frame the home stage uses — source of truth for nav size + position. */
 const FRAME_W = 1920
