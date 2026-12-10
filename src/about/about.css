@@ -767,10 +767,11 @@ html.about-route #root {
   line-height: 1.45;
 }
 
-/* KR — same right shift; larger EN→KR gap (~56px vs Figma 30px) */
+/* KR — card 01 OFF LIMITS for gap-widening; restore b0f93a8 top
+   so Sound On does not overlap KR (90.3% pushed into the button). */
 .sec01-kr {
-  left: 34.25%; /* was 30.20% — +~4% with EN */
-  top: 90.3%; /* 2× prior gap under EN (~148px @ 1920) */
+  left: 34.25%;
+  top: 81.9%; /* pre-b3bb7cb / pre-ebaaa90 */
   width: 36.979%; /* 710 / 1920 */
   z-index: 2;
   padding: 0;
@@ -835,7 +836,7 @@ html.about-route #root {
 
 .sec02-kr {
   left: 51.252%; /* 984.03 / 1920 — left of EN */
-  top: 81.3%; /* was 78.78% — ~56px under EN (match card 01 gap) */
+  top: 86.6%; /* 2× prior gap under EN (~114px @ 1920) */
   width: 40.938%; /* 786 / 1920 */
   z-index: 2;
   padding: 0;
