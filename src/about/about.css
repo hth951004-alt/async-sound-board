@@ -743,9 +743,9 @@ html.about-route #root {
   line-height: 1.15;
 }
 
-/* EN 2430:3546 — right edge ~67.1% crosses into portrait → z-index:2 */
+/* EN — nudged right of Figma; overlaps landscape → portrait gap */
 .sec01-en {
-  left: 26.454%; /* 507.921875 / 1920 */
+  left: 30.5%; /* was 26.45% — shift right */
   top: 65.936%; /* 712.113 / 1080 */
   width: 40.675%; /* 780.953 / 1920 */
   z-index: 2;
@@ -757,10 +757,10 @@ html.about-route #root {
   line-height: 1.45;
 }
 
-/* KR 2430:3547 — indented vs EN; independent top; overlaps portrait */
+/* KR — same right shift; larger EN→KR gap (~56px vs Figma 30px) */
 .sec01-kr {
-  left: 30.196%; /* 579.765625 / 1920 */
-  top: 79.455%; /* 858.113 / 1080 */
+  left: 34.25%; /* was 30.20% — +~4% with EN */
+  top: 81.9%; /* was 79.46% — more air under EN */
   width: 36.979%; /* 710 / 1920 */
   z-index: 2;
   padding: 0;
