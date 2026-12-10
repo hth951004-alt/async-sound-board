@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "peek-hit-solid-tint-2104";
+  --sec01-layout-rev: "restore-risen-frost-2109";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -325,9 +325,20 @@ html.about-route #root {
     -webkit-backdrop-filter 0.35s ease;
 }
 
-/* Soft frosted stack: ONLY the front risen glass blurs lower cards so
-   their tints/photos mix through (~20px). Peeking / covered cards do
-   not each run their own backdrop-filter (that stacked into harsh mud). */
+/* Risen cards leave flat peek tint — restore translucent gradient so
+   backdrop-filter can mix colors from layers underneath. */
+.stack-card--risen > .stack-card__bg {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tint), var(--bg-alpha)) 0%,
+    rgba(255, 255, 255, var(--bg-alpha)) 100%
+  );
+}
+
+/* Soft frosted stack (955150a): front risen glass blurs lower cards
+   (~20px). Use :not(.covered) from scroll step — IO __bg--visible alone
+   failed because every inset:0 card looked "visible". */
+.stack-card--risen:not(.stack-card--covered) > .stack-card__bg,
 .stack-card--risen > .stack-card__bg--visible {
   --bg-alpha: 0.7;
   box-shadow: none;

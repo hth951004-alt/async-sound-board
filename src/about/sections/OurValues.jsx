@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SectionHeading } from "../SectionHeading";
 import { Reveal } from "../Reveal";
-import { useActiveCardIndex, useRegisterCardVisibility } from "../CardStackContext";
+import { useRegisterCardVisibility } from "../CardStackContext";
 import { focusStackCard, useCardRise, useScrollStep } from "../useCardRise";
 import { TriangleOne, TriangleTwo, TriangleThree } from "../TriangleSVG";
 
@@ -107,7 +107,6 @@ export function OurValues() {
   // See StackSection: only the truly front-most card (highest currently-
   // visible index) gets the backdrop-filter, not every card whose peek
   // sliver happens to be on screen.
-  const isActive = useActiveCardIndex() === 3;
   // This card's OWN sub-card (Observe/Translate/Compose) index, 0–2 — the
   // protected step-transition state, untouched below. Named distinctly
   // from outerStep (next) so the two can never be confused.
@@ -117,7 +116,9 @@ export function OurValues() {
   // same way StackSection gates 01–03's own body content.
   const outerStep = useScrollStep();
   const risen = outerStep >= 4;
-  const covered = risen && !isActive;
+  // Scroll-step front (same as StackSection) — not IO activeIndex.
+  const covered = risen && outerStep > 4;
+  const isFront = risen && !covered;
   const peeking = !risen;
 
   // One ref per sub-card, both read and written imperatively by the
@@ -280,7 +281,7 @@ export function OurValues() {
       }
     >
       <div
-        className={`stack-card__bg${isActive ? " stack-card__bg--visible" : ""}`}
+        className={`stack-card__bg${isFront ? " stack-card__bg--visible" : ""}`}
         aria-hidden="true"
       />
       <div className="stack-card__inner">

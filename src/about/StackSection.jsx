@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef } from "react";
-import { useActiveCardIndex, useRegisterCardVisibility } from "./CardStackContext";
+import { useRegisterCardVisibility } from "./CardStackContext";
 import { focusStackCard, useCardRise, useScrollStep } from "./useCardRise";
 
 function setRef(ref, node) {
@@ -18,11 +18,6 @@ export const StackSection = forwardRef(
   function StackSection({ children, tint, id, index }, forwardedRef) {
     const cardRef = useRef(null);
     const markVisible = useRegisterCardVisibility();
-    // Peeking bands mean several cards are geometrically on screen at once
-    // (a thin sliver each) — isActive singles out the one actually on top
-    // (the highest currently-visible index; see CardStackContext), so only
-    // IT pays for backdrop-filter instead of every peeking card at once.
-    const isActive = useActiveCardIndex() === index;
     const step = useScrollStep();
     // Has this card risen (fully, at least once)? Until then, its body
     // (everything but the number/title header) stays visibility:hidden —
@@ -30,9 +25,12 @@ export const StackSection = forwardRef(
     // can never show a stray image or paragraph no matter how the
     // backgrounds layer, only ever the header itself.
     const risen = step >= index + 1;
-    // Risen but no longer front — a later card sits over it. Drives soft
-    // frost mix (blur on covered content; front glass samples tints).
-    const covered = risen && !isActive;
+    // Front glass from scroll step (not IntersectionObserver): every card
+    // is inset:0 in the sticky stage, so IO always saw all four and only
+    // card 04 got __bg--visible / frost. step > index+1 ⇒ a later card
+    // covers this one; risen && !covered ⇒ this band is the front frost.
+    const covered = risen && step > index + 1;
+    const isFront = risen && !covered;
     const peeking = !risen;
 
     useCardRise(cardRef, index + 1, index);
@@ -88,7 +86,7 @@ export const StackSection = forwardRef(
         }
       >
         <div
-          className={`stack-card__bg${isActive ? " stack-card__bg--visible" : ""}`}
+          className={`stack-card__bg${isFront ? " stack-card__bg--visible" : ""}`}
           aria-hidden="true"
         />
         <div className="stack-card__inner">{children}</div>
