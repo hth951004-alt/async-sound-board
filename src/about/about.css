@@ -7,7 +7,7 @@
   --foreground: #111111;
   --muted: #868686;
   --muted-2: #5b5a57;
-  --font-display: "Manrope", sans-serif;
+  --font-display: "Google Sans Flex", "Manrope", sans-serif;
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   background: var(--background);
@@ -25,8 +25,8 @@
   --color-foreground: #111111;
   --color-muted: #868686;
   --color-muted-2: #5b5a57;
-  --font-sans: "Manrope", "Pretendard", Pretendard, sans-serif;
-  --font-kr: "Pretendard", Pretendard, "Manrope", sans-serif;
+  --font-sans: "Google Sans Flex", "Manrope", "Pretendard", Pretendard, sans-serif;
+  --font-kr: "Pretendard", Pretendard, "Google Sans Flex", "Manrope", sans-serif;
 }
 
 /* Document scroll + snap only while About is mounted (see AboutPage). */
@@ -510,18 +510,16 @@ html.about-route #root {
   visibility: visible;
 }
 
-/* Section number/title size, converted off the real Figma measurement
-   (96px at the 1920px reference) into vw so it scales with viewport
-   width, clamped so it never drops below a readable floor or climbs past
-   its literal 1920px value. */
-/* 110px at the 1920px reference — the one size every section's own
-   number/title shares (see .sec01-num/.sec01-ttl etc. for literal left/
-   right/top only; this is the only font-size rule they get). */
+/* Band 01–04 number/title — Figma 2025:2957 first view: 96px Regular,
+   tracking -5%, Google Sans Flex (same large type as hero title). */
 .band-heading {
-  font-size: clamp(1.75rem, 5.73vw, 6.875rem);
+  font-family: "Google Sans Flex", "Manrope", sans-serif;
+  font-size: clamp(2.4rem, 5vw, 6rem); /* 96px @ 1920 */
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
   line-height: 1;
-  letter-spacing: -0.03em;
-  font-weight: 300;
+  letter-spacing: -0.05em;
 }
 
 /* Wraps each section's number+title pair (see SectionHeading.tsx).
@@ -603,15 +601,17 @@ html.about-route #root {
   opacity: 0.72;
 }
 
-/* Main-section body copy (hero, 01–04's intro) — one unified size for
-   EN and KR alike, 16px at the 1920px reference, same 1.75 line-height
-   both: no section, and no language within a section, gets its own
-   value. Full-opacity (Figma has no dimming on these; color comes from
-   whatever text-color class the element itself carries). */
+/* First-view small type (Our Values blurbs + section intros) — Figma
+   2025:2957: 20px Regular, tracking -3%, line-height 140%. */
 .band-body-en,
 .band-body-kr {
-  font-size: clamp(0.8rem, 0.83vw, 1rem);
-  line-height: 1.75;
+  font-family: "Google Sans Flex", "Manrope", "Pretendard", Pretendard, sans-serif;
+  font-size: clamp(0.875rem, 1.0417vw, 1.25rem); /* 20px @ 1920 */
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
+  letter-spacing: -0.03em;
+  line-height: 1.4;
 }
 
 /* "It All Begins with Sound" / "Three stages of creation" — light, not
@@ -665,12 +665,12 @@ html.about-route #root {
   margin: 0;
   color: #303e40;
   font-family: "Google Sans Flex", "Manrope", sans-serif;
-  font-weight: 500;
+  font-weight: 400; /* Regular — Figma 2025:2957 */
   font-size: clamp(2.4rem, 5vw, 6rem); /* 96px @ 1920 */
   font-style: normal;
   font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
-  letter-spacing: -0.05em; /* -4.8px @ 96 */
-  line-height: 1.4;
+  letter-spacing: -0.05em; /* -5% */
+  line-height: 1;
   text-transform: none;
   white-space: nowrap;
 }
@@ -688,25 +688,17 @@ html.about-route #root {
   width: 93.75%; /* 568.047 / 605.781 */
 }
 
-.hero-body-en {
+.hero-body-en,
+.hero-body-kr {
   margin: 0;
   color: #303e40;
-  font-family: "Google Sans Flex", "Manrope", sans-serif;
+  font-family: "Google Sans Flex", "Manrope", "Pretendard", Pretendard, sans-serif;
   font-weight: 400;
   font-size: clamp(0.875rem, 1.0417vw, 1.25rem); /* 20px @ 1920 */
   font-style: normal;
   font-variation-settings: "GRAD" 0, "ROND" 0, "wdth" 100;
-  letter-spacing: -0.03em; /* -0.6px @ 20 */
-  line-height: 1.4;
-}
-
-.hero-body-kr {
-  margin: 0;
-  color: #303e40;
-  font-size: clamp(0.8125rem, 0.9375vw, 1.125rem); /* 18px @ 1920 */
-  font-weight: 400;
-  letter-spacing: -0.03em; /* -0.54px @ 18 */
-  line-height: 1.5;
+  letter-spacing: -0.03em; /* -3% */
+  line-height: 1.4; /* 140% */
 }
 
 /* ---------------------------------------------------------------------- */
