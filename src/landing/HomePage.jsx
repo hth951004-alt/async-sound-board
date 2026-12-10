@@ -107,8 +107,7 @@ const SHAPES = [
   { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 1178.43, y: 291.62, front: true, inset: '-115.71%', blue: true },
   { kind: 'circle', src: 'ellipse18-blue.svg', size: 20.568, x: 793.13, y: 596.84, front: true, inset: '-115.71%', blue: true },
   { kind: 'circle', src: 'ellipse13.svg', size: 20.568, x: 714.75, y: 338, front: true, inset: '-115.71%', blue: true },
-  { kind: 'img', src: 'union8.svg', w: 67.396, h: 104.836, x: 964.73, y: 618, front: true, inset: '-29.82% -46.39%', blue: true },
-  // 9 water-drop — stacked circles (chip Water drop 001) → prior wave-bg.mp4
+  // 9 water-drop — single stacked-circles object (chip Water drop 001)
   { kind: 'img', src: 'union-wave-stack.svg', w: 67.4, h: 104.8, x: 930, y: 520, front: true, inset: '-29.8% -46.4%', blue: true, dropTrigger: true },
   { kind: 'circle', src: 'ellipse19.svg', size: 12, x: 775.13, y: 328, front: true, inset: '-198.33%', blue: true },
 ]
