@@ -6,58 +6,58 @@ export function hash2(x, y, seed = 0) {
 
 /**
  * Per-chunk families: 1 pink, 2 green, 3 orange/yellow, 4 blue.
- * High within-family contrast: near-white pastels vs rich deep saturations.
+ * Soft pastel overall — light variation within each family, no deep/dark tones.
  */
 export const DISSOLVE_PALETTE_PINK = [
   [255, 248, 252], // near-white blush
-  [255, 236, 245], // powder pink
-  [255, 220, 236], // light petal
-  [255, 200, 228], // soft cotton
-  [255, 70, 150], // hot pink
-  [240, 20, 110], // rich magenta
-  [200, 0, 85], // deep berry
-  [170, 0, 70], // wine
-  [255, 95, 165], // candy
-  [220, 10, 95], // crimson pink
+  [255, 240, 248], // powder
+  [255, 228, 240], // soft petal
+  [255, 214, 232], // cotton
+  [255, 200, 224], // light rose
+  [252, 188, 216], // soft candy
+  [248, 178, 210], // pastel pink
+  [255, 220, 236], // blush mid
+  [255, 208, 228], // petal mid
+  [250, 196, 220], // soft berry pastel
 ]
 
 export const DISSOLVE_PALETTE_GREEN = [
-  [240, 255, 245], // near-white mint
-  [220, 250, 230], // powder mint
-  [195, 245, 210], // light seafoam
-  [170, 240, 185], // soft leaf
-  [20, 200, 90], // vivid green
-  [0, 160, 70], // rich jade
-  [0, 120, 50], // deep forest
-  [0, 90, 40], // evergreen
-  [40, 210, 100], // neon mint
-  [10, 140, 60], // saturated green
+  [242, 255, 248], // near-white mint
+  [228, 252, 238], // powder mint
+  [210, 248, 226], // soft seafoam
+  [198, 244, 214], // light leaf
+  [186, 240, 204], // pastel jade
+  [174, 236, 196], // soft mint
+  [200, 246, 210], // pale lime
+  [216, 250, 224], // powder leaf
+  [190, 242, 208], // soft spring
+  [180, 238, 200], // pastel green
 ]
 
 export const DISSOLVE_PALETTE_WARM = [
-  [255, 252, 235], // near-white butter
-  [255, 245, 200], // powder yellow
-  [255, 235, 160], // light cream
-  [255, 225, 130], // soft gold
-  [255, 150, 30], // vivid amber
-  [255, 100, 10], // hot orange
-  [220, 70, 0], // deep orange
-  [180, 50, 0], // burnt
-  [255, 175, 40], // saturated gold
-  [235, 85, 0], // tangerine
+  [255, 252, 238], // near-white butter
+  [255, 248, 220], // powder cream
+  [255, 240, 200], // soft butter
+  [255, 232, 180], // light gold
+  [255, 224, 168], // pastel yellow
+  [255, 214, 158], // soft peach
+  [255, 226, 176], // cream mid
+  [255, 236, 190], // powder apricot
+  [255, 220, 170], // soft amber pastel
+  [255, 230, 184], // light peach
 ]
 
 export const DISSOLVE_PALETTE_BLUE = [
   [245, 250, 255], // near-white ice
-  [225, 240, 255], // powder ice
-  [200, 228, 255], // light sky
-  [175, 215, 255], // soft powder
-  [40, 140, 255], // vivid blue
-  [10, 100, 230], // rich azure
-  [0, 70, 190], // deep cobalt
-  [0, 45, 150], // navy
-  [50, 160, 255], // clear sky
-  [15, 90, 210], // saturated blue
+  [232, 244, 255], // powder ice
+  [218, 236, 255], // soft sky
+  [204, 228, 255], // light powder
+  [190, 220, 255], // pastel sky
+  [180, 214, 252], // soft periwinkle
+  [210, 232, 255], // pale azure
+  [222, 240, 255], // powder blue
+  [196, 224, 255], // soft cornflower pastel
+  [186, 218, 252], // light blue
 ]
 
 /** Mixed fallback (unused by phrase steps; kept for callers). */
@@ -129,11 +129,6 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
       ? 1
       : Math.pow(Math.max(0, colorHold) / 0.08, 1.05)
 
-  // Bias picks toward light OR deep poles (skip muddy mids) for readable contrast.
-  const half = Math.max(1, Math.floor(palette.length / 2))
-  const lightPole = palette.slice(0, half)
-  const deepPole = palette.slice(half)
-
   let srcCanvas = source
   if (!(source instanceof HTMLCanvasElement)) {
     const tmp = paintPixelDissolve._tmp || (paintPixelDissolve._tmp = document.createElement('canvas'))
@@ -179,9 +174,8 @@ export function paintPixelDissolve(ctx, source, sw, sh, opts = {}) {
       if (appear < 1 && noise > appear * appear * 0.92 + appear * 0.08) continue
       if (dissolve > 0 && noise < dissolve * dissolve * 0.85 + dissolve * 0.15) continue
 
-      const pole = hash2(x, y, seed + 19) < 0.5 ? lightPole : deepPole
-      const pick = Math.floor(hash2(x, y, seed + 23) * pole.length) % pole.length
-      const [pr, pg, pb] = pole[pick]
+      const pick = Math.floor(hash2(x, y, seed + 19) * palette.length) % palette.length
+      const [pr, pg, pb] = palette[pick]
       const ink = 40
       const r = Math.round(pr * colorAmt + ink * (1 - colorAmt))
       const g = Math.round(pg * colorAmt + ink * (1 - colorAmt))
