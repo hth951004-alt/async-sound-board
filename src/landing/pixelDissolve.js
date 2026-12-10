@@ -5,51 +5,59 @@ export function hash2(x, y, seed = 0) {
 }
 
 /**
- * Pastel-friendly but higher chroma — readable mid-crackle (not washed-out, not neon).
- * Per-phrase families: CREATE pink → YOUR OWN green → SOUNDSCAPE orange/yellow → ASYNC blue.
+ * Pastel-friendly, higher chroma — multiple shades per family (not one flat tone).
+ * CREATE pink → YOUR OWN green → SOUNDSCAPE orange/yellow → ASYNC blue.
  */
 export const DISSOLVE_PALETTE_PINK = [
-  [245, 125, 175], // blush
-  [245, 100, 160], // rose
-  [250, 140, 190], // soft pink
-  [235, 115, 165], // candy
+  [255, 210, 230], // pale blush
+  [255, 175, 210], // soft pink
+  [250, 140, 190], // mid pink
+  [245, 110, 170], // rose
+  [235, 85, 150], // deep rose
+  [220, 70, 135], // magenta pink
   [255, 155, 195], // cotton
-  [230, 95, 150], // deep blush
-  [248, 170, 200], // petal
-  [240, 130, 180], // flamingo
+  [248, 120, 175], // candy
+  [230, 95, 160], // berry
+  [255, 190, 215], // petal light
 ]
 
 export const DISSOLVE_PALETTE_GREEN = [
-  [72, 220, 170], // mint
-  [55, 215, 170], // seafoam
-  [90, 225, 150], // spring
-  [120, 210, 130], // leaf
-  [70, 200, 160], // jade
-  [145, 225, 115], // lime leaf
-  [55, 190, 140], // teal mint
-  [100, 230, 180], // aqua green
+  [200, 245, 210], // pale mint
+  [150, 235, 180], // light seafoam
+  [90, 225, 160], // mint
+  [55, 205, 145], // jade
+  [40, 180, 120], // deep jade
+  [120, 220, 100], // leaf
+  [170, 235, 90], // lime
+  [70, 195, 130], // forest mint
+  [100, 230, 190], // aqua green
+  [55, 160, 110], // deep green
 ]
 
 export const DISSOLVE_PALETTE_WARM = [
-  [250, 155, 105], // peach
-  [245, 175, 80], // amber
-  [255, 200, 90], // butter
-  [240, 140, 90], // apricot
-  [235, 190, 70], // gold
-  [255, 165, 115], // coral peach
-  [230, 160, 70], // mango
-  [250, 210, 100], // sun
+  [255, 235, 180], // pale butter
+  [255, 215, 120], // light yellow
+  [255, 195, 80], // gold
+  [250, 170, 70], // amber
+  [245, 145, 75], // apricot
+  [240, 120, 70], // tangerine
+  [230, 100, 60], // deep orange
+  [255, 185, 100], // peach gold
+  [250, 155, 90], // coral peach
+  [255, 220, 140], // cream yellow
 ]
 
 export const DISSOLVE_PALETTE_BLUE = [
-  [70, 185, 245], // sky
-  [100, 170, 245], // powder blue
-  [115, 165, 235], // cool blue
-  [80, 155, 240], // clear blue
-  [130, 190, 250], // ice
-  [90, 140, 230], // cornflower
-  [60, 175, 235], // aqua sky
-  [145, 175, 245], // soft periwinkle blue
+  [210, 230, 255], // pale ice
+  [160, 205, 250], // light sky
+  [110, 185, 245], // sky
+  [70, 160, 235], // clear blue
+  [50, 130, 220], // deep blue
+  [90, 145, 230], // cornflower
+  [130, 175, 245], // powder
+  [60, 175, 230], // aqua sky
+  [145, 165, 240], // periwinkle blue
+  [40, 110, 200], // cobalt
 ]
 
 /** Mixed fallback (unused by phrase steps; kept for callers). */

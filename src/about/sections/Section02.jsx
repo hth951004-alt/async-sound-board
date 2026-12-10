@@ -28,6 +28,7 @@ export function Section02() {
               src="/images/sec02-whale.mp4"
               aria-label="바다와 고래, 눈 덮인 산"
               className="object-cover"
+              cropScale={1.28}
             />
           </Reveal>
 

@@ -29,6 +29,7 @@ export function Section01() {
               src="/assets/sec01-rain.mp4"
               aria-label="자연의 사운드 오브제"
               className="object-cover"
+              cropScale={1.28}
             />
           </Reveal>
 
