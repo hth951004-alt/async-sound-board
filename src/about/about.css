@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "5c5b62b-20261210-1845";
+  --sec01-layout-rev: "card02-kr-82.5-20261210-1847";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -838,7 +838,7 @@ html.about-route #root {
 
 .sec02-kr {
   left: 51.252%; /* 984.03 / 1920 — left of EN */
-  top: 86.6%; /* 2× prior gap under EN (~114px @ 1920) */
+  top: 82.5%; /* card 02 only — narrower EN→KR gap (was 86.6%) */
   width: 40.938%; /* 786 / 1920 */
   z-index: 2;
   padding: 0;
