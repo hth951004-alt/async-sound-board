@@ -36,12 +36,22 @@ const MAGNET_R = 300
 const MAGNET_FORCE = 18
 const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
-/** First-load depth intro: near (large) → settle, with fade-in */
-const INTRO_MS = 1280
-const INTRO_STAGGER_SHAPE = 38
-const INTRO_STAGGER_PIXEL = 18
-const INTRO_SCALE_SHAPE = 0.82
-const INTRO_SCALE_PIXEL = 0.4
+/**
+ * First-load intro:
+ * 1) Logo alone, large
+ * 2) Logo shrinks to board size
+ * 3) Surrounding shapes appear large and shrink into the board together
+ */
+const INTRO_LOGO_HOLD_MS = 480
+const INTRO_LOGO_SHRINK_MS = 980
+const INTRO_LOGO_FROM = 2.55
+const INTRO_SHAPES_AT = INTRO_LOGO_HOLD_MS + INTRO_LOGO_SHRINK_MS * 0.58
+const INTRO_SHAPES_MS = 1180
+const INTRO_STAGGER_SHAPE = 26
+const INTRO_SCALE_SHAPE = 1.15
+const INTRO_PIXELS_AT = INTRO_SHAPES_AT + 140
+const INTRO_STAGGER_PIXEL = 14
+const INTRO_SCALE_PIXEL = 0.55
 
 function asset(name) {
   return `${A}/${name}`
@@ -253,6 +263,7 @@ export default function HomePage() {
   const themeActiveRef = useRef(null)
   const themeFadeRef = useRef(Object.fromEntries(THEME_DEFS.map((t) => [t.id, 0])))
   const logoLetterRefs = useRef([])
+  const wordmarkScaleRef = useRef(null)
   const shapeRefs = useRef([])
   const pixelRefs = useRef([])
   const mouseRef = useRef({ x: FRAME_W / 2, y: FRAME_H / 2, active: false })
@@ -374,13 +385,15 @@ export default function HomePage() {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const easeOutCubic = (t) => 1 - (1 - t) ** 3
+    const easeInOutCubic = (t) =>
+      t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 
-    const introProgress = (now, delayMs) => {
+    const introProgress = (now, delayMs, durationMs, ease = easeOutCubic) => {
       if (reduceMotion) return 1
-      const t = (now - introStart - delayMs) / INTRO_MS
+      const t = (now - introStart - delayMs) / durationMs
       if (t <= 0) return 0
       if (t >= 1) return 1
-      return easeOutCubic(t)
+      return ease(t)
     }
 
     const drift = (i, now, ampBase, speed = 1) => {
@@ -455,12 +468,22 @@ export default function HomePage() {
       const brownFade = Math.max(fades.stone, fades.soil)
       const blueFade = Math.max(fades.wave, fades.drop)
 
+      // Phase 1–2: logo alone (large) → shrink into board size.
+      const logoT = introProgress(now, INTRO_LOGO_HOLD_MS, INTRO_LOGO_SHRINK_MS, easeInOutCubic)
+      const logoScale = 1 + (1 - logoT) * (INTRO_LOGO_FROM - 1)
+      if (wordmarkScaleRef.current) {
+        wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
+      }
+
+      // Soften magnet until logo has mostly settled.
+      const magnetGate = logoT
+
       for (let i = 0; i < logoLetterRefs.current.length; i++) {
         const letter = logoLetterRefs.current[i]
         if (!letter) continue
         let mx = 0
         let my = 0
-        if (mouse.active) {
+        if (mouse.active && magnetGate > 0.55) {
           const box = letter.getBBox()
           const pull = pullToward(
             FRAME_W / 2 - 227.934 + 1.34 + box.x + box.width / 2,
@@ -468,7 +491,7 @@ export default function HomePage() {
             mouse.x,
             mouse.y,
             LOGO_MAGNET_R,
-            LOGO_MAGNET_FORCE
+            LOGO_MAGNET_FORCE * magnetGate
           )
           mx = pull.x
           my = pull.y
@@ -495,17 +518,17 @@ export default function HomePage() {
         let my = 0
         // Keep theme triggers still under the cursor so hover doesn't flick.
         const isTrigger = THEME_TRIGGER_KEYS.some((key) => s[key])
-        if (mouse.active && !isTrigger) {
-          const push = pushAway(cx, cy, mouse.x, mouse.y, MAGNET_R, MAGNET_FORCE)
+        if (mouse.active && magnetGate > 0.7 && !isTrigger) {
+          const push = pushAway(cx, cy, mouse.x, mouse.y, MAGNET_R, MAGNET_FORCE * magnetGate)
           mx = push.x
           my = push.y
         }
         const mag = shapeMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        // Stagger by seed so shapes arrive front→back in soft waves.
-        const delay = ((i * 17) % SHAPES.length) * INTRO_STAGGER_SHAPE
-        const intro = introProgress(now, delay)
+        // Phase 3: appear large after logo shrink, then settle with the board.
+        const delay = INTRO_SHAPES_AT + ((i * 17) % SHAPES.length) * INTRO_STAGGER_SHAPE
+        const intro = introProgress(now, delay, INTRO_SHAPES_MS)
         const scale = 1 + (1 - intro) * INTRO_SCALE_SHAPE
         let keep = 1
         if (pinkFade > 0.001) {
@@ -535,16 +558,16 @@ export default function HomePage() {
         const cy = px.y + PIXEL_SIZE / 2 + d.y
         let mx = 0
         let my = 0
-        if (mouse.active) {
-          const push = pushAway(cx, cy, mouse.x, mouse.y, MAGNET_R, MAGNET_PIXEL)
+        if (mouse.active && magnetGate > 0.7) {
+          const push = pushAway(cx, cy, mouse.x, mouse.y, MAGNET_R, MAGNET_PIXEL * magnetGate)
           mx = push.x
           my = push.y
         }
         const mag = pixelMagRef.current[i]
         mag.x += (mx - mag.x) * ease
         mag.y += (my - mag.y) * ease
-        const delay = 180 + ((i * 13) % PIXELS.length) * INTRO_STAGGER_PIXEL
-        const intro = introProgress(now, delay)
+        const delay = INTRO_PIXELS_AT + ((i * 13) % PIXELS.length) * INTRO_STAGGER_PIXEL
+        const intro = introProgress(now, delay, INTRO_SHAPES_MS)
         const scale = 1 + (1 - intro) * INTRO_SCALE_PIXEL
         // Pixel squares always hide in theme modes.
         const keep = 1 - themeFade
@@ -628,6 +651,7 @@ export default function HomePage() {
         ))}
 
         <div className="home-wordmark" style={{ zIndex: Z_LOGO }}>
+          <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
             className="home-wordmark-logo"
             viewBox="0 0 456.834 106.628"
@@ -652,6 +676,7 @@ export default function HomePage() {
               <path d="M413.108 106.628C397.661 106.628 385.313 101.762 376.064 92.0286C366.815 82.2471 362.191 69.4633 362.191 53.6773C362.191 37.4555 367.057 24.4539 376.791 14.6724C386.572 4.89084 398.968 8.39233e-05 413.98 8.39233e-05C420.517 8.39233e-05 426.061 0.726432 430.613 2.17913C435.165 3.58341 439.232 5.39929 442.816 7.62676C446.399 9.85423 449.28 12.1301 451.459 14.4544C453.687 16.7303 454.801 17.8683 454.801 17.8683L447.247 24.8413C447.247 24.8413 446.302 23.8486 444.414 21.8632C442.574 19.8294 440.249 17.9651 437.441 16.2703C434.632 14.5271 431.339 13.0502 427.562 11.8396C423.834 10.629 419.33 10.0237 414.052 10.0237C402.479 10.0237 392.77 14.0671 384.926 22.1538C377.081 30.192 373.159 40.6999 373.159 53.6773C373.159 66.219 376.887 76.5089 384.345 84.5472C391.802 92.5855 401.535 96.6046 413.544 96.6046C419.161 96.6046 424.076 95.9993 428.289 94.7887C432.55 93.5297 436.133 91.8834 439.039 89.8496C441.993 87.7674 444.341 85.6125 446.084 83.3851C447.876 81.1576 448.772 80.0439 448.772 80.0439L456.834 86.1452C456.834 86.1452 455.672 87.5979 453.348 90.5033C451.024 93.3603 448.021 95.9993 444.341 98.4205C440.661 100.842 436.279 102.827 431.194 104.377C426.11 105.878 420.081 106.628 413.108 106.628Z" fill="#282828" />
             </g>
           </svg>
+          </div>
         </div>
 
         <SiteNav active="home" fit={false} />

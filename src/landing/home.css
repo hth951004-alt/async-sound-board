@@ -168,7 +168,7 @@
   z-index: 3;
   pointer-events: none;
   opacity: 0;
-  transform: scale(1.75);
+  transform: scale(2.15);
   transform-origin: center center;
   will-change: left, top, transform, opacity;
 }
@@ -340,6 +340,10 @@
     opacity: 1;
     transform: none;
   }
+
+  .home-wordmark-scale {
+    transform: none;
+  }
 }
 
 .home-wordmark {
@@ -352,6 +356,14 @@
   pointer-events: none;
   z-index: 50;
   overflow: visible;
+}
+
+.home-wordmark-scale {
+  position: absolute;
+  inset: 0;
+  transform: scale(2.55);
+  transform-origin: center center;
+  will-change: transform;
 }
 
 .home-wordmark-inner {
