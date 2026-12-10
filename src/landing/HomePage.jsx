@@ -38,22 +38,17 @@ const MAGNET_PIXEL = 12
 const MAGNET_SMOOTH = 3.2
 /**
  * First-load intro:
- * 0) 3D card-flip chunks: CREATE → YOUR OWN → SOUNDSCAPE → ASYNC
+ * 0) Hard cuts: CREATE (pink) → YOUR OWN (green) → SOUNDSCAPE (yellow) → ASYNC
  * 1) Logo shrinks; shapes join mid-shrink
  */
 const INTRO_PHRASE_TOKENS = ['CREATE', 'YOUR OWN', 'SOUNDSCAPE']
-/** One chunk on screen at a time, then ASYNC logo (4th beat). */
-const INTRO_WORD_STAGGER_MS = 880
-const INTRO_WORD_IN_MS = 520
-const INTRO_WORD_OUT_MS = 520
-const INTRO_PHRASE_OUT_MS = 520
-const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
+const INTRO_PHRASE_COLORS = ['#ff5898', '#36bc2d', '#f5d000']
+/** Hold each chunk, then hard-cut (no fade / flip / dissolve). */
+const INTRO_WORD_HOLD_MS = 720
+const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_HOLD_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
-const INTRO_LOGO_REVEAL_MS = 560
-const INTRO_LOGO_SOLO_MS = 520
-/** Max Y rotation (deg) for the card flip. */
-const INTRO_FLIP_DEG = 88
+const INTRO_LOGO_SOLO_MS = 560
 const INTRO_SHRINK_AT = INTRO_LOGO_AT + INTRO_LOGO_SOLO_MS
 const INTRO_SHRINK_MS = 1680
 const INTRO_JOIN_START = INTRO_SHRINK_AT + 380
@@ -285,7 +280,6 @@ export default function HomePage() {
   const viewportRef = useRef(null)
   const wordmarkScaleRef = useRef(null)
   const wordmarkRootRef = useRef(null)
-  const wordmarkFlipRef = useRef(null)
   const phraseWordRefs = useRef([])
   const phraseRootRef = useRef(null)
   const shapeRefs = useRef([])
@@ -412,11 +406,6 @@ export default function HomePage() {
     const easeOutCubic = (t) => 1 - (1 - t) ** 3
     const easeInOutCubic = (t) =>
       t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-    /** Soft card-flip easing. */
-    const easeSoft = (t) => t * t * t * (t * (t * 6 - 15) + 10)
-
-    /** rotateY: enter from +deg → 0, exit 0 → −deg. */
-    const flipRotateY = (inT, outT) => (1 - inT) * INTRO_FLIP_DEG + outT * -INTRO_FLIP_DEG
 
     const introProgress = (now, delayMs, durationMs, ease = easeOutCubic) => {
       if (reduceMotion) return 1
@@ -425,6 +414,8 @@ export default function HomePage() {
       if (t >= 1) return 1
       return ease(t)
     }
+
+    const introElapsed = (now) => now - introStart
 
     const drift = (i, now, ampBase, speed = 1) => {
       const seed = i * 2.183
@@ -461,39 +452,28 @@ export default function HomePage() {
       const mouse = mouseRef.current
       const ease = 1 - Math.exp(-MAGNET_SMOOTH * dt)
 
-      // 0) 3D card-flip chunks → 1) ASYNC logo flip-in → 2) shrink → 3) join.
+      // 0) Hard cuts: CREATE → YOUR OWN → SOUNDSCAPE → ASYNC → 1) shrink → 2) join.
+      const elapsed = introElapsed(now)
       let phraseAnyVisible = false
       for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
         const el = phraseWordRefs.current[i]
         if (!el) continue
-        const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS, easeSoft)
-        const leaveAt =
-          i === INTRO_PHRASE_TOKENS.length - 1
-            ? INTRO_PHRASE_CLEAR_AT
-            : (i + 1) * INTRO_WORD_STAGGER_MS
-        const outMs = i === INTRO_PHRASE_TOKENS.length - 1 ? INTRO_PHRASE_OUT_MS : INTRO_WORD_OUT_MS
-        const outT = introProgress(now, leaveAt, outMs, easeSoft)
-        const active = inT > 0.01 && outT < 0.995
+        const start = i * INTRO_WORD_HOLD_MS
+        const end = (i + 1) * INTRO_WORD_HOLD_MS
+        const active = elapsed >= start && elapsed < end
         if (active) phraseAnyVisible = true
         el.style.visibility = active ? 'visible' : 'hidden'
-        if (!active) continue
-        if (reduceMotion) {
-          el.style.opacity = String(inT * (1 - outT))
-          el.style.transform = 'none'
-        } else {
-          const rotY = flipRotateY(inT, outT)
-          el.style.opacity = Math.abs(rotY) > 86 ? '0' : '1'
-          el.style.transform = `rotateY(${rotY}deg)`
-        }
+        el.style.opacity = active ? '1' : '0'
+        el.style.transform = 'none'
       }
       if (phraseRootRef.current) {
         phraseRootRef.current.style.visibility = phraseAnyVisible ? 'visible' : 'hidden'
       }
 
-      const logoReveal = introProgress(now, INTRO_LOGO_AT, INTRO_LOGO_REVEAL_MS, easeSoft)
+      const logoOn = reduceMotion || elapsed >= INTRO_LOGO_AT
       const shrinkT = introProgress(now, INTRO_SHRINK_AT, INTRO_SHRINK_MS, easeInOutCubic)
       const logoScale = 1 + (1 - shrinkT) * (INTRO_LOGO_FROM - 1)
-      const boardReady = reduceMotion || now - introStart >= INTRO_BOARD_READY_AT
+      const boardReady = reduceMotion || elapsed >= INTRO_BOARD_READY_AT
 
       // Gradient one-shot starts when shapes begin joining mid-shrink (not at page load).
       if (!gradientStarted && (reduceMotion || now - introStart >= INTRO_JOIN_START)) {
@@ -543,21 +523,10 @@ export default function HomePage() {
       if (wordmarkScaleRef.current) {
         wordmarkScaleRef.current.style.transform = `scale(${logoScale})`
       }
-      // Logo beat: flip in like the phrase cards, then stay for shrink/magnet.
+      // Logo beat: hard cut on, then shrink/magnet.
       if (wordmarkRootRef.current) {
-        const showLogo = logoReveal > 0.02
-        wordmarkRootRef.current.style.visibility = showLogo ? 'visible' : 'hidden'
-        wordmarkRootRef.current.style.opacity = String(showLogo ? 1 - themeFade : 0)
-      }
-      if (wordmarkFlipRef.current) {
-        if (reduceMotion) {
-          wordmarkFlipRef.current.style.transform = 'none'
-          wordmarkFlipRef.current.style.opacity = String(logoReveal)
-        } else {
-          const rotY = flipRotateY(logoReveal, 0)
-          wordmarkFlipRef.current.style.opacity = Math.abs(rotY) > 86 ? '0' : '1'
-          wordmarkFlipRef.current.style.transform = `rotateY(${rotY}deg)`
-        }
+        wordmarkRootRef.current.style.visibility = logoOn ? 'visible' : 'hidden'
+        wordmarkRootRef.current.style.opacity = String(logoOn ? 1 - themeFade : 0)
       }
 
       // Soften magnet until co-shrink has mostly finished.
@@ -737,6 +706,7 @@ export default function HomePage() {
                 phraseWordRefs.current[i] = el
               }}
               className="home-intro-phrase-word"
+              style={{ color: INTRO_PHRASE_COLORS[i] }}
             >
               {token}
             </span>
@@ -772,7 +742,6 @@ export default function HomePage() {
         ))}
 
         <div className="home-wordmark" ref={wordmarkRootRef} style={{ zIndex: Z_LOGO, opacity: 0, visibility: 'hidden' }}>
-          <div className="home-wordmark-flip" ref={wordmarkFlipRef}>
           <div className="home-wordmark-scale" ref={wordmarkScaleRef}>
           <svg
             className="home-wordmark-logo"
@@ -798,7 +767,6 @@ export default function HomePage() {
               <path d="M413.108 106.628C397.661 106.628 385.313 101.762 376.064 92.0286C366.815 82.2471 362.191 69.4633 362.191 53.6773C362.191 37.4555 367.057 24.4539 376.791 14.6724C386.572 4.89084 398.968 8.39233e-05 413.98 8.39233e-05C420.517 8.39233e-05 426.061 0.726432 430.613 2.17913C435.165 3.58341 439.232 5.39929 442.816 7.62676C446.399 9.85423 449.28 12.1301 451.459 14.4544C453.687 16.7303 454.801 17.8683 454.801 17.8683L447.247 24.8413C447.247 24.8413 446.302 23.8486 444.414 21.8632C442.574 19.8294 440.249 17.9651 437.441 16.2703C434.632 14.5271 431.339 13.0502 427.562 11.8396C423.834 10.629 419.33 10.0237 414.052 10.0237C402.479 10.0237 392.77 14.0671 384.926 22.1538C377.081 30.192 373.159 40.6999 373.159 53.6773C373.159 66.219 376.887 76.5089 384.345 84.5472C391.802 92.5855 401.535 96.6046 413.544 96.6046C419.161 96.6046 424.076 95.9993 428.289 94.7887C432.55 93.5297 436.133 91.8834 439.039 89.8496C441.993 87.7674 444.341 85.6125 446.084 83.3851C447.876 81.1576 448.772 80.0439 448.772 80.0439L456.834 86.1452C456.834 86.1452 455.672 87.5979 453.348 90.5033C451.024 93.3603 448.021 95.9993 444.341 98.4205C440.661 100.842 436.279 102.827 431.194 104.377C426.11 105.878 420.081 106.628 413.108 106.628Z" fill="#282828" />
             </g>
           </svg>
-          </div>
           </div>
         </div>
 
