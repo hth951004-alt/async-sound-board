@@ -30,6 +30,9 @@ export const StackSection = forwardRef(
     // can never show a stray image or paragraph no matter how the
     // backgrounds layer, only ever the header itself.
     const risen = step >= index + 1;
+    // Risen but no longer front — a later card sits over it. Drives soft
+    // frost mix (blur on covered content; front glass samples tints).
+    const covered = risen && !isActive;
 
     useCardRise(cardRef, index + 1, index);
 
@@ -51,7 +54,7 @@ export const StackSection = forwardRef(
           setRef(forwardedRef, node);
         }}
         id={id}
-        className={`stack-card${index === 0 ? " stack-card--first" : ""}${risen ? " stack-card--risen" : ""}`}
+        className={`stack-card${index === 0 ? " stack-card--first" : ""}${risen ? " stack-card--risen" : ""}${covered ? " stack-card--covered" : ""}`}
         style={
           {
             zIndex: index + 1,

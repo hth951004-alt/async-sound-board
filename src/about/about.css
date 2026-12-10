@@ -11,7 +11,7 @@
   --font-sans: var(--font-display), "Pretendard", Pretendard, sans-serif;
   --font-kr: "Pretendard", Pretendard, var(--font-display), sans-serif;
   /* Survives minify — forces new CSS hash so Pages CDN drops BgvQ11Zl */
-  --sec01-layout-rev: "hero-copy-nudge-left-2050";
+  --sec01-layout-rev: "stack-frost-blur-20-2054";
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -264,7 +264,7 @@ html.about-route #root {
   left: -1px;
   z-index: 0;
   pointer-events: none;
-  /* Rest peeks: tint only — no backdrop-filter (avoids frosted overlap mess). */
+  /* Rest peeks: tint only — no frost (avoids muddy overlap at rest). */
   --bg-alpha: 0.8;
   background: linear-gradient(
     180deg,
@@ -272,23 +272,36 @@ html.about-route #root {
     rgba(255, 255, 255, var(--bg-alpha)) 100%
   );
   box-shadow: none;
+  filter: none;
   transform: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   transition:
     top 0.55s cubic-bezier(0.22, 0.61, 0.24, 1),
-    --bg-alpha 0.3s ease;
+    --bg-alpha 0.35s ease,
+    filter 0.35s ease,
+    backdrop-filter 0.35s ease,
+    -webkit-backdrop-filter 0.35s ease;
 }
 
-.stack-card__bg--visible {
-  --bg-alpha: 0.8;
+/* Soft frosted stack: ONLY the front risen glass blurs lower cards so
+   their tints/photos mix through (~20px). Peeking / covered cards do
+   not each run their own backdrop-filter (that stacked into harsh mud). */
+.stack-card--risen > .stack-card__bg--visible {
+  --bg-alpha: 0.7;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
 }
 
-/* Soft frost only once cards have risen and overlap — not at rest. */
-.stack-card--risen > .stack-card__bg,
-.stack-card--risen > .stack-card__bg.stack-card__bg--visible {
-  -webkit-backdrop-filter: blur(20px) saturate(1.08);
-  backdrop-filter: blur(20px) saturate(1.08);
+/* Overlapped lower cards (risen, then covered): slightly more open tint
+   so the front frost can blend their colors; no own backdrop-filter
+   (avoids double-frost mud under the front glass). */
+.stack-card--covered > .stack-card__bg {
+  --bg-alpha: 0.62;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Hero is outside the useCardRise rise/retire cycle entirely (it's not a

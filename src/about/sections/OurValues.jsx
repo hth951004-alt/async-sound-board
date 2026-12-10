@@ -117,6 +117,7 @@ export function OurValues() {
   // same way StackSection gates 01–03's own body content.
   const outerStep = useScrollStep();
   const risen = outerStep >= 4;
+  const covered = risen && !isActive;
 
   // One ref per sub-card, both read and written imperatively by the
   // scroll tick below (never through React state — this runs every
@@ -250,7 +251,7 @@ export function OurValues() {
     <section
       ref={cardRef}
       id="values"
-      className={`stack-card${risen ? " stack-card--risen" : ""}`}
+      className={`stack-card${risen ? " stack-card--risen" : ""}${covered ? " stack-card--covered" : ""}`}
       style={
         {
           zIndex: 4,
