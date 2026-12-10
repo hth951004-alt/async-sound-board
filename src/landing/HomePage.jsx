@@ -43,12 +43,12 @@ const MAGNET_SMOOTH = 3.2
  * 2) Logo begins shrinking; shapes join mid-shrink
  */
 const INTRO_PHRASE_TOKENS = ['Create', 'Your Own', 'Soundscape']
-const INTRO_WORD_STAGGER_MS = 420
-const INTRO_WORD_IN_MS = 300
-const INTRO_PHRASE_HOLD_MS = 380
-const INTRO_PHRASE_OUT_MS = 360
-const INTRO_PHRASE_CLEAR_AT =
-  INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS + INTRO_PHRASE_HOLD_MS
+/** One chunk on screen at a time, then ASYNC logo (4th beat). */
+const INTRO_WORD_STAGGER_MS = 700
+const INTRO_WORD_IN_MS = 280
+const INTRO_WORD_OUT_MS = 240
+const INTRO_PHRASE_OUT_MS = 320
+const INTRO_PHRASE_CLEAR_AT = INTRO_PHRASE_TOKENS.length * INTRO_WORD_STAGGER_MS
 /** ASYNC logo is the 4th beat after the three phrase chunks. */
 const INTRO_LOGO_AT = INTRO_PHRASE_CLEAR_AT
 const INTRO_LOGO_REVEAL_MS = 320
@@ -451,18 +451,25 @@ export default function HomePage() {
       const mouse = mouseRef.current
       const ease = 1 - Math.exp(-MAGNET_SMOOTH * dt)
 
-      // 0) Phrase → 1) ASYNC logo → 2) shrink → 3) shapes join (theme hover locked until ready).
-      const phraseOutT = introProgress(now, INTRO_PHRASE_CLEAR_AT, INTRO_PHRASE_OUT_MS, easeInOutCubic)
-      const phraseGate = 1 - phraseOutT
+      // 0) One chunk at a time → 1) ASYNC logo → 2) shrink → 3) shapes join.
+      let phraseAnyVisible = false
       for (let i = 0; i < INTRO_PHRASE_TOKENS.length; i++) {
         const el = phraseWordRefs.current[i]
         if (!el) continue
         const inT = introProgress(now, i * INTRO_WORD_STAGGER_MS, INTRO_WORD_IN_MS)
-        el.style.opacity = String(inT * phraseGate)
-        el.style.transform = `translateY(${(1 - inT) * 14}px)`
+        const leaveAt =
+          i === INTRO_PHRASE_TOKENS.length - 1
+            ? INTRO_PHRASE_CLEAR_AT
+            : (i + 1) * INTRO_WORD_STAGGER_MS
+        const outMs = i === INTRO_PHRASE_TOKENS.length - 1 ? INTRO_PHRASE_OUT_MS : INTRO_WORD_OUT_MS
+        const outT = introProgress(now, leaveAt, outMs, easeInOutCubic)
+        const opacity = inT * (1 - outT)
+        if (opacity > 0.02) phraseAnyVisible = true
+        el.style.opacity = String(opacity)
+        el.style.transform = `translateY(${(1 - inT) * 10}px)`
       }
       if (phraseRootRef.current) {
-        phraseRootRef.current.style.visibility = phraseGate < 0.02 ? 'hidden' : 'visible'
+        phraseRootRef.current.style.visibility = phraseAnyVisible ? 'visible' : 'hidden'
       }
 
       const logoReveal = introProgress(now, INTRO_LOGO_AT, INTRO_LOGO_REVEAL_MS)

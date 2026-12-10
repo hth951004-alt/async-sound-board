@@ -328,6 +328,39 @@
   border-radius: 50%;
 }
 
+/* Opening chunks — same visual scale as large ASYNC logo (~2.55× wordmark height). */
+.home-intro-phrase {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  width: min(1600px, 94%);
+  height: calc(108.93px * 2.55);
+  margin: 0;
+  pointer-events: none;
+  font-family: 'Google Sans Flex', 'Instrument Sans', 'Manrope', sans-serif;
+  font-weight: 500;
+  /* Match oversized logo letter height (~278px at 2.55×). */
+  font-size: calc(106.628px * 2.55 * 0.92);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #282828;
+  text-align: center;
+  font-variation-settings: 'GRAD' 0, 'ROND' 0, 'wdth' 100, 'opsz' 144;
+}
+
+.home-intro-phrase-word {
+  grid-area: 1 / 1;
+  display: block;
+  opacity: 0;
+  will-change: opacity, transform;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-viewport::before {
     opacity: 1;
@@ -355,42 +388,6 @@
   .home-intro-phrase {
     display: none;
   }
-
-  .home-viewport::before {
-    opacity: 1;
-    animation: none;
-  }
-}
-
-/* Opening line before the logo beat */
-.home-intro-phrase {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 70;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0.12em 0.42em;
-  width: min(1480px, 90%);
-  margin: 0;
-  pointer-events: none;
-  font-family: 'Instrument Sans', 'Manrope', 'Pretendard', sans-serif;
-  font-weight: 400;
-  font-size: 68px;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  color: #282828;
-  text-align: center;
-}
-
-.home-intro-phrase-word {
-  display: inline-block;
-  opacity: 0;
-  will-change: opacity, transform;
-  white-space: nowrap;
 }
 
 .home-wordmark {
